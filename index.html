@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muhtar: Mağaradan Yıldızlara</title>
+<meta name="description" content="Mağaradan yıldızlara 25 çağ boyunca tek bir köyü büyüttüğün strateji oyunu. Türkçe ve İngilizce, internetsiz oynanır.">
+<meta property="og:title" content="Muhtar: Mağaradan Yıldızlara"><meta property="og:description" content="Aynı nehrin kıyısında, aynı köy: ateş başından yıldızlara 25 çağ."><meta property="og:image" content="img/kapak.jpg"><meta name="theme-color" content="#1c1512">
+<link rel="icon" href="img/simge.png">
+<style>
+@font-face{font-family:Alegreya;font-weight:800;font-display:swap;src:url(yazi/alegreya-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:Alegreya;font-weight:800;font-display:swap;src:url(yazi/alegreya-latin-ext-800-normal.woff2);unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(yazi/alegreya-sans-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(yazi/alegreya-sans-latin-ext-400-normal.woff2);unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(yazi/alegreya-sans-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(yazi/alegreya-sans-latin-ext-700-normal.woff2);unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA}
+/* zemin rengi oyundaki oda sahnesinin rengidir: kesit evler sayfada çerçevesiz durur */
+:root{--gece:#1c1512;--kagit:#f1e6d0;--soluk:#bba98d;--gun:#f4b942;--nehir:#79c3d6;--kenar:clamp(18px,5vw,72px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}main{overflow-x:clip}body{margin:0;background:var(--gece);color:var(--kagit);font:400 clamp(18px,1.2vw + 13px,21px)/1.5 "Alegreya Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}p{margin:0;max-width:58ch;text-wrap:pretty}a{color:var(--nehir)}
+:focus-visible{outline:3px solid var(--gun);outline-offset:3px;border-radius:4px}
+html[lang=tr] [lang=en],html[lang=en] [lang=tr]{display:none!important}
+/* ---- çağ sahnesi ---- */
+.sahne{position:relative;height:min(100svh,900px);min-height:560px;overflow:hidden;isolation:isolate}
+.sahne picture,.sahne picture img{position:absolute;inset:0;width:100%;height:100%}.sahne picture{opacity:0;transition:opacity .9s ease;z-index:-2}.sahne picture.on{opacity:1}.sahne img{object-fit:cover;object-position:50% 40%}
+.sahne::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(28,21,18,.62) 0,rgba(28,21,18,0) 24%,rgba(28,21,18,0) 40%,rgba(28,21,18,.62) 64%,rgba(28,21,18,.86) 82%,var(--gece) 100%)}
+.ust{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:calc(18px + env(safe-area-inset-top,0px)) var(--kenar) 0}
+.ad{font:800 clamp(26px,3vw,38px)/1 Alegreya,serif;letter-spacing:.01em}.ad span{display:block;font:700 16px/1.3 "Alegreya Sans",sans-serif;color:var(--gun);margin-top:4px}
+.dil{display:flex}.dil button{font:700 16px "Alegreya Sans",sans-serif;color:var(--kagit);background:rgba(28,21,18,.6);border:0;min-width:48px;min-height:44px;cursor:pointer}.dil button[aria-pressed=true]{background:var(--kagit);color:var(--gece)}.dil button:first-child{border-radius:8px 0 0 8px}.dil button:last-child{border-radius:0 8px 8px 0}
+.alt{position:absolute;left:0;right:0;bottom:0;padding:0 var(--kenar) clamp(18px,4vh,40px)}
+.alt h1{font-size:clamp(42px,7.4vw,104px);letter-spacing:-.015em;min-height:1.05em}.alt .yil,.alt h1{text-shadow:0 1px 14px rgba(28,21,18,.75)}.alt .yil{color:var(--gun);font-weight:700;font-variant-numeric:tabular-nums}.alt .soz{margin-top:6px;min-height:3em}
+.serit{margin-top:14px}.serit input{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:grab;display:block}.serit input:active{cursor:grabbing}
+.serit input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gun) var(--p,0%),rgba(241,230,208,.35) var(--p,0%))}.serit input::-moz-range-track{height:6px;border-radius:3px;background:rgba(241,230,208,.35)}.serit input::-moz-range-progress{height:6px;border-radius:3px;background:var(--gun)}
+.serit input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;margin-top:-14px;background:var(--gun);border:5px solid var(--gece);box-shadow:0 0 0 2px var(--gun)}.serit input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--gun);border:5px solid var(--gece);box-shadow:0 0 0 2px var(--gun)}
+.uclar span:nth-last-child(-n+2){white-space:nowrap}.uclar{display:flex;gap:16px;justify-content:space-between;color:var(--soluk);font-size:17px}
+/* ---- bölümler ---- */
+section{padding:clamp(56px,9vw,128px) var(--kenar) 0;max-width:1480px;margin:0 auto}h2{font-size:clamp(34px,4.6vw,64px);letter-spacing:-.01em}
+.giris{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,5vw,80px);align-items:end}.giris p{color:var(--soluk)}
+.evler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(18px,3vw,40px) calc(var(--kenar)*-1) 0}.evler figure{margin:0}.evler img{width:118%;margin-left:-9%;display:block;height:auto;-webkit-mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent)}.evler figcaption{text-align:center;color:var(--soluk);position:relative;z-index:1;padding-top:2px}
+.yazi{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,4vw,64px);padding:clamp(22px,3vw,40px) 0;border-top:1px solid rgba(241,230,208,.18)}.yazi:first-of-type{margin-top:clamp(22px,4vw,52px)}.yazi h3{font-size:clamp(25px,2.5vw,34px)}
+.son{padding-bottom:clamp(48px,7vw,96px)}.son .play{font:800 clamp(28px,3.6vw,48px)/1.1 Alegreya,serif;margin:0 0 14px}.son .play a{color:var(--gun)}.son p+p{margin-top:10px}.kucuk{color:var(--soluk);font-size:17px}
+footer{border-top:1px solid rgba(241,230,208,.18);padding:22px var(--kenar) calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:8px 28px;color:var(--soluk);font-size:17px}footer a{display:inline-block;padding:8px 0}
+@media(max-width:820px){.giris,.yazi{grid-template-columns:minmax(0,1fr);gap:10px}.evler{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}.alt h1{font-size:clamp(38px,11vw,64px);min-height:2.1em;display:flex;align-items:flex-end}}
+@media(max-height:480px){.sahne{min-height:100svh}.alt h1{min-height:0;font-size:34px}.alt .soz{min-height:0;font-size:17px}.serit{margin-top:2px}}
+@media(prefers-reduced-motion:reduce){.sahne picture{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="sahne" id="sahne">
+ <div class="ust"><div class="ad">Muhtar<span lang="tr">Mağaradan Yıldızlara</span><span lang="en">From Cave to Stars</span></div>
+ <div class="dil" role="group" aria-label="Dil / Language"><button type="button" data-dil="tr">TR</button><button type="button" data-dil="en">EN</button></div></div>
+ <div class="alt"><div class="yil" id="yil"></div><h1 id="cag"></h1><p class="soz" id="soz"></p>
+ <div class="serit"><input type="range" id="surgu" min="0" max="5" step="1" value="0" aria-label="Çağ / Era"><div class="uclar"><span lang="tr">Aynı köyü çağdan çağa sürükle</span><span lang="en">Drag the same village through the ages</span><span lang="tr">25 çağ</span><span lang="en">25 ages</span></div></div></div>
+</header>
+<main>
+<section>
+ <div class="giris"><h2><span lang="tr">Evlerin içine de gir</span><span lang="en">Step inside the houses too</span></h2><p lang="tr">Gece herkes kendi yatağında, gündüz işinin başında. İçeride gördüğün kişi, köyde o an gerçekten orada olan kişidir. Aynı ev, çağlar geçtikçe böyle değişir.</p><p lang="en">At night everyone is in their own bed; by day they are at work. Whoever you see inside is really there at that moment. This is how one house changes as the ages pass.</p></div>
+ <div class="evler">
+ <figure><img src="img/ev1.webp" width="900" height="464" alt="Ateş yanan mağara barınağı" loading="lazy"><figcaption><span lang="tr">Taş Devri</span><span lang="en">Stone Age</span></figcaption></figure>
+ <figure><img src="img/ev2.webp" width="900" height="464" alt="Şömineli taş oda" loading="lazy"><figcaption><span lang="tr">Orta Çağ</span><span lang="en">Middle Ages</span></figcaption></figure>
+ <figure><img src="img/ev3.webp" width="900" height="464" alt="Mutfaklı apartman dairesi" loading="lazy"><figcaption><span lang="tr">Uzay Çağı</span><span lang="en">Space Age</span></figcaption></figure>
+ <figure><img src="img/ev4.webp" width="900" height="464" alt="Mavi ışıklı uzay konutu" loading="lazy"><figcaption><span lang="tr">Galaktik Medeniyet</span><span lang="en">Galactic Civilization</span></figcaption></figure>
+ </div>
+</section>
+<section>
+ <h2><span lang="tr">Muhtar sensin</span><span lang="en">You are the Muhtar</span></h2>
+ <div class="yazi"><h3><span lang="tr">Köylülerin adı, işi ve derdi var</span><span lang="en">Villagers have names, jobs and worries</span></h3><p lang="tr">Evlenir, çocuk büyütür, hastalanır, yaşlanırlar. Çocuklar okula gider; ücretini alamayan işçi greve çıkar.</p><p lang="en">They marry, raise children, fall ill and grow old. Children go to school; workers who are not paid go on strike.</p></div>
+ <div class="yazi"><h3><span lang="tr">Yönetimi sen seçersin</span><span lang="en">You choose how to govern</span></h3><p lang="tr">Klan meclisinden gezegen konseyine 14 yönetim biçimi. Halkı dinlemezsen meydan dolar, sonunda isyan çıkar.</p><p lang="en">14 forms of government, from a clan council to a planetary one. Ignore your people and the square fills up, until a revolt breaks out.</p></div>
+ <div class="yazi"><h3><span lang="tr">Komşular beklemez</span><span lang="en">The neighbours do not wait</span></h3><p lang="tr">Öteki köyler sensiz de büyür. Kimi ticarete, kimi bilime, kimi savaşa yönelir. Barış yap, casus gönder ya da surlarını güçlendir.</p><p lang="en">Other villages grow without you. Some turn to trade, some to science, some to war. Make peace, send a spy or strengthen your walls.</p></div>
+ <div class="yazi"><h3><span lang="tr">Yaşadığın her çağ kitaba geçer</span><span lang="en">Every age you live goes into a book</span></h3><p lang="tr">Oyun, köyünün tarih kitabını kendisi yazar: savaşlar, buluşlar, iz bırakan insanlar. Sen de kendi notunu eklersin.</p><p lang="en">The game writes your village's history book: battles, inventions, the people who left a mark. You can add notes of your own.</p></div>
+ <div class="yazi"><h3><span lang="tr">Arkadaşlarınla aynı dünyada</span><span lang="en">In one world with friends</span></h3><p lang="tr">Oda kur, kodu gönder. Herkes kendi köyünü yönetir; ticaret, ittifak ve ortak etkinlikler birlikte. Bu bölüm internet ister.</p><p lang="en">Create a room and share the code. Everyone runs their own village; trade, alliances and shared events happen together. This part needs the internet.</p></div>
+</section>
+<section class="son" id="indir">
+ <p class="play" id="play"></p>
+ <p lang="tr">Android 8 ve üstü telefon ve tabletler için. Türkçe ve İngilizce. Tek kişilik oyun internetsiz oynanır, e-posta ya da parola istemez.</p><p lang="en">For phones and tablets with Android 8 or later. In English and Turkish. The single-player game works offline and needs no email or password.</p>
+ <p class="kucuk" lang="tr">Oyun ücretsizdir. İsteğe bağlı uygulama içi satın almalar ve ödüllü reklamlar içerebilir.</p><p class="kucuk" lang="en">The game is free. It may contain optional in-app purchases and rewarded ads.</p>
+</section>
+</main>
+<footer><span>Muhtar Games</span><a href="gizlilik.html"><span lang="tr">Gizlilik politikası</span><span lang="en">Privacy policy</span></a><a href="mailto:Kipirlab@gmail.com">Kipirlab@gmail.com</a></footer>
+<script>
+// Oyun Play'de yayınlanınca mağaza adresini buraya yaz: 'https://play.google.com/store/apps/details?id=com.muhtargames.koynobeti'
+const PLAY='';
+const C=[
+ {tr:['MÖ 3.300.000 – 100.000','İlkel Taş Devri','Bir mağara, bir ateş ve birkaç mızrak.'],en:['3,300,000 – 100,000 BC','Early Stone Age','A cave, a fire and a few spears.']},
+ {tr:['MÖ 3.300 – 1.200','Tunç Çağı','Kerpiç evler, tunç silahlar, ilk yazı.'],en:['3,300 – 1,200 BC','Bronze Age','Mudbrick houses, bronze weapons, the first writing.']},
+ {tr:['1000 – 1500','Yüksek ve Geç Orta Çağ','Kaleler, loncalar ve ahşap çatkılı evler.'],en:['1000 – 1500','High and Late Middle Ages','Castles, guilds and timber-framed houses.']},
+ {tr:['1850 – 1914','İkinci Sanayi Devrimi','Tuğla bacalar tütüyor, elektrik geliyor.'],en:['1850 – 1914','Second Industrial Revolution','Brick chimneys smoke and electricity arrives.']},
+ {tr:['2010 – 2020','Akıllı Teknoloji Çağı','Cam kuleler, güneş panelleri, elektrikli araçlar.'],en:['2010 – 2020','Smart Technology Age','Glass towers, solar panels, electric cars.']},
+ {tr:['2300 – 2500 (kurgu)','Galaktik Medeniyet','Nehir hâlâ aynı yerde akıyor.'],en:['2300 – 2500 (fiction)','Galactic Civilization','The river still runs where it always did.']}];
+const $=i=>document.getElementById(i),S=$('sahne'),R=$('surgu'),H=document.documentElement;let i=0,oto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+C.forEach((c,n)=>{const p=document.createElement('picture');p.innerHTML='<source media="(max-width:700px)" srcset="img/cag'+(n+1)+'-dar.webp"><img src="img/cag'+(n+1)+'.webp" alt="" '+(n?'loading="lazy"':'fetchpriority="high"')+'>';S.prepend(p);c.p=p;});
+function goster(n){i=n;C.forEach((c,k)=>c.p.classList.toggle('on',k===n));const t=C[n][H.lang];$('yil').textContent=t[0];$('cag').textContent=t[1];$('soz').textContent=t[2];R.value=n;R.style.setProperty('--p',n*20+'%');R.setAttribute('aria-valuetext',t[1]);}
+function dil(d){H.lang=d;try{localStorage.setItem('dil',d);}catch(e){}document.querySelectorAll('[data-dil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dil===d));document.title=d==='tr'?'Muhtar: Mağaradan Yıldızlara':'Muhtar: From Cave to Stars';const y=d==='tr'?"Google Play'de yakında":'Coming soon to Google Play',v=d==='tr'?"Google Play'den indir":'Get it on Google Play',p=$('play');p.textContent='';if(PLAY){const a=document.createElement('a');a.href=PLAY;a.textContent=v;p.append(a);}else p.textContent=y;goster(i);}
+R.addEventListener('input',()=>{oto=false;goster(+R.value);});document.querySelectorAll('[data-dil]').forEach(b=>b.addEventListener('click',()=>dil(b.dataset.dil)));
+let d0=null;try{d0=localStorage.getItem('dil');}catch(e){}dil(d0||(/^tr/i.test(navigator.language)?'tr':'en'));
+// ziyaretçi dokunana kadar çağlar kendiliğinden bir kez ilerler
+const z=setInterval(()=>{if(!oto||i>=5){clearInterval(z);return;}if(!document.hidden&&scrollY<innerHeight*.6)goster(i+1);},3800);
+</script>
+</body>
+</html>
