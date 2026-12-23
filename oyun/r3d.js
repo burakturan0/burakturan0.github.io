@@ -1818,8 +1818,12 @@ function kervanUye(t,dolu,don,i,id,mal){const yuk=(g_,x,y,z,s)=>{const c=YUKR[ma
  if(t==='esek'||t==='deve'){const gr=new T.Group(),a=t==='esek'?animalModel(6):camelModel(dolu);gr.add(a);if(t==='esek'&&dolu){const q=new T.Group();q.add(kd(box(13,2,13,'#8f3a2a',-1,21,0),KK.KUMAS));for(const z of[-8,8])yuk(q,-1,14,z,.85);gr.add(bake(q));}const E=[];if(!i||i%2===0){const f=kisi(t==='esek'?26:40,0);gr.add(f);E.push(f);}gr.userData.extra=E;return gr;}
  let m;try{yuksuz=true;m=cagla(don,()=>vehModel(t));}finally{yuksuz=false;}if(!m)return caravanModel();if(dolu){const q=new T.Group(),y={kagni:27,atarabasi:28,kamyonet:19,drone:-9}[t]||24,x={kagni:-12,atarabasi:-14,kamyonet:-18,drone:0}[t]||0;if(t!=='drone'){yuk(q,x-6,y,-6,1.1);yuk(q,x+6,y,5,1.1);}if(t==='drone')q.add(kd(box(26,10,20,'#c9a86a',0,-12,0),KK.TAHTA));const b=bake(q);m.add(b);}if(t==='drone')m.scale.setScalar(1.5);return m;}
 function haydutM(k){const o=battle;let f;try{battle=null;f=askerM(k%3===2?'men':'cap',1,{s:1.1});}finally{battle=o;}return f;}
+function muhafizM(k){const o=battle;let f;try{battle=null;f=askerM(k%2?'men':'agir',0,{s:1.15});}finally{battle=o;}return f;}
+function yolYapiM(tip,hz,d){const gr=new T.Group();if(!hz){for(const[x,z]of[[-34,-22],[34,-22],[-34,22],[34,22]])gr.add(kd(cyl(2,2.4,44,'#7a5836',x,0,z,8),KK.KUTUK));gr.add(kd(box(76,3,3,'#8a6b45',0,40,-22),KK.TAHTA));gr.add(kd(box(76,3,3,'#8a6b45',0,40,22),KK.TAHTA));gr.add(kd(box(30,8,16,'#a89d86',8,0,0),KK.TAS));return finish(gr);}
+ if(tip==='kar'){const t=towerModel();gr.add(t);if(t.userData.live)gr.userData.live=t.userData.live;const q=new T.Group();for(let i=0;i<15;i++){const a=-1.15+i*.6*.65;const x=Math.sin(a+1.57)*50,z=Math.cos(a+1.57)*40;if(z>30&&Math.abs(x)<16)continue;q.add(kd(cyl(2.2,2.8,24,'#6b4a2e',x,0,z,8),KK.KUTUK));q.add(kd(cone(2.2,6,'#5d4127',x,24,z,8),KK.KUTUK));}gr.add(finish(q));return gr;}
+ const m=KYM(d>=5||!cag()?'han':'ev',d||6,0);if(m){gr.add(m);if(m.userData.live)gr.userData.live=m.userData.live;}const f=kervanKamp(false);f.position.set(d>=5?0:58,0,d>=5?74:26);gr.add(f);if(f.userData.live)gr.userData.live=[...(gr.userData.live||[]),...(f.userData.live||[])];return gr;}
 function kervanKamp(gece){const gr=new T.Group();for(let k=0;k<7;k++){const a=k*.9;gr.add(kd(sph(2.6,'#87837a',Math.cos(a)*8,1.4,Math.sin(a)*8),KK.KAYA));}const f=cone(5,14,'#ff8a2a',0,1,0,9);f.userData.live='fire';gr.add(f);if(gece){gr.add(kd(cone(24,30,'#b89a6a',-42,0,-14,7),KK.KUMAS));gr.add(kd(box(9,14,2,'#3a2a1c',-42,0,6),KK.KUMAS));}return finish(gr);}
-function caravans(){if(!S.cpos||cam.z<.1)return;if(typeof kervanCiz!=='undefined')kervanCiz({use,headTo,addLive,walkExtra,uye:kervanUye,kamp:kervanKamp});if(typeof haydutCiz!=='undefined')haydutCiz({use,faceMove,hay:haydutM,birlik:battleUnits});
+function caravans(){if(!S.cpos||cam.z<.1)return;if(typeof kervanCiz!=='undefined')kervanCiz({use,headTo,addLive,walkExtra,uye:kervanUye,kamp:kervanKamp});if(typeof haydutCiz!=='undefined')haydutCiz({use,faceMove,hay:haydutM,birlik:battleUnits});if(typeof guvenlikCiz!=='undefined')guvenlikCiz({use,faceMove,addLive,kamp:kervanKamp,asker:muhafizM,yapi:yolYapiM});
  envoys().forEach((e,n)=>{const o=use('env:'+n,envoyModel);headTo(o,e.x,e.y);});}
 // savaş birlikleri
 function battleUnits(){battle.id??=Math.random().toString(36).slice(2,7);for(const a of battle.u){const key='u:'+battle.id+':'+battle.u.indexOf(a)+':'+a.type+':'+(a.hp<=0?'d':'a');
@@ -2057,7 +2061,7 @@ R3.odaBit=odaBit;R3.odaSec=(x,y)=>{if(!OD)return null;let b=null,bd=60;for(const
 R3.frame=()=>{if(!renderer)return;frameNo++;
  if(cv3.style.display!=='block')cv3.style.display='block';
  endTitle();autoQ();sizeR();
- const sig=X0+','+WW+'|'+HOME.x+','+HOME.y+'|'+RPOS.map(r=>r.x+','+r.y).join(';');if(sig!==lastSig||!ground){lastSig=sig;buildGround();}
+ const sig=X0+','+WW+'|'+HOME.x+','+HOME.y+'|'+RPOS.map(r=>r.x+','+r.y).join(';')+(S.gv?S.gv.Y.filter(q=>q.ag).map(q=>'|'+q.id).join(''):'')/* ağacı kesilen yapı yeri */;if(sig!==lastSig||!ground){lastSig=sig;buildGround();}
  const rs=JSON.stringify(S.roads);if(rs!==lastRoads){lastRoads=rs;roadsMesh();lastPoles='';}
  {const ps=rs+'|'+level();if(ps!==lastPoles){lastPoles=ps;polesMesh();}}
  seasonLook();

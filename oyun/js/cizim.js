@@ -395,7 +395,7 @@ let terrain=null,TD=null,NOPROPS=false; // NOPROPS: 3D zemini boyanırken ağaç
 const TB=512,TSB=.3,tiles=new Map(),TILE_BUDGET=10e6;let tilePx=0;
 const bkey=(x,y)=>Math.floor((x-X0)/TB)+','+Math.floor((y-Y0)/TB);
 const BC=['126,160,72','74,112,48','150,140,80','90,128,55'],FC=[['#c9a84e','#a8862f'],['#8a6540','#6b4a2e'],['#7fa845','#5d8530'],['#b7b05a','#918a38']];
-const yolda=(x,y)=>typeof yolUstu!=='undefined'&&!!S&&S.diff!==null&&yolUstu(x,y); // kervan yolunun üstünde ağaç, kaya olmaz (js/yer.js)
+const yolda=(x,y)=>typeof yolUstu!=='undefined'&&!!S&&S.diff!==null&&(yolUstu(x,y)||!!S.gv&&S.gv.Y.some(q=>q.ag&&Math.abs(q.x-x)<q.ag+22&&Math.abs(q.y-y)<q.ag+12)); // kervan yolunun üstünde ağaç, kaya olmaz (js/yer.js)
 function genTerrain(){
  seed=MSEED;const MP=MAPS[MAPK],T={blobs:[],grass:[],peb:[],flo:[],fields:[],trees:[],rocks:[]};
  geoGen();const rx=()=>X0+R()*WW,ry=()=>Y0+R()*WH,wet=(x,y,m)=>Math.abs(x-riverX(y))<55+m||x<1440&&Math.abs(y-cy(x))<39+m||!!inLake(x,y,m)||!!onMount(x,y,m*.5);

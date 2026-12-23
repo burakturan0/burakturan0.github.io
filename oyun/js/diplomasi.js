@@ -45,7 +45,7 @@ function signPeace(i){if(S.taken.includes(i)||S.peace.includes(i)||battle)return
 const allyCost=i=>Math.round(peaceCost(i)*1.5),allyWait=i=>Math.max(0,2-(S.day-((S.pday||{})[i]??-99)));
 // ---- diplomasi: elçiler, mektuplar, anlaşmalar ----
 // ilişki puanı −100..100; elçi gidip gelir (bir gün yol), cevabı dönüşte gelir; gelen elçinin mektubu muhtara düşer
-const DK={baris:tr('🕊 Barış teklifi'),harac:tr('💰 Haraç talebi'),ittifak:tr('🤝 İttifak teklifi'),ticaret:tr('📜 Ticaret anlaşması'),yardim:tr('🌾 Yardım isteği'),hediye:tr('🎁 Hediye'),birlik:tr('🏳 Birlik teklifi')};
+const DK={baris:tr('🕊 Barış teklifi'),harac:tr('💰 Haraç talebi'),ittifak:tr('🤝 İttifak teklifi'),ticaret:tr('📜 Ticaret anlaşması'),yardim:tr('🌾 Yardım isteği'),hediye:tr('🎁 Hediye'),birlik:tr('🏳 Birlik teklifi'),yol:tr('🛡 Yol koruma anlaşması'),devriye:tr('🛡 Devriye isteği')};
 const unionCost=i=>60+40*rivalEra(i)+5*(S.rv[i].pop||0);
 // barış yoluyla bağlanma: iyi dost olan komşu, çağın onunkinden geri değilse sana katılır
 function bindRival(i,msg){if(S.taken.includes(i))return;S.taken.push(i);S.rv[i].lord=null;S.ally=(S.ally||[]).filter(x=>x!==i);addXp(60);if(S.taken.length===RIVALS.length&&!S.endless)S.over='win';msg.push(...quests());}
@@ -84,7 +84,7 @@ function envoyBack(e,msg){const i=e.i,v=S.rv[i],r=relOfI(i),nm=rname(i)+KW();if(
 function incomingEnvoy(){const C=S.rv.map((v,i)=>i).filter(i=>!S.taken.includes(i)&&reach(i)&&!(S.env||[]).some(e=>e.i===i)&&!(S.mail||[]).some(m=>m.i===i));if(!C.length)return;
  const i=C[Math.floor(Math.random()*C.length)],r=relOfI(i),pc=S.peace.includes(i),al=(S.ally||[]).includes(i),L=[];
  if(!pc){if(r>=-10)L.push('baris','baris');if(power(i)>myPower()*1.2||r<-30)L.push('harac');}
- else{if(!al&&r>=20)L.push('ittifak');if(!hasPact(i,'ticaret'))L.push('ticaret');L.push('yardim');if(r>=30)L.push('hediye');}
+ else{if(!al&&r>=20)L.push('ittifak');if(!hasPact(i,'ticaret'))L.push('ticaret');if(typeof hyTeh!=='undefined'&&krVar()&&sameCont(RPOS[i])&&!hasPact(i,'yol')&&hyTeh('h',i)>12)L.push('yol','yol');L.push('yardim');if(r>=30)L.push('hediye');}
  if(!L.length)return;const k=L[Math.floor(Math.random()*L.length)];(S.env??=[]).push({id:++S.nid,i,k,dir:'in',t0:gt(),amt:k==='harac'?Math.round(10+power(i)*1.5):k==='yardim'?15:0});}
 function envoyArrive(e,msg){const nm=rname(e.i)+KW();if(e.k==='hediye'){S.gold+=20;relAdd(e.i,5);msg.push(tr('🎁 {0} elçisi 20 altın hediye getirdi.',nm));return;}
  (S.mail??=[]).push({id:e.id,i:e.i,k:e.k,amt:e.amt,day:S.day});msg.push(tr('📜 {0} elçisi geldi: {1}. Sağ üstten mektubu oku.',nm,DK[e.k].slice(2).toLocaleLowerCase('tr-TR')));}
@@ -97,7 +97,7 @@ function answerMail(id,yes){const m=(S.mail||[]).find(x=>x.id===id);if(!m||battl
  else if(m.k==='yardim'){if(yes){if(S.food<15){say(tr('15 erzak gerekiyor'));return;}S.food-=15;v.food+=15;relAdd(i,15);(S.later??=[]).push({day:S.day+3,i,gold:25});t=tr('🌾 {0} halkına 15 erzak gönderildi. Minnettarlar: ilişki +15.',nm);}else{relAdd(i,-5);t=tr('{0} yardım isteği geri çevrildi.',nm);}}
  S.mail=S.mail.filter(x=>x!==m);if(!S.mail.length)mailOpen=false;S.news=t;sfx(yes?'chime':'place');save();render();}
 function mailHtml(){return tr('<div class="row"><b>📜 Elçi mektupları</b><button data-act="mailclose">Kapat ✕</button></div>{0}<p><small>Cevapsız mektup 3 gün sonra geri çevrilmiş sayılır.</small></p>',(S.mail||[]).map(m=>{const nm=rname(m.i)+KW(),r=relTxt(m.i);
- const body={baris:tr('{0} elçisi: "Kan dökmeyelim, aramızda barış olsun." Kabul edersen kervanlar işler.',nm),harac:tr('{0} elçisi: "Gücümüz ortada. {1} altın haraç gönder, yoksa üstüne yürürüz!"',nm,m.amt),ittifak:tr('{0} elçisi: "Dostluğumuz sınandı. Kardeş olalım, savaşta yan yana duralım."',nm),ticaret:tr('{0} elçisi: "20 gün boyunca kervanlarımız birbirine açık olsun: her gün +2 altın."',nm),yardim:tr('{0} elçisi: "Kıtlık çekiyoruz, 15 erzak yardımı istiyoruz. Unutmayız."',nm)}[m.k];
+ const body={baris:tr('{0} elçisi: "Kan dökmeyelim, aramızda barış olsun." Kabul edersen kervanlar işler.',nm),harac:tr('{0} elçisi: "Gücümüz ortada. {1} altın haraç gönder, yoksa üstüne yürürüz!"',nm,m.amt),ittifak:tr('{0} elçisi: "Dostluğumuz sınandı. Kardeş olalım, savaşta yan yana duralım."',nm),ticaret:tr('{0} elçisi: "20 gün boyunca kervanlarımız birbirine açık olsun: her gün +2 altın."',nm),yardim:tr('{0} elçisi: "Kıtlık çekiyoruz, 15 erzak yardımı istiyoruz. Unutmayız."',nm),yol:tr('{0} elçisi: "Yolumuzu haydut bastı. 25 gün birlikte koruyalım, biz de devriye çıkaralım."',nm),devriye:tr('{0} elçisi: "Haydutlar köyümüzü tehdit ediyor. Yolumuza 3 askerle devriye gönder."',nm)}[m.k];
  return tr('<div class="mail"><b>{0}</b> · <small>İlişki: {1}</small><p>{2}</p><div class="row"><button data-mail="{3}:1">{4}</button><button data-mail="{5}:0">{6}</button></div></div>',DK[m.k],r,body,m.id,m.k==='harac'?tr('Öde ({0} altın)',m.amt):m.k==='yardim'?tr('Gönder (15 erzak)'):tr('Kabul et'),m.id,m.k==='harac'?tr('Reddet'):tr('Geri çevir'));}).join(''));}
 let mailOpen=false;
 function envHtml(i){if(S.taken.includes(i))return'';const pc=S.peace.includes(i),al=(S.ally||[]).includes(i),busy=(S.env||[]).some(e=>e.i===i&&e.dir==='out');
@@ -107,7 +107,7 @@ function diploDay(msg){S.env??=[];S.mail??=[];S.rel??={};S.pacts??=[];
  const now=gt();for(const e of [...S.env]){const f=(now-e.t0)/ENVT_();if(e.dir==='out'&&f>=2){S.env.splice(S.env.indexOf(e),1);envoyBack(e,msg);}else if(e.dir==='in'&&f>=1){S.env.splice(S.env.indexOf(e),1);envoyArrive(e,msg);}}
  for(const m of [...S.mail])if(S.day>=m.day+3){S.mail.splice(S.mail.indexOf(m),1);relAdd(m.i,-5);msg.push(tr('{0} elçisi cevap alamadan döndü.',rname(m.i)+KW()));}
  for(const l of [...(S.later||[])])if(S.day>=l.day){S.later.splice(S.later.indexOf(l),1);if(S.rv[l.i]&&!S.taken.includes(l.i)){S.gold+=l.gold;msg.push(tr('🙏 {0}{1} yardımını unutmadı: {2} altın gönderdi.',rname(l.i),KW(),l.gold));}}
- let tg=0;S.pacts=S.pacts.filter(p=>{if(S.taken.includes(p.i)||!S.peace.includes(p.i))return false;if(S.day>=p.end){msg.push(tr('📜 {0}{1} ile ticaret anlaşması sona erdi.',rname(p.i),KW()));return false;}tg+=2;S.rv[p.i].gold+=2;return true;});S.gold+=tg;
+ let tg=0;S.pacts=S.pacts.filter(p=>{if(S.taken.includes(p.i)||!S.peace.includes(p.i))return false;if(S.day>=p.end){msg.push(p.k==='yol'?tr('🛡 {0} ile yol koruma anlaşması sona erdi.',rname(p.i)):tr('📜 {0}{1} ile ticaret anlaşması sona erdi.',rname(p.i),KW()));return false;}if(p.k==='yol')return true;tg+=2;S.rv[p.i].gold+=2;return true;});S.gold+=tg;
  for(const i of S.peace)relAdd(i,1);
  if(Math.random()<.3)incomingEnvoy();}
 // ---- ticaret kervanları: dost köylerin kervanları köye gelir, eksiğini satar, fazlanı alır ----
