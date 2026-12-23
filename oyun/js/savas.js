@@ -541,10 +541,10 @@ function draw(){
  }
  if(!hideHome)for(const c of S.cons||[])list.push([c.y+20,()=>drawCons(c)]);
  if(typeof dogaVar!=='undefined'&&dogaVar()&&!battle)doga2B(list);else for(const w of S.wild||[])if(Math.abs(w.x-cam.x)<VW/cam.z/2+260&&Math.abs(w.y-cam.y)<VH/cam.z/2+220)list.push([w.y,()=>drawWild(w)]);
- if(S.camp&&Math.abs(S.camp.x-cam.x)<VW/cam.z/2+200&&Math.abs(S.camp.y-cam.y)<VH/cam.z/2+200)list.push([S.camp.y,()=>{drawCamp(S.camp);if(S.camp.alive)text(tr('⛺ Dağ haydutları'),S.camp.x,S.camp.y-90,16,'#ffd0c8');}]);
+ for(const c of typeof hyKamp!=='undefined'?hyKamp():[S.camp])if(c&&Math.abs(c.x-cam.x)<VW/cam.z/2+200&&Math.abs(c.y-cam.y)<VH/cam.z/2+200)list.push([c.y,()=>{drawCamp(c);if(c.alive)text('⛺ '+(c.ad||tr('Dağ haydutları')),c.x,c.y-90,16,'#ffd0c8');}]);
  for(const q of S.res||[])if(Math.abs(q.x-cam.x)<VW/cam.z/2+130&&Math.abs(q.y-cam.y)<VH/cam.z/2+160)list.push([q.y,()=>drawRes(q)]);
  if(!battle&&cam.z>.1){const vis=(x,y)=>Math.abs(x-cam.x)<VW/cam.z/2+120&&Math.abs(y-cam.y)<VH/cam.z/2+120;
-  if(typeof kervan2D!=='undefined')kervan2D(list);
+  if(typeof kervan2D!=='undefined')kervan2D(list);if(typeof haydut2D!=='undefined')haydut2D(list);
   for(const e of envoys())if(vis(e.x,e.y))list.push([e.y+10,()=>{g.save();g.translate(e.x,e.y+6);g.scale(1.3*e.d,1.3);animal(0,0,5,1);g.restore();person(e.x,e.y-26,'#7a2230','#1f1f1f',1,time*9,false);line(e.x+12,e.y-24,e.x+12,e.y-70,2,'#5d4127');rect(e.x+13,e.y-70,15,10,'#f4ead0',1);text('📜',e.x,e.y-78,14,'#fff');}]);}
  if(!hideHome){const h=hallPos();list.push([h.y+22,()=>{const hz=1+.07*Math.min(5,level()-1);g.drawImage(sprite(hallKey()),h.x-85*hz,h.y-115*hz+35*(hz-1),170*hz,150*hz);if(S.hq&&cam.z>.25)progBar(h.x,h.y-150,1-wleft(S.hq)/S.hq.tot,tr('🏛 {0} sn',Math.ceil(wleft(S.hq))));else if(!battle&&!S.hq&&level()<ERAS.length&&!hallWhy()){const by=h.y-150+Math.sin(time*3)*4;rect(h.x-40,by-16,80,24,'#ffd23f',10);text(tr('⬆ Çağ'),h.x,by+2,15,'#5a3a00');}if(S.req.length&&!battle){const by=h.y-96+Math.sin(time*3)*4;oval(h.x,by,16,16,'#ffd23f');text(String(S.req.length),h.x,by+7,20,'#7a2230');}}]);}
  if(battle){
@@ -690,7 +690,7 @@ function drawCamp(c){const{x,y}=c;if(!c.alive){oval(x,y,40,14,'#5d4a3a');for(let
  line(x+90,y+20,x+90,y-50,2.5,'#5d4127');poly([[x+91,y-50],[x+116,y-42],[x+91,y-34]],'#2a2a2a');}
 let campOpen=false;
 function campHtml(){const c=S.camp,n=raidN()+2;return tr('<div class="row"><b>⛺ Dağ haydutlarının kampı</b><button data-act="campclose">Kapat ✕</button></div><p>Köye baskın yapan haydutlar burada konaklıyor. Yaklaşık <b>{0}</b> haydut var. Senin gücün: <b>{1}</b>.</p><p>Kampı basarsan ganimet alırsın ve baskınlar uzun süre durur; kamp bir süre sonra başka haydutlarla yeniden kurulur.</p><button data-act="campraid" {2}><b>⚔️ Kampı bas</b></button>',n,myPower(),S.guards<1?'disabled':'');}
-function raidCamp(){const c=S.camp;if(!c||!c.alive||battle)return;if(S.guards<1){say(tr('Asker gerekir'));return;}campOpen=false;const n=raidN()+2;undo=null;pick=null;ghost=null;sync();battle_={rival:undefined};
+function raidCamp(){const c=S.camp;if(!c||!c.alive||battle)return;if(S.guards<1){say(tr('Asker gerekir'));return;}campOpen=false;const n=typeof hyBasN!=='undefined'&&hyBasN()||raidN()+2;undo=null;pick=null;ghost=null;sync();battle_={rival:undefined};
  const at={x:c.x,y:c.y+60},u=[unit(0,'muhtar',at.x,at.y+260)];let i=0;for(const e of S.x){if(!GUARDS.includes(e.k))continue;u.push(unit(0,e.k,at.x-150+(i%6)*60,at.y+290+Math.floor(i/6)*40,e.id));i++;}
  for(let j=0;j<n;j++){const t=j===0&&n>=5?'reis':j%3===1?'okcu':'haydut';u.push(unit(1,t,at.x-160+(j%7)*52,at.y-40+Math.floor(j/7)*40));}
  for(const a of u)if(!dry(a.x,a.y)){const q=dryNear(a);a.x=q.x;a.y=q.y;}

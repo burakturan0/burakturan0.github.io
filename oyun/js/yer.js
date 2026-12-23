@@ -29,10 +29,10 @@ function yerDogal(b,f){const ic=(x,y)=>x>b.x1-60&&x<b.x2+60&&y>b.y1-60&&y<b.y2+6
  for(const e of S.x)if(e.k==='agac')f(e.x,e.y,7);else if(!battle){if(e.k==='kule')kut(e.x,e.y,18,14);else if(e.k==='barikat')kut(e.x,e.y,28,4);else if(e.k in WALLS&&e.q>=.3)e.v?kut(e.x,e.y,3,46):kut(e.x,e.y,46,3);}/* savaşta çit eskisi gibi yavaşlatır, yol değiştirmez */
  for(const c of S.cons||[])if(!OPEN_B.includes(c.k))kut(c.x,c.y,54,34);
  RPOS.forEach((r,i)=>{const v=S.rv&&S.rv[i];if(v&&v.cq&&Math.abs(r.x-(b.x1+b.x2)/2)<1500)for(const c of v.cq)if(c.x!==undefined)kut(r.x+c.x,r.y+c.y,c.k==='ev'?36:50,c.k==='ev'?20:28);});
- if(S.camp&&S.camp.alive){const c=S.camp;f(c.x-70,c.y-20,32);f(c.x+60,c.y-30,32);f(c.x-10,c.y-60,32);f(c.x,c.y+30,14);}
+ for(const c of typeof hyKamp!=='undefined'?hyKamp():[S.camp])if(c&&c.alive){f(c.x-70,c.y-20,32);f(c.x+60,c.y-30,32);f(c.x-10,c.y-60,32);f(c.x,c.y+30,14);}
  if(S.mezar&&(S.graves||[]).length)kut(S.mezar[0],S.mezar[1],90,38);}
 // engellerin özeti: değişince ızgara yenilenir
-const yerOzet=()=>{let h=(battle?7:0)+(S.cons||[]).length*13+(YER.caliV||0)*101+(S.graves||[]).length*3+(S.camp&&S.camp.alive?S.camp.x+S.camp.y:0)+WELL.x+WELL.y*3+OVEN.x*5+OVEN.y*7;for(const e of S.x)if(e.k==='agac'||e.k==='kule'||e.k==='barikat'||e.k in WALLS)h+=e.x*3.1+e.y*7.3+(e.v?11:0)+(e.q>=.3?5:0);for(const v of S.rv||[])if(v.cq)h+=v.cq.length*17;return h;};
+const yerOzet=()=>{let h=(battle?7:0)+(S.cons||[]).length*13+(YER.caliV||0)*101+(S.graves||[]).length*3+(typeof hyKamp!=='undefined'?hyKamp():[S.camp]).reduce((t,c)=>t+(c&&c.alive?c.x+c.y*3:0),0)+WELL.x+WELL.y*3+OVEN.x*5+OVEN.y*7;for(const e of S.x)if(e.k==='agac'||e.k==='kule'||e.k==='barikat'||e.k in WALLS)h+=e.x*3.1+e.y*7.3+(e.v?11:0)+(e.q>=.3?5:0);for(const v of S.rv||[])if(v.cq)h+=v.cq.length*17;return h;};
 const KRX=560,KRY=420;
 function yerIz0(x,y,karo){let b=null,id='';if(karo);else if(Math.abs(x-HOME.x)<1400&&Math.abs(y-HOME.y)<1050){b={x1:HOME.x-1400,y1:HOME.y-1050,x2:HOME.x+1400,y2:HOME.y+1050};id='h';}
  else{const i=RPOS.findIndex(r=>Math.abs(x-r.x)<700&&Math.abs(y-r.y)<560);if(i>=0){const r=RPOS[i];b={x1:r.x-700,y1:r.y-560,x2:r.x+700,y2:r.y+560};id='r'+i;}else if(S.cpos&&Math.abs(x-S.cpos[0])<420&&Math.abs(y-S.cpos[1])<350){b={x1:S.cpos[0]-420,y1:S.cpos[1]-350,x2:S.cpos[0]+420,y2:S.cpos[1]+350};id='c';}}

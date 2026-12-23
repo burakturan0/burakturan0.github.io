@@ -98,7 +98,7 @@ function rivalWars(out){
    out.unshift(tr('⚔ {0}{1}, {2}{3} saldırısını püskürttü.',rname(tg),KW(),rname(i),KW()));}}}
 const tribute=()=>S.taken.reduce((t,i)=>({gold:t.gold+1+rivalEra(i),food:t.food+2+rivalEra(i)}),{gold:0,food:0});
 // sefer öncesi güç karşılaştırması: bekçi, avcı, kangal ve muhtar
-const myPower=()=>Math.round((S.guards-(typeof yaraliN!=='undefined'?yaraliN():0)+.6*nx('kangal')+1.5)*(1+.15*(level()-1))/(1+.12*(level()-1))*(1+.15*Math.min(3,nx('demirci')))*(S.kok==='asker'?1.25:1)*(1+.07*((S.arm||0)+(S.zrh||0)))*(1+ttE('pow')));
+const myPower=()=>Math.round((S.guards-(typeof yaraliN!=='undefined'?yaraliN():0)-(typeof hyYolda!=='undefined'?hyYolda():0)+.6*nx('kangal')+1.5)*(1+.15*(level()-1))/(1+.12*(level()-1))*(1+.15*Math.min(3,nx('demirci')))*(S.kok==='asker'?1.25:1)*(1+.07*((S.arm||0)+(S.zrh||0)))*(1+ttE('pow')));
 // [ad, yıllar, gereken puan]
 const ERAS=[[tr('Kağnı devri'),'1920’ler',0],[tr('At arabası devri'),'1940’lar',300],[tr('Traktör devri'),'1960’lar',900],[tr('Motor devri'),'1980’ler',1800],[tr('Teknoloji devri'),tr('günümüz'),3200]];
 const ERA_V=ERAS.map(e=>[e[0],e[1]]),ERA_K=[[tr('Göçebe devri'),tr('çadırlar ve sürüler')],[tr('Oba devri'),tr('atlı kervanlar')],[tr('Beylik devri'),tr('ilk kasabalar')],[tr('Devlet devri'),tr('kale ve yollar')],[tr('Çağdaş devir'),tr('günümüz')]];
