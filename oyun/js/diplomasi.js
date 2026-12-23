@@ -16,19 +16,19 @@ const mkName=()=>cag()&&(S.don||9)<4?tr('Takas alanı'):cag()&&S.don<6?tr('Kerva
 const relOf=i=>S.taken.includes(i)?tr('bağlı'):(S.ally||[]).includes(i)?tr('🤝 müttefik'):S.peace.includes(i)?tr('🕊 dost'):kab()?tr('düşman'):tr('komşu');
 // her gün: bağımsız köyler fazlasını çarşıya satar, eksiğini oradan alır; kasaba halkı tüketir
 function marketDay(now){const M=S.mk,lg=[];M.who=[];
- S.rv.forEach((v,i)=>{if(S.taken.includes(i)||!reach(i))return;let did=0;
+ S.rv.forEach((v,i)=>{if(S.taken.includes(i)||!reach(i))return;if(typeof krPazar!=='undefined'&&krPazar(i,v,now))return;/* kara yolu varsa mal kervanla gider (js/kervan.js) */let did=0;
   const ok=r=>mprice(r,now)>=mbase(r,now)*.8;
   if(v.food>v.pop*5&&ok('food')){const n=Math.min(12,v.food-v.pop*5);v.food-=n;v.gold+=Math.round(n*mprice('food',now)*.85);M.food+=n;lg.push([i,'s','food',n]);did=1;}
   else if(v.food<v.pop*2){const p=mprice('food',now)*1.15,n=Math.min(10,M.food-20,Math.floor(v.gold/p));if(n>0){v.food+=n;v.gold-=Math.ceil(n*p);M.food-=n;lg.push([i,'b','food',n]);did=1;}}
   if(v.wood>90&&ok('wood')){const n=Math.min(12,v.wood-90);v.wood-=n;v.gold+=Math.round(n*mprice('wood',now)*.85);M.wood+=n;lg.push([i,'s','wood',n]);did=1;}
   else if(v.wood<20){const p=mprice('wood',now)*1.15,n=Math.min(10,M.wood-20,Math.floor(v.gold/p));if(n>0){v.wood+=n;v.gold-=Math.ceil(n*p);M.wood-=n;lg.push([i,'b','wood',n]);did=1;}}
   if(did)M.who.push(i);});
- S.rv.forEach((v,i)=>{if(S.taken.includes(i)||Math.random()>.3)return;const opts=kab()?['at','at','kilim','kilim','sut','bal']:['bal','meyve','meyve','sut','kilim','at'],r=opts[ri(opts.length)],n=GOODS[r][2];
+ S.rv.forEach((v,i)=>{if(S.taken.includes(i)||Math.random()>.3||typeof krVar!=='undefined'&&krVar()&&RPOS[i]&&sameCont(RPOS[i])&&krYol(i,'c'))return;const opts=kab()?['at','at','kilim','kilim','sut','bal']:['bal','meyve','meyve','sut','kilim','at'],r=opts[ri(opts.length)],n=GOODS[r][2];
   if(v.gold>150&&Math.random()<.3&&M[r]>=n){M[r]-=n;v.gold-=Math.ceil(n*mprice(r,now)*1.15);v.happy=Math.min(100,v.happy+3);lg.push([i,'b',r,n]);}
   else if(mprice(r,now)>=mbase(r,now)*.8){M[r]+=n;v.gold+=Math.round(n*mprice(r,now)*.85);lg.push([i,'s',r,n]);}else return;if(!M.who.includes(i))M.who.push(i);});
  for(const r of['bal','sut','meyve','at','kilim','tas','maden','cevher','bakir','komur','kalay'])M[r]=Math.max(0,Math.round(M[r]*.95+GOODS[r][3]*.04));
  M.food=Math.max(40,Math.min(900,Math.round(M.food*.9)+(now===3?4:22)));M.wood=Math.max(30,Math.min(700,Math.round(M.wood*.9)+(now===3?8:16)));
- M.log=lg.sort(()=>Math.random()-.5).slice(0,7);}
+ M.log=(M.gl||[]).concat(lg.sort(()=>Math.random()-.5)).slice(0,7);M.gl=[];}
 function peaceDay(msg){S.peace=S.peace.filter(i=>!S.taken.includes(i));let gg=0;for(const i of S.peace){const v=S.rv[i];gg+=1+(v.pazar?1:0);v.gold+=1;}S.ally=(S.ally||[]).filter(i=>S.peace.includes(i));gg+=S.ally.length;S.gold+=gg;
  if(gg&&Math.random()<.2)msg.push(tr('🕊 Barış ticareti: dost {0} kervanlar gidip geliyor, +{1} altın.',kab()?'boylarla':tr('köylerle'),gg));
  for(const k of S.rpeace){const[a,b]=k.split('-').map(Number);if(S.rv[a])S.rv[a].gold++;if(S.rv[b])S.rv[b].gold++;}}

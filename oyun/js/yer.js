@@ -79,4 +79,4 @@ let YTK='',YTL=null;function yolNokta(){const k=WORLD+'|'+HOME.x+','+HOME.y+'|'+
 const yolUstu=(x,y)=>yolNokta().has(Math.round(x/16)*100003+Math.round(y/16));
 // kervan ve elçiler de ekrandayken rotalarını izler ama ağaçtan, kayadan, yapıdan geçmez
 const yolcu=(ad,L)=>L.map((c,n)=>{if(Math.abs(c.x-cam.x)>VW/cam.z*.6+500||Math.abs(c.y-cam.y)>VH/cam.z*.9+500)return c;const o=yerIzle(ad+(c.sd??n),c.x,c.y,55);return{...c,x:o.x,y:o.y};});
-{const o=caravanPos;caravanPos=function(){return yolcu('krv',o());};const e=envoys;envoys=function(){return yolcu('elc',e());};}
+{const e=envoys;envoys=function(){return yolcu('elc',e());};}
