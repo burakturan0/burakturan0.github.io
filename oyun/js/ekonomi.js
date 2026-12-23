@@ -580,7 +580,7 @@ function place(k,x,y){
  else if(B[k]){const d=Math.round(buildTime(k)/(1+.15*Math.min(3,traitN('usta')))/(1+.1*Math.min(3,(S.asg||[]).filter(a=>a.j==='f:harita').length))/(1+.08*Math.min(4,profN('insaat'))+(rsHas('yapi')?.1:0)));S.cons.push({k,x,y,end:gt()+d,tot:d});}
  else if(k==='muhtar')S.m=[x,y];
  else{S.x.push({k,x,y,id:++S.nid,...(k in WALLS?{v:vertical(x),q:0}:{})});if(PEOPLE.includes(k))S.pop++;if(GUARDS.includes(k))S.guards++;if(VEH[k]){const n=S.x.filter(e=>VEH[e.k]).length;if(n>S.maxV){S.maxV=n;addXp(15);}}}
- S.news=[B[k]?tr('🏗️ {0} yapımı başladı: {1} sn.',nameOf(k),S.cons.at(-1).tot):tr('{0} yerleştirildi.',nameOf(k)),...quests()].join(' ');sfx('place');
+ S.news=quests().join(' ');/* yapının üstünde süre çubuğu var: ayrıca haber yazılmaz */sfx('place');
  undo=before;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{undo=null;banner();},6000);msg='';
  save();render();return true;
 }

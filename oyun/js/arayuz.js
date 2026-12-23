@@ -75,7 +75,7 @@ const upWhy=i=>{if(S.cevrim)return'-';const L=lvOf(i);if((S.upq||[]).some(u=>u.i
 function upgrade(i){
  if(battle||S.dec!==null||!S.b[i])return;const r=upWhy(i);if(r){say(r);return;}
  const prev=JSON.stringify(S);for(const[res,v]of Object.entries(upCost(i)))S[res]-=v;const d=upTime(i);S.upq.push({i,end:gt()+d,tot:d});
- S.news=tr('⬆ {0} yükseltiliyor: {1} sn. Bu sırada eski seviyede çalışır.',B[S.b[i]].n,d);remember(prev);save();render();
+ S.news='';remember(prev);save();render();
 }
 const LVNAME=['',tr('Eski usul'),tr('Taş işçiliği'),tr('Elektrikli'),tr('Modern'),tr('Teknolojik')],lvn=(k,L)=>k==='ev'&&L>1&&L>evCap()?tr('Sağlamlaştırılmış'):LVNAME[L];
 function gainText(k,L){// 1 eklenti bu fonksiyonda birleşti
@@ -95,16 +95,27 @@ function upHtml0(i){const k=S.b[i],L=lvOf(i),r=upWhy(i);
 function takeBack(){if(!undo||battle)return;S=JSON.parse(undo);undo=null;pick=null;sel=null;roadStart=null;save();render();}
 const MANY=k=>k in ANIMALS||k==='agac'||k in WALLS||k==='barikat';
 function cancelPick(){pick=null;ghost=null;drag=null;roadStart=null;render();}
+// Eylem düğmeleri (vazgeç, bitti, geri al, döndür, sil) sağ altta küçük yuvarlaklardır; oyun alanını kapatmaz. Geri al'ın çevresindeki halka kalan süredir.
+const eylEl=document.createElement('div');eylEl.id='eyl';$('app').appendChild(eylEl);
+{const c=document.createElement('style');c.textContent=`#eyl{position:absolute;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));display:none;flex-direction:row-reverse;gap:8px;z-index:31}
+#app.sade #eyl{right:calc(184px + env(safe-area-inset-right,0px));bottom:calc(7px + env(safe-area-inset-bottom,0px))}#app.sade.savasta #eyl{display:none!important}
+#eyl button{position:relative;width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;font-size:21px;line-height:1;font-weight:800;background:#1d140bcc;color:#fff3d6;border:0;box-shadow:none}#eyl [data-act=cancel],#eyl [data-act=del]{background:#a83a2ae6}#eyl [data-act=done]{background:#2f7d3ce6}
+#eyl svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}#eyl circle{fill:none;stroke:#ffd23f;stroke-width:3;stroke-dasharray:138.3;animation:eylh 6s linear forwards}@keyframes eylh{to{stroke-dashoffset:138.3}}
+#app.eylem #news{visibility:hidden}#app:has(#eyl button) #news{max-width:calc(100% - 330px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}#app.titlemode #eyl,#app.picking #eyl,#app.kacik #eyl{display:none!important}
+#hint{left:calc(10px + env(safe-area-inset-left,0px))!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:none!important;max-width:44%;white-space:normal!important;background:#1d140bb8!important;color:#fff3d6;border:0!important;border-radius:10px;padding:5px 10px!important;font-size:12.5px!important;line-height:1.25;pointer-events:none;z-index:30}`;document.head.appendChild(c);}
+let eylI='',eylU=null,ipK='',ipB=0,ipT=0,ipN={};try{ipN=JSON.parse(localStorage.getItem('muhtarIpucu'))||{};}catch(e){}
+// kullanım ipucu: her tür yalnız ilk üç seferde ve üç saniye görünür
+function ipucu(tur,k,t){if(k!==ipK){ipK=k;ipB=0;if((ipN[tur]||0)<3){ipN[tur]=(ipN[tur]||0)+1;try{localStorage.setItem('muhtarIpucu',JSON.stringify(ipN));}catch(e){}ipB=performance.now()+3000;clearTimeout(ipT);ipT=setTimeout(banner,3050);}}return performance.now()<ipB?t:'';}
 function banner(){
- const el=$('hint'),U=undo?tr('<button data-act="undo">Geri al</button>'):'';
- if(edit)el.innerHTML=tkH(tr('<span>{0}</span>{1}{2}{3}<button data-act="done">Bitti</button>',msg||(sel?tr('{0}: sürükle ya da yeni yerine dokun',objName(sel)):tr('Taşımak istediğini basılı tutup sürükle')),sel&&sel.kind==='x'&&entOf(sel)&&entOf(sel).k in WALLS?tr('<button data-act="turn">Döndür</button>'):'',sel&&['b','x','road'].includes(sel.kind)?tr('<button data-act="del">Sil</button>'):'',U));
- else if(isRoad(pick))el.innerHTML=tkH(tr('<span>{0}</span>{1}<button data-act="cancel">Bitti</button>',msg||nameOf(pick)+(roadStart?tr(': devam noktasına dokun'):tr(': başlangıca dokun')),U));
- else if(pick)el.innerHTML=tkH(tr('<span>{0}</span><button data-act="cancel">Vazgeç</button>',msg||nameOf(pick)+(MANY(pick)?tr(': dokundukça koyulur ya da sürükleyip bırak'):tr(': yerine dokun ya da sürükleyip bırak'))));
- else if(msg)el.innerHTML=tkH('<span>'+msg+'</span>');
- else if(undo&&!battle&&S.dec===null)el.innerHTML=tkH(tr('<span>Yapıldı</span><button data-act="undo">Geri al</button>'));
- else el.innerHTML=tkH('');
- el.style.display=el.innerHTML&&!eraOpen?'flex':'none';
- 
+ const el=$('hint'),L=[],u=undo&&!battle&&S.dec===null;let t='';
+ if(edit){t=ipucu('t','e'+(sel?1:0),sel?tr('{0}: sürükle ya da yeni yerine dokun',objName(sel)):tr('Taşımak istediğini basılı tutup sürükle'));L.push(['done','✓',tr('Bitti')]);if(sel&&sel.kind==='x'&&entOf(sel)&&entOf(sel).k in WALLS)L.push(['turn','⟳',tr('Döndür')]);if(sel&&['b','x','road'].includes(sel.kind))L.push(['del','🗑',tr('Sil')]);}
+ else if(isRoad(pick)){t=ipucu('y'+(roadStart?1:0),'y'+pick+(roadStart?1:0),nameOf(pick)+(roadStart?tr(': devam noktasına dokun'):tr(': başlangıca dokun')));L.push(['cancel','✓',tr('Bitti')]);}
+ else if(pick){t=ipucu('k','k'+pick,nameOf(pick)+(MANY(pick)?tr(': dokundukça koyulur ya da sürükleyip bırak'):tr(': yerine dokun ya da sürükleyip bırak')));L.push(['cancel','✕',tr('Vazgeç')]);}
+ else ipK='';
+ if(u)L.push(['undo','↩',tr('Geri al')]);
+ const z=msg||t;el.innerHTML=z?tkH('<span>'+z+'</span>'):'';el.style.display=z&&!eraOpen?'flex':'none';
+ const im=L.map(q=>q[0]+q[1]).join();if(im!==eylI||u&&undo!==eylU){eylI=im;eylU=u?undo:null;eylEl.innerHTML=L.map(([a,e,n])=>'<button data-act="'+a+'" aria-label="'+n+'" title="'+n+'">'+(a==='undo'?'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/></svg>':'')+e+'</button>').join('');}
+ eylEl.style.display=L.length&&!eraOpen?'flex':'none';$('app').classList.toggle('eylem',!!(z||pick||edit));
 }
 const vertical=x=>{const b=villageBox();return x<b.x1+10||x>b.x2-10;};
 function todo(k){return S.x.filter(e=>e.k===k&&e.q<1);}

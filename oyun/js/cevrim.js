@@ -66,7 +66,7 @@ function cvCiz(R){if(!CV.d)return;for(const o of CV.d.ordular){const y=cvOyer(o)
 function cvDokun(p){let en=null,bd=90;for(const o of CV.d.ordular){const y=cvOyer(o);if(!y)continue;const m=y.p(y.t),d=Math.hypot(m.x-p.x,m.y-p.y);if(d<bd){bd=d;en=o;}}if(en){cvAc('ordu');return;}const i=RPOS.findIndex(r=>Math.hypot(p.x-r.x,p.y-r.y)<Math.max(300,40/cam.z));if(i>=0){const v=S.rv[i];if(v.kid){CV.goz=v.kid;cvAc('koy');}else cvAc('dunya');return;}if(Math.hypot(p.x-HOME.x,p.y-HOME.y)<620)cvAc('yapi');else cvAc('');}
 
 // ================= ARAYÜZ =================
-{const st=document.createElement('style');st.textContent=`#app.cevrim>*:not(#map):not(canvas):not(#cvb):not(#cvt):not(#cvp):not(#cvm):not(#zoom):not(#hint){display:none!important}#app.cevrim #rtsbtn,#app.cevrim #zoom [data-act=mp]{display:none!important}
+{const st=document.createElement('style');st.textContent=`#app.cevrim>*:not(#map):not(canvas):not(#cvb):not(#cvt):not(#cvp):not(#cvm):not(#zoom):not(#hint):not(#eyl){display:none!important}#app.cevrim #rtsbtn,#app.cevrim #zoom [data-act=mp]{display:none!important}
 #cvb{position:absolute;display:none;top:calc(5px + env(safe-area-inset-top,0px));left:calc(6px + env(safe-area-inset-left,0px));right:calc(6px + env(safe-area-inset-right,0px));z-index:30;gap:5px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}#app.cevrim #cvb{display:flex}#cvb>*{pointer-events:auto}
 #cvb .kt{background:#fbf0d0;border:2px solid #8a6434;border-radius:11px;padding:4px 9px;font-weight:800;font-size:14px;color:#3a2412;line-height:1.25}#cvb .kt small{display:block;font-weight:700;opacity:.75;font-size:12px}#cvb .kt.dolu{background:#ffe0b0}
 #cvb .al{background:#b02a12;color:#fff;border-color:#ffb09a}
