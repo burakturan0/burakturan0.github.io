@@ -240,7 +240,7 @@ let sec=null,izle=null; // bilgi kartı ve izlenen (js/bilgi.js)
 let profOpen=false,questOpen=false,helpOpen=false,upSel=null,eraOpen=false,vill=null,mkOpen=false,consSel=null,hallOpen=false,open=false,rotated=false,rotPref=null,lastNews='',newsTimer=0;
 const touchDev=matchMedia('(pointer:coarse)').matches;
 const loc=e=>rotated?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
-const homeZ=()=>Math.max(.55,Math.min(1.1,VH/520));
+const homeZ=()=>Math.max(.62,Math.min(1.1,VH/440));
 let S,tab='kur',battle=null,walkers=[],time=0;
 // yükseltmeler görev zincirine bağlı: bir seviye, o seviyenin yükseltme görevi sırası gelince açılır
 const UQ4=QUESTS.push([tr('Bir binayı 4. seviyeye çıkar'),s=>s.lv.some(l=>l>=4),45])-1,UQ5=QUESTS.push([tr('Bir binayı 5. seviyeye çıkar'),s=>s.lv.some(l=>l>=5),70])-1;
