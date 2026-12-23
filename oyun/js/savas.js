@@ -494,7 +494,7 @@ function nightLights(pt){const n=darkness();if(n<=.2)return;g.globalAlpha=Math.m
  for(const w of walkers)if(w.watch)pt({x:w.x+12,y:w.y-30,h:44,dz:0},torch);
  RPOS.forEach((r,i)=>{for(const p of rivalPatrol(i))pt({x:p.x+12,y:p.y-30,h:44,dz:0},torch);});
  S.b.forEach((k,i)=>{if(!['ev','mezra','muhtarlik','asevi','lokanta','kahve','saglik','cami'].includes(k))return;const s_=slot(i),z=SLEEP.get(i)||0;
-  pt({x:s_.x,y:s_.y},(x,y,c)=>{c=c||1;if(k!=='ev'||z<4||(time*.3+i)%6<4){g.fillStyle='rgba(255,205,110,.35)';g.beginPath();g.ellipse(x,y-6*c,30*c,10*c,0,0,7);g.fill();rect(x-22*c,y-14*c,9*c,8*c,'#ffd77a',2);rect(x+13*c,y-14*c,9*c,8*c,'#ffd77a',2);}
+  pt({x:s_.x,y:s_.y},(x,y,c)=>{c=c||1;if(!R3.active()&&(k!=='ev'||z<4||(time*.3+i)%6<4)){/* 3B'de pencere kendi ışığını verir */g.fillStyle='rgba(255,205,110,.35)';g.beginPath();g.ellipse(x,y-6*c,30*c,10*c,0,0,7);g.fill();rect(x-22*c,y-14*c,9*c,8*c,'#ffd77a',2);rect(x+13*c,y-14*c,9*c,8*c,'#ffd77a',2);}
    if(z&&cam.z>.3)text('💤'+(z>1?' '+z:''),x+30,y-66+Math.sin(time*2+i)*4,15,'#e8f0ff');});});
  g.globalAlpha=1;}
 function folkLabels(){if(cam.z<.8||battle)return;for(const o of labelPlan(w=>({x:w.x,y:w.y-56}),13))text(o.t,o.p.x,o.y,13,o.on?'#ffd23f':'#fff3c8');}

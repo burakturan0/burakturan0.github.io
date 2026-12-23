@@ -2,7 +2,7 @@
 // Birim: insan boyu ~42. Her köşe: konum, normal, renk, mk (malzeme türü), sw (yürüyen hayvan bacağı).
 window.MuhtarKit=function(T,LOW){
 const K={DUZ:0,SIVA:1,TAS:2,TAHTA:3,KUTUK:4,KIREMIT:5,SAZ:6,TUGLA:7,KUMAS:8,METAL:9,KAYA:10,TOPRAK:11,KURK:12,CAM:13,TEN:14,PARLAK:15,KECE:16,UZAK:17,UZAKC:18,YAPRAK:20};
-const U={uUz:{value:1},uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
+const U={uAt:{value:[0,1,2,3,4].map(()=>new T.Vector4(0,0,0,1))},uUz:{value:1},uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
 const C=new T.Color(),V=new T.Vector3(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const h2=(x,y,s)=>{let n=(x*374761393+y*668265263+(s||0)*1274126177)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967295;};
 // ---------- döşenebilir gürültü ve doku katmanları ----------
@@ -47,7 +47,7 @@ float bulut(sampler2DArray A,vec2 w,float t){return 1.-uCl*smoothstep(.58,.65,te
 vec3 guz(vec3 c,float rn,float h){float l=dot(c,vec3(.34));vec3 g=mix(vec3(2.5,1.55,.22),vec3(2.3,.72,.12),smoothstep(.25,.6,rn));g=mix(g,vec3(1.7,.3,.16),smoothstep(.72,.95,rn));return mix(c,l*g,clamp(uAut*1.9-h*.55-fract(rn*7.3)*.35,0.,1.));}
 `;
 // 'flat' KULLANMA: iPhone'un grafik katmanı (Metal) her çizimde sıra listesini baştan düzenler, oyun onlarca kat yavaşlar. Üçgen içinde sabit değerler düz geçişle de aynı kalır.
-const VHEAD=`attribute float mk;attribute vec2 sw;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;varying vec3 vWq;varying vec3 vIn;uniform float uT;uniform vec2 uBac;\n`;
+const VHEAD=`attribute float mk;attribute vec2 sw;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;varying vec3 vWq;varying vec3 vIn;uniform float uT;uniform vec2 uBac;uniform vec4 uAt[5];varying float vAt;\n`;
 const VBODY=`
  if(sw.x!=0.){float dl=sw.y-transformed.y;float ph=uBac.x+sw.x;float am=sin(ph)*uBac.y;float kl=max(0.,cos(ph))*min(1.,uBac.y*2.6);float al=clamp(dl/max(1.,sw.y),0.,1.);transformed.x+=sin(am)*dl-kl*al*al*sw.y*.2;transformed.y+=(1.-cos(am))*dl+kl*al*sw.y*.14;}
  vec4 oP=vec4(transformed,1.);vec3 oN=objectNormal;
@@ -58,8 +58,9 @@ const VBODY=`
  #ifdef USE_INSTANCING
  vIn=vec3(instanceMatrix[3].xz,fract(sin(dot(floor(instanceMatrix[3].xz),vec2(12.99,78.23)))*4375.85));
  #endif
- vOp=oP.xyz;vOn=oN;vK=mk;vUp=normalize(mat3(modelMatrix)*oN).y;\n`;
-const FHEAD=`precision highp sampler2DArray;uniform highp mat3 normalMatrix;varying vec3 vWq;varying vec3 vIn;uniform float uT;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;uniform sampler2DArray uA;uniform vec4 uP[24];uniform vec3 uQ[24];uniform float uSnow,uWet,uNight;vec4 gT;vec3 gN;float gR,gM;\n`+GNAT;
+ vOp=oP.xyz;vOn=oN;vK=mk;vUp=normalize(mat3(modelMatrix)*oN).y;
+ vAt=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){vec3 d=vec3(uAt[i].x,16.,uAt[i].y)-vWq;float m=length(d)/uAt[i].w;if(m<1.)vAt+=uAt[i].z*(1.-m)*(1.-m)*(.45+.55*max(0.,dot(normalize(mat3(modelMatrix)*oN),d/max(1.,length(d)))));}\n`;
+const FHEAD=`precision highp sampler2DArray;uniform highp mat3 normalMatrix;varying vec3 vWq;varying vec3 vIn;uniform float uT;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;varying float vAt;uniform sampler2DArray uA;uniform vec4 uP[24];uniform vec3 uQ[24];uniform float uSnow,uWet,uNight;vec4 gT;vec3 gN;float gR,gM;\n`+GNAT;
 const FCOL=`
  {int ki=int(vK+.5);vec4 P=uP[ki];vec3 on=normalize(vOn),an=abs(on);vec2 q;vec3 tu,tv;
  if((ki==5||ki==6)&&an.y<.97){if(an.x>an.z){q=vec2(vOp.z,vOp.y*1.35);tu=vec3(0,0,1);}else{q=vec2(vOp.x,vOp.y*1.35);tu=vec3(1,0,0);}tv=vec3(0,1,0);}
@@ -82,7 +83,7 @@ function patch(m,bac){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.unifor
  s.vertexShader=VHEAD+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+VBODY);
  s.fragmentShader=FHEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+FCOL).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+gN);')
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.08,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;')
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(int(vK+.5)==13){totalEmissiveRadiance+=vec3(1.,.62,.24)*uNight*1.5;}');};
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(int(vK+.5)==13){totalEmissiveRadiance+=vec3(1.,.62,.24)*uNight*1.5;}\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(3.4,1.75,.7)*vAt;');};
  m.customProgramCacheKey=()=>'muhtar-kit';return m;}
 const Std=(o)=>LOW?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({roughness:.9,...o});
 const VC=patch(Std({vertexColors:true}));
@@ -110,11 +111,12 @@ LEAF.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='uniform flo
  float h=max(0.,transformed.y),st=length(uWind);
  float gu=.55+.45*sin(uT*.7-dot(b.xz,uWind)*.004);
  float w=sin(uT*(1.3+st)+b.x*.013+b.z*.017+h*.03)*.6+sin(uT*(3.1+st*2.)+position.x*.35+position.z*.27+b.x)*.4;transformed.xz+=(uWind*gu*1.5+vec2(w,w*.6)*(.5+st*.8))*min(h,70.)*.02;vUp=normal.y;}`);
- s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray uA;uniform float uSnow,uT;varying float vUp;varying vec4 vLf;varying vec2 vWl;\n'+GNAT+s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0')).replace('#include <color_fragment>',`#include <color_fragment>
+ s.fragmentShader='precision highp sampler2DArray;uniform vec4 uAt[5];uniform sampler2DArray uA;uniform float uSnow,uT;varying float vUp;varying vec4 vLf;varying vec2 vWl;\n'+GNAT+s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0')).replace('#include <color_fragment>',`#include <color_fragment>
  {bool gen=vMapUv.x<.5&&vMapUv.y>.5,ot=vMapUv.y<.5;vec3 c=diffuseColor.rgb*5.2;if(gen){if(vLf.w>uLeaf)discard;c=mix(c,c*vec3(1.35,1.25,.8),uBlo*.6);if(vLf.z>.7&&vLf.w<.7)c=mix(c,dot(c,vec3(.4))*mix(vec3(2.6,2.3,2.35),vec3(2.7,1.5,1.85),step(.85,vLf.z))+.1,uBlo*.9);c=guz(c,vLf.z,vLf.w);c=mix(c,dot(c,vec3(.34))*vec3(1.5,1.3,.62),uDry*.55);}
  if(ot)c=mix(c,dot(c,vec3(.36))*vec3(2.15,1.6,.72),uDry);
  if(!ot&&uBurn.w>.01&&distance(vLf.xy,uBurn.xy)<uBurn.z){if(vLf.w>1.-uBurn.w*.75)discard;c*=1.-.93*uBurn.w;}
- c*=mix(.5,1.,bulut(uA,vWl,uT));diffuseColor.rgb=mix(c,vec3(.6,.65,.7),uSnow*smoothstep(.0,.8,vUp)*.7);}`);};
+ c*=mix(.5,1.,bulut(uA,vWl,uT));diffuseColor.rgb=mix(c,vec3(.6,.65,.7),uSnow*smoothstep(.0,.8,vUp)*.7);
+ float at=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){float m=distance(vWl,uAt[i].xy)/uAt[i].w;if(m<1.)at+=uAt[i].z*(1.-m)*(1.-m);}totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.6,.95,.4)*at;}`);};
 // ---------- geometri üreticileri (hepsi: indekssiz, renkli) ----------
 const hex=c=>{C.set(c);return[C.r,C.g,C.b];};
 function mk(pos,idx,o){o=o||{};let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();if(o.flat){g=g.toNonIndexed();g.computeVertexNormals();}return g;}
@@ -245,7 +247,7 @@ const BUSH=[bush(9,1),bush(26,2)];
 function dizinle(g){if(g.index)return g;const A=Object.entries(g.attributes),n=g.attributes.position.count,H=new Map(),ix=new Uint16Array(n),src=[];if(n>65000)return g;for(let i=0;i<n;i++){let k='';for(const[,a]of A)for(let c=0;c<a.itemSize;c++)k+=Math.round(a.array[i*a.itemSize+c]*1000)+',';let q=H.get(k);if(q===undefined){q=src.length;H.set(k,q);src.push(i);}ix[i]=q;}
  const o=new T.BufferGeometry();for(const[ad,a]of A){const z=a.itemSize,d=new a.array.constructor(src.length*z);src.forEach((s,j)=>{for(let c=0;c<z;c++)d[j*z+c]=a.array[s*z+c];});o.setAttribute(ad,new T.BufferAttribute(d,z,a.normalized));}o.setIndex(new T.BufferAttribute(ix,1));Object.assign(o.userData,g.userData);return o;}
 // en uzaktaki ağaç kümeleri: aynı biçim ve renk, 18-26 üçgen
-function sadeTree(k){const P=Parts();P.add(new T.CylinderGeometry(k?2.4:1.8,k?4.4:3.8,k?34:20,4,1,true).translate(0,k?15:9,0),k?'#5f4633':'#5f4430',K.KUTUK);if(k===0){for(const[y,r,h,c]of[[10,25,42,'#35582f'],[40,16,50,'#437039']])P.add(new T.ConeGeometry(r,h,6,1,true).translate(0,y+h/2,0),c,K.UZAKC);}
+function sadeTree(k){const P=Parts();if(k)P.add(/* çamın dalları yere iner, gövdesi görünmez */new T.CylinderGeometry(k?2.4:1.8,k?4.4:3.8,k?34:20,4,1,true).translate(0,k?15:9,0),k?'#5f4633':'#5f4430',K.KUTUK);if(k===0){for(const[y,r,h,c]of[[1,25,50,'#35582f'],[40,16,50,'#437039']])P.add(new T.ConeGeometry(r,h,6,1,true).translate(0,y+h/2,0),c,K.UZAKC);}
  else for(const[x,y,z,r,h]of[[-6,43,2,24,19],[8,56,-3,20,17]]){const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,x+p.getX(i)*r,y+p.getY(i)*h,z+p.getZ(i)*r);const q=dizinle(new T.BufferGeometry().setAttribute('position',p));q.computeVertexNormals();P.add(q.toNonIndexed(),(x,y,z)=>lerp3(hex('#34552a'),hex('#64904a'),sm(30,68,y)),K.UZAK);}return dizinle(P.geo());}
 // yapraksız uzak ağaç (kış, ilkbahar başı): gövde ve dallar; yaprak topu çizilmez
 function dalTree(){const P=Parts(),c='#5f4633',d=(a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),g=new T.CylinderGeometry(r*.35,r,L,3,1,true).translate(0,L/2,0);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize())).translate(...a);P.add(g,c,K.KUTUK);};d([0,-2,0],[0,46,0],4.4);for(let i=0;i<8;i++){const a=i*2.4,y=20+i*3.6,l=24-i*1.5,x=Math.cos(a),z=Math.sin(a);d([0,y,0],[x*l,y+l*.85,z*l],1.9);d([x*l*.5,y+l*.42,z*l*.5],[x*l*.75-z*7,y+l*.95+3,z*l*.75+x*7],1.1);}return dizinle(P.geo());}
@@ -265,7 +267,7 @@ const rockGeo=i=>{const P=Parts();P.add(rocks[i%5],['#8d8a80','#7f7d76','#978f80
 const LA=new Map(),leafAut=c=>{let m=LA.get(c);if(!m){m=LEAF.clone();c==='guz'?m.color.setRGB(2.9,1.15,.5):m.color.set(c);m.onBeforeCompile=LEAF.onBeforeCompile;LA.set(c,m);}return m;},FM=new Map(),farMat=c=>{let m=FM.get(c);if(!m){m=patch(VC.clone());c==='guz'?m.color.setRGB(2.5,.95,.5):m.color.set(c);FM.set(c,m);}return m;};
 // ---------- zemin: çayır, toprak, akan su ----------
 function groundPatch(m,water){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- s.fragmentShader='precision highp sampler2DArray;varying vec3 vWp;uniform sampler2DArray uA;uniform float uT,uSnow,uWet,uCrk,uIce,uMud;uniform vec3 uReg;vec3 gN;float gR;\n'+GNAT+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ s.fragmentShader='precision highp sampler2DArray;varying vec3 vWp;uniform sampler2DArray uA;uniform float uT,uSnow,uWet,uCrk,uIce,uMud;uniform vec3 uReg;uniform vec4 uAt[5];vec3 gN;float gR;\n'+GNAT+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  {vec3 c=diffuseColor.rgb;vec2 w=vWp.xz;float wa=smoothstep(1.2,2.3,c.b/max(c.r,.004))*smoothstep(.82,1.03,c.b/max(c.g,.004));wa=smoothstep(uCrk*.45,1.-.2*uWet,wa);
  float gr=smoothstep(1.02,1.42,c.g/max(c.r,.004));vec4 a=texture(uA,vec3(w/64.,11.)),b=texture(uA,vec3(w/19.+.3,11.)),d=texture(uA,vec3(w/520.,0.)),e=texture(uA,vec3(w.yx/170.,0.)),R1=texture(uA,vec3(w/1100.,0.));vec4 ck=vec4(.5);float cp=0.;
  float dt=(a.b*.6+b.b*.4);c=mix(c,c*uReg,1.-wa);vec3 lc=c*vec3(.92,.86,.8)*(.2+1.15*dt)*(.6+.6*d.b)*(.72+.42*e.b);
@@ -280,7 +282,8 @@ function groundPatch(m,water){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  wc=mix(mix(vec3(.14,.13,.08),vec3(.1,.17,.12),wa),wc,smoothstep(.25,.95,wa));wc=mix(wc,vec3(.16,.105,.05),uMud*.75);
  float kp=smoothstep(.55,1.,sin(c.g*34.-uT*1.1+n1.b*16.+n2.b*7.))*sig*smoothstep(.62,.68,n2.b*.55+n1.b*.5+.02);wc=mix(wc,vec3(.75,.8,.8),clamp(kp*.8+smoothstep(.35,.6,wa)*smoothstep(.95,.7,wa)*(.12+.3*sig)*smoothstep(.6,.68,n2.b),0.,.85)*(1.-uIce));
  if(uIce>.01){vec4 bz=textureGrad(uA,vec3(w/330.,13.),wx/330.,wy/330.);wc=mix(wc,mix(vec3(.13,.21,.26),vec3(.3,.39,.45),smoothstep(.25,.55,bz.b)*.6+uSnow*.5*smoothstep(.56,.64,d.b)),uIce);}}
- diffuseColor.rgb=mix(lc,wc,wa)*mix(.5,1.,bulut(uA,w,uT));vec2 q=mix(((a.rg-.5)*1.5+(b.rg-.5)*1.2+(ck.rg-.5)*2.*uCrk*cp)*(1.-.6*uSnow)+(R1.rg-.5)*5.,((n1.rg-.5)*1.5+(n2.rg-.5)*1.1)*(1.-uIce*.9)*(1.+uMud*.6),wa);gN=(viewMatrix*vec4(q.x,0.,q.y,0.)).xyz;gR=mix(mix(.96,.42,uWet*.8),mix(.13,.34,uIce)+uMud*.15,wa);}`)
+ diffuseColor.rgb=mix(lc,wc,wa)*mix(.5,1.,bulut(uA,w,uT));vec2 q=mix(((a.rg-.5)*1.5+(b.rg-.5)*1.2+(ck.rg-.5)*2.*uCrk*cp)*(1.-.6*uSnow)+(R1.rg-.5)*5.,((n1.rg-.5)*1.5+(n2.rg-.5)*1.1)*(1.-uIce*.9)*(1.+uMud*.6),wa);gN=(viewMatrix*vec4(q.x,0.,q.y,0.)).xyz;gR=mix(mix(.96,.42,uWet*.8),mix(.13,.34,uIce)+uMud*.15,wa);
+ float at=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){float m=distance(w,uAt[i].xy)/uAt[i].w;if(m<1.)at+=uAt[i].z*(1.-m)*(1.-m);}totalEmissiveRadiance+=diffuseColor.rgb*vec3(3.4,1.75,.7)*at;}`)
  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+gN);').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;');};m.customProgramCacheKey=()=>'muhtar-zemin';return m;}
 function floodMat(){const m=Std({color:'#6b4d2c',transparent:true,depthWrite:false});m.userData.a={value:0};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uF:m.userData.a});s.vertexShader='varying vec3 vWp;varying vec2 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vQ=position.xy;');
  s.fragmentShader='precision highp sampler2DArray;varying vec3 vWp;varying vec2 vQ;uniform sampler2DArray uA;uniform float uT,uF;vec3 gN;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

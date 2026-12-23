@@ -1,6 +1,6 @@
 // Muhtar: Mağaradan Yıldızlara — modül: hız testi. Telefonda parçaları sırayla kapatıp kare hızını ölçer, en akıcı ayarı uygular.
 // Sonuç yalnız ekranda gösterilir. Seçilen ayar: muhtarHA={g,e,p,iki} (cihazda, oyun kaydında değil)
-const SURUM='1.20.0',HT={acik:0,s:'',R:[],uy:0};
+const SURUM='1.21.0',HT={acik:0,s:'',R:[],uy:0};
 const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,t:0},a||{});};
 try{const a=JSON.parse(localStorage.getItem('muhtarHA'));if(a)haUygula(a);}catch(e){}
 // [ad, ayar, 2B mi, ses kapalı mı, oyun döngüsü kapalı mı]
@@ -29,3 +29,7 @@ let kalS='oto';try{const v=localStorage.getItem('muhtarKal');if(KALS.includes(v)
 const kalAd=()=>gfxLow?'hizli':kalS,kalUy=()=>{if(R3.sabit)R3.sabit(gfxLow||kalS==='oto'?null:kalS==='yuksek'?0:2);};kalUy();
 {const m=menuHtml;menuHtml=function(){return m.apply(this,arguments).replace(/(data-m="gfx"[^>]*>)[^<]*/,(x,a)=>a+KALN[kalAd()]());};
  const c=menuClick;menuClick=function(d){if(!d||d.m!=='gfx')return c.apply(this,arguments);const i=gfxLow?3:KALS.indexOf(kalS),y=(i+1)%4;if((y===3)!==gfxLow){c.apply(this,arguments);}if(y<3){kalS=KALS[y];try{localStorage.setItem('muhtarKal',kalS);}catch(e){}if(y===0&&R3.resetQ&&R3.ok)R3.resetQ();}kalUy();renderMenu();};}
+// ---------- Gölge düğmesi: Otomatik → Yüksek → Orta → Yalnız temas ----------
+const GLGN={oto:()=>tr('🌗 Gölge: Otomatik'),2:()=>tr('🌗 Gölge: Yüksek'),1:()=>tr('🌗 Gölge: Orta'),0:()=>tr('🌗 Gölge: Hafif')};
+{const m=menuHtml;menuHtml=function(){const h=m.apply(this,arguments);return menuStep==='ayar'&&R3.golge?h.replace(/(<button class="mbtn alt" data-m="gfx"[^>]*>[^<]*<\/button>)/,'$1<button class="mbtn alt" data-m="golge">'+GLGN[R3.golge()]()+'</button>'):h;};
+ const c=menuClick;menuClick=function(d){if(!d||d.m!=='golge')return c.apply(this,arguments);const L=['oto',2,1,0];R3.golge(L[(L.indexOf(R3.golge())+1)%4]);renderMenu();};}
