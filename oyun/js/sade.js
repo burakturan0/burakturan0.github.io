@@ -20,6 +20,7 @@ const sadeMi=()=>sadeAyar?sadeAyar==='sade':touchDev||Math.min(innerWidth,innerH
 #app.sade #next:disabled{opacity:.5}
 #app.sade #kume{display:block;position:absolute;right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(5px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#e8a93a;font-size:25px;padding:0;z-index:32}
 #app.sade.titlemode #kume,#app.sade.picking #kume,#app.sade.savasta #kume,#app.sade.savasta #next{display:none!important}
+#app.sade:has(#modal:not(:empty)) #kume{display:none}
 #app.sade #gemc{padding:3px 8px;min-width:44px;background:#e9f4ffe6}
 #app.sade #panel{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #app.sade #news{background:#1d140bd0;color:#fff3d6;border:0;box-shadow:none}

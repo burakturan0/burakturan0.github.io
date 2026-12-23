@@ -540,7 +540,7 @@ function draw(){
   else if(!battle){if(e.k==='kule')list.push([y+4,()=>tower(x,y)]);if(e.k==='barikat')list.push([y+8,()=>barrier(x,y)]);if(e.k==='kangal')list.push([y+8,()=>{const q=time*.8+e.id;dog(x+Math.sin(q)*14,y,Math.cos(q)>0?1:-1);}]);}
  }
  if(!hideHome)for(const c of S.cons||[])list.push([c.y+20,()=>drawCons(c)]);
- for(const w of S.wild||[])if(Math.abs(w.x-cam.x)<VW/cam.z/2+260&&Math.abs(w.y-cam.y)<VH/cam.z/2+220)list.push([w.y,()=>drawWild(w)]);
+ if(typeof dogaVar!=='undefined'&&dogaVar()&&!battle)doga2B(list);else for(const w of S.wild||[])if(Math.abs(w.x-cam.x)<VW/cam.z/2+260&&Math.abs(w.y-cam.y)<VH/cam.z/2+220)list.push([w.y,()=>drawWild(w)]);
  if(S.camp&&Math.abs(S.camp.x-cam.x)<VW/cam.z/2+200&&Math.abs(S.camp.y-cam.y)<VH/cam.z/2+200)list.push([S.camp.y,()=>{drawCamp(S.camp);if(S.camp.alive)text(tr('⛺ Dağ haydutları'),S.camp.x,S.camp.y-90,16,'#ffd0c8');}]);
  for(const q of S.res||[])if(Math.abs(q.x-cam.x)<VW/cam.z/2+130&&Math.abs(q.y-cam.y)<VH/cam.z/2+160)list.push([q.y,()=>drawRes(q)]);
  if(!battle&&cam.z>.1){const vis=(x,y)=>Math.abs(x-cam.x)<VW/cam.z/2+120&&Math.abs(y-cam.y)<VH/cam.z/2+120;

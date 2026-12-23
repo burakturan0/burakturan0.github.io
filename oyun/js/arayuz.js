@@ -166,7 +166,7 @@ const nameList=(m,gn)=>m==='kabile'||m==='cag'?(gn==='k'?BEY_K:BEY_E):(gn==='k'?
 const ALLN=[...MADI_E,...MADI_K,...BEY_E,...BEY_K];
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const regMul=k=>(((BOLGE[S.reg]||{}).m||{})[k]||1)*mapMul(k)*(k==='balik'?fishMul():1)*(thirsty()&&(k==='sut'||k==='yumurta')?.75:1)*(S.kok==='ciftci'&&['bugday','sebze','meyve'].includes(k)?1.2:1);
+const regMul=k=>(typeof dogaVerim!=='undefined'?dogaVerim(k):1)*(((BOLGE[S.reg]||{}).m||{})[k]||1)*mapMul(k)*(k==='balik'?fishMul():1)*(thirsty()&&(k==='sut'||k==='yumurta')?.75:1)*(S.kok==='ciftci'&&['bugday','sebze','meyve'].includes(k)?1.2:1);
 let menuStep='main',NG=null,resumed=false;
 
 // ---- giriş ekranı: üç kayıt yuvası, her biri ayrı bir köy ----

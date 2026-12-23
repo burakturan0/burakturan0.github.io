@@ -156,7 +156,7 @@ function genRes(only,have){const out=[...(have||[])],base=out.length,R_=Math.ran
  if(!only||only.includes('dag')){geoGen();const T=['maden','bakir','kalay','komur','altin','cevher'];MOUNTS.forEach((m,i)=>{if(i%2)return;const t=T[Math.abs(i/2+Math.floor(m.x/97))%T.length];let put=0;for(let k=0;k<16&&put<2;k++){const a=k*.4,x=m.x+Math.cos(a)*(m.r*1.15+60),y=m.y+Math.sin(a)*(m.r*.7+50);if(land(x,y)&&!wetAt(x,y)&&!onMount(x,y,25)&&!out.some(n=>Math.hypot(n.x-x,n.y-y)<60)){out.push({t,x:Math.round(x),y:Math.round(y),a:50,m:50,g:0,dag:1});put++;}}});}
  if(!only){S.res=out;out.push(...genForest());S.forest=1;}return have?out.slice(base):out;}
 // t türünden, p yakınındaki olgun kaynaklardan n birim al; alınanı döndür
-function takeRes(t,n,p,rad){let got=0;const L=S.res.filter(q=>q.t===t&&q.g===0&&q.a>0&&(!p||Math.hypot(q.x-p.x,q.y-p.y)<rad)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+function takeRes(t,n,p,rad){let got=0;const L=S.res.filter(q=>q.t===t&&q.g===0&&q.a>0&&!(typeof korumada!=='undefined'&&korumada(q))&&(!p||Math.hypot(q.x-p.x,q.y-p.y)<rad)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
  for(const q of L){if(got>=n)break;const k=Math.min(q.a,n-got);q.a-=k;got+=k;if(q.a<=.01){q.a=0;q.g=S.day+REGEN[t][0]+Math.floor(Math.random()*REGEN[t][1]);}}return got;}
 // odun: önce ağaçlardan; orman tükenince yalnız çalı çırpı (yüzde 40)
 const mineCap=r=>r==='cevher'?Math.round(6+20*(sumF('hazine')+sumF('tasdepo'))):Math.round(1000+1000*sumF('tasdepo'));
