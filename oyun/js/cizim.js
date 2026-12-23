@@ -395,6 +395,7 @@ let terrain=null,TD=null,NOPROPS=false; // NOPROPS: 3D zemini boyanırken ağaç
 const TB=512,TSB=.3,tiles=new Map(),TILE_BUDGET=10e6;let tilePx=0;
 const bkey=(x,y)=>Math.floor((x-X0)/TB)+','+Math.floor((y-Y0)/TB);
 const BC=['126,160,72','74,112,48','150,140,80','90,128,55'],FC=[['#c9a84e','#a8862f'],['#8a6540','#6b4a2e'],['#7fa845','#5d8530'],['#b7b05a','#918a38']];
+const yolda=(x,y)=>typeof yolUstu!=='undefined'&&!!S&&S.diff!==null&&yolUstu(x,y); // kervan yolunun üstünde ağaç, kaya olmaz (js/yer.js)
 function genTerrain(){
  seed=MSEED;const MP=MAPS[MAPK],T={blobs:[],grass:[],peb:[],flo:[],fields:[],trees:[],rocks:[]};
  geoGen();const rx=()=>X0+R()*WW,ry=()=>Y0+R()*WH,wet=(x,y,m)=>Math.abs(x-riverX(y))<55+m||x<1440&&Math.abs(y-cy(x))<39+m||!!inLake(x,y,m)||!!onMount(x,y,m*.5);
@@ -406,7 +407,7 @@ function genTerrain(){
  // sahipsiz tarla yok: köy dışındaki boş araziler koru ve kayalıktır (kayalıklar ağaçların arasında küme küme)
  const fields=T.fields,outcrop=(cx,cy_,d0,d1,n)=>{for(let i=0,m=0;i<n*8&&m<n;i++){const a=R()*7,d=d0+R()*(d1-d0),x=cx+Math.cos(a)*d*1.4,y=cy_+Math.sin(a)*d*.85;
    if(inB(x,y,forBox())||wet(x,y,60)||!land(x,y)||roads.some(p=>Math.abs(x-p.x)<90&&Math.abs(y-p.y)<90)||RPOS.some(r=>Math.hypot(x-r.x,y-r.y)<330))continue;
-   m++;const k=4+Math.floor(R()*5);for(let j=0;j<k;j++)T.rocks.push([x+(R()-.5)*90,y+(R()-.5)*55,8+R()*16]);}};
+   m++;const k=4+Math.floor(R()*5);for(let j=0;j<k;j++){const t=[x+(R()-.5)*90,y+(R()-.5)*55,8+R()*16];if(!yolda(t[0],t[1]))T.rocks.push(t);}}};
  for(const r of RPOS)outcrop(r.x,r.y,360,620,2);outcrop(HOME.x,HOME.y,700,1300,Math.round(8*MP.rm));
  const trees=[];
  for(let i=0;i<(WORLD?60000:26000)*Math.max(1,MP.tm)&&trees.length<(WORLD?12000:8000)*MP.tm;i++){const x=rx(),y=ry();if(!land(x,y))continue;
@@ -417,9 +418,9 @@ function genTerrain(){
   if(roads.some(p=>Math.abs(x-p.x)<60&&Math.abs(y-p.y)<80))continue;
   trees.push([x,y,i]);}
  const kiyi=(x,y,m)=>wetAt(x,y)||wetAt(x-m,y)||wetAt(x+m,y)||wetAt(x,y-m)||wetAt(x,y+m); // kökü suda ya da kıyının üstünde kalan ağaç ve kaya çizilmez
- for(const[x,y,i]of trees.sort((a,b)=>a[1]-b[1])){const o=[x,y,i%3?1:0,i%3?.8+R()*.6:.8+R()*.5];if(!kiyi(x,y,26))T.trees.push(o);}
+ for(const[x,y,i]of trees.sort((a,b)=>a[1]-b[1])){const o=[x,y,i%3?1:0,i%3?.8+R()*.6:.8+R()*.5];if(!kiyi(x,y,26)&&!yolda(x,y))T.trees.push(o);}
  T.rocks=T.rocks.filter(t=>!kiyi(t[0],t[1],t[2]*.9));
- for(let i=0;i<(WORLD?900:420)*MP.rm;i++){const x=rx(),y=ry(),r=6+R()*16;if(!land(x,y)||wet(x,y,20)||inB(x,y,forBox())||RPOS.some(q=>rvClear(x,y,q))||kiyi(x,y,r*.9))continue;T.rocks.push([x,y,r]);}
+ for(let i=0;i<(WORLD?900:420)*MP.rm;i++){const x=rx(),y=ry(),r=6+R()*16;if(!land(x,y)||wet(x,y,20)||inB(x,y,forBox())||RPOS.some(q=>rvClear(x,y,q))||kiyi(x,y,r*.9)||yolda(x,y))continue;T.rocks.push([x,y,r]);}
  // her öğe merkezine göre bir kovaya düşer; karo çizerken yalnız komşu kovalara bakılır
  T.b={};for(const n of['blobs','grass','peb','flo','fields','trees','rocks']){const M=new Map();T[n].forEach((it,k)=>{const key=n==='fields'?bkey(it[0]+it[2]/2,it[1]+it[3]/2):bkey(it[0],it[1]);let a=M.get(key);if(!a)M.set(key,a=[]);a.push(k);});T.b[n]=M;}
  return T;

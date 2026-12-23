@@ -62,7 +62,7 @@ function removeObj(o){
  sel=null;remember(before);save();render();
 }
 function rotateObj(o){const e=o.kind==='x'&&entOf(o);if(e&&e.k in WALLS){remember(JSON.stringify(S));e.v=!e.v;save();render();}}
-function stopEdit(){edit=false;sel=null;dragObj=null;ghost=null;render();}
+function stopEdit(){edit=false;uzunT=false;sel=null;dragObj=null;ghost=null;render();}
 function build(k){ // boş bir yere kendiliğinden kur
  for(let i=0;i<30;i++){const o=oldSlot(i),s=spot(k,o.x,o.y);/* yuvarlanmış konum denenir: yoksa kaya kıyısında sessizce kilitlenir */if(valid(k,s.x,s.y))return place(k,s.x,s.y);}
  // eski yerler doluysa köyün çevresinde halka halka boş yer ara (ocaklar damarın yanında)

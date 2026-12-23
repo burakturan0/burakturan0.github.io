@@ -193,7 +193,7 @@ const step$0=(dt)=>{
   if(go){const q=Math.hypot(gx-a.x,gy-a.y)||1;let v=(a.ord&&a.gv?Math.min(a.speed,a.gv):a.speed)*dt;
    if(a.side===1&&W.kind==='def'&&(W.sur??=count('sur')>0))v*=.75;
    if(a.side===1&&W.kind==='def')for(const o of S.x){if(!(o.k in WALLS)||o.q<.3)continue;if(near(a.x,a.y+14,o,o.v?20:54,o.v?54:20)){v*=o.k==='hendek'?.28:.45;if(o.k==='cit'){a.hp-=7*dt*o.q;a.hit=Math.max(a.hit,.02*(Math.sin(time*20)>0));}break;}}
-   if(W.kind==='sea'||a.type==='dron'||a.type==='ucak'){a.x+=(gx-a.x)/q*v;a.y+=(gy-a.y)/q*v;}else stepDry(a,gx,gy,v);}
+   if(W.kind==='sea'||a.type==='dron'||a.type==='ucak'){a.x+=(gx-a.x)/q*v;a.y+=(gy-a.y)/q*v;}else typeof yerAdim==='undefined'?stepDry(a,gx,gy,v):yerAdim(a,gx,gy,v,dt);}
   if(a.dmg&&d<=range+8&&a.cool<=0){a.cool=a.rate;const boost=(a.side===0&&W.nara>0?1.7:1)*CTR(a.type,t.type),dm_=a.dmg*boost*(W.rep?wmod(a,t,W):1);t.hp-=dm_;moraleHit(a,t,W,dm_);t.hit=.12;W.shots.push({x:a.x,y:a.y,x2:t.x,y2:t.y,t:.12,k:a.type});}
  }
  if(W.kind!=='sea')crowd(W.u.filter(a=>a.hp>0&&a.speed>0&&a.type!=='ucak'&&a.type!=='dron'),dt);
@@ -219,7 +219,7 @@ const step$1=(dt)=>{const W=battle;if(!W)return;if(W.kind==='sea')return step$0(
   if(!a.flee&&(eff<15||W.retreat&&!a.side)){a.flee=1;a.ft=0;a.tgt=null;a.ord=null;a.post=null;if(a.side)W.rep.routE++;else W.rep.rout++;}
   else if(a.flee&&!W.retreat&&a.mor>45&&nd>260){a.flee=0;if(!a.side)W.rep.rally++;}
   if(a.flee){a.ft+=dt;const ax=ne?a.x-ne.x:a.x-a.sx,ay=ne?a.y-ne.y:a.y-a.sy,L=Math.hypot(ax,ay)||1,v=a.speed*1.1*dt,tx=a.x+ax/L*v,ty=a.y+ay/L*v;
-   a.x=p[0];a.y=p[1];if(a.speed>0)stepDry(a,tx,ty,v);if(a.ft>3&&nd>480){a.esc=1;a.escHp=a.hp;a.hp=0;}}}
+   a.x=p[0];a.y=p[1];if(a.speed>0)typeof yerAdim==='undefined'?stepDry(a,tx,ty,v):yerAdim(a,tx,ty,v,dt);if(a.ft>3&&nd>480){a.esc=1;a.escHp=a.hp;a.hp=0;}}}
  // bir taraf tümden bozulduysa savaş biter
  for(const sd of[0,1]){const L=W.u.filter(a=>a.side===sd&&a.hp>0&&a.type!=='barikat');if(L.length&&L.every(a=>a.flee)){for(const a of L){a.esc=1;a.escHp=a.hp;a.hp=0;}}}
  return s;};
@@ -402,7 +402,7 @@ function updateFolk(dt){
   else{const d_=Math.hypot(q.x-w.x,q.y-w.y);w.tk=d_>3&&d_<60&&(w.sd??1e9)-d_<18*dt?(w.tk||0)+dt:0;w.sd=d_;if(w.tk>.6){w.yt={x:q.x,y:q.y};w.tk=0;}}
   const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*dt*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
   w.j=j;w.carry=q.carry;w.move=dT>3;
-  const ox_=w.x,oy_=w.y;stepDry(w,T.x,T.y,v);
+  const ox_=w.x,oy_=w.y;if(typeof yerAdim==='undefined'||q.work&&d<110&&acikIs(q))stepDry(w,T.x,T.y,v);else yerAdim(w,T.x,T.y,v,dt);
   // yürüme yönü: gidilen yöne dönük (3B'de yan yan kaymasın), yön yumuşakça döner
   {const mx=w.x-ox_,my=w.y-oy_;if(mx*mx+my*my>.0004){const t=Math.atan2(mx,my);if(w.hd===undefined)w.hd=t;else{let df=t-w.hd;df=Math.atan2(Math.sin(df),Math.cos(df));w.hd=Math.atan2(Math.sin(w.hd+df*Math.min(1,dt*10)),Math.cos(w.hd+df*Math.min(1,dt*10)));}}}
   w.work=!!q.work&&d<6;
@@ -751,13 +751,17 @@ function rtsOverlay(){if(!S||menuStep)return;canalDraw3d();fogDraw();windDraw();
   if(a.ok&&b.ok){const ang=Math.atan2(b.y-a.y,b.x-a.x);line(a.x,a.y,b.x,b.y,4,'#7dff5a');poly([[b.x+Math.cos(ang)*14,b.y+Math.sin(ang)*14],[b.x+Math.cos(ang+2.4)*14,b.y+Math.sin(ang+2.4)*14],[b.x+Math.cos(ang-2.4)*14,b.y+Math.sin(ang-2.4)*14]],'#7dff5a');}}
  if(boxA&&boxB){g.fillStyle='rgba(125,255,90,.12)';g.fillRect(Math.min(boxA.x,boxB.x),Math.min(boxA.y,boxB.y),Math.abs(boxB.x-boxA.x),Math.abs(boxB.y-boxA.y));g.strokeStyle='#7dff5a';g.lineWidth=1.5;g.strokeRect(Math.min(boxA.x,boxB.x),Math.min(boxA.y,boxB.y),Math.abs(boxB.x-boxA.x),Math.abs(boxB.y-boxA.y));}
  rtsBarUp();}
+// bir yapıya ya da eşyaya uzun basınca eline alınır: sürükle, bırak (ya da yeni yerine dokun). Birlikler ve köylüler alınmaz
+let uzunT=false;function uzunBit(){uzunT=false;tapRoad=null;stopEdit();}
+function uzunTut(p){if(!S||S.cevrim||battle||edit||pick||open||hallOpen||modalUp||rtsSelected().length)return false;let o=hitObj(p.x,p.y);if((!o||o.kind==='muhtar'||o.kind==='x'&&(PEOPLE.includes(entOf(o).k)||GUARDS.includes(entOf(o).k)))){const i=bldAt(p);o=i>=0?{kind:'b',i}:null;}if(!o||o.kind==='road')return false;
+ edit=true;uzunT=true;sel=o;dragObj=o;upSel=null;gorev=null;sec=null;const c=posOf(o);dragOff={x:c.x-p.x,y:c.y-p.y};ghost={x:c.x,y:c.y};moved=0;msg='';sfx('place');try{navigator.vibrate&&navigator.vibrate(25);}catch(x){}render();return true;}
 const touches=new Map();let gdrag=false,moved=0,pinch=0,pang=0,pmy=0,pmx=0,gmode=null,gd0=0,ga0=0,gy0=0;
 cv.addEventListener('pointerdown',e=>{touches.set(e.pointerId,loc(e));if(touches.size===1)moved=0;else moved=99;pinch=0;dragObj=null;
  // yapı seçiliyken: hayaletin üstünden (ya da hayalet yokken) başlayan sürükleme yapıyı taşır, bırakınca kurulur; uzaktan başlayan harita kaydırır
  gdrag=false;if(pick&&!isRoad(pick)&&touches.size===1&&!edit&&!battle&&!menuStep){const q=loc(e);let sp=null;if(ghost){if(R3.active()){const r=R3.proj(ghost.x,0,ghost.y);if(r.ok)sp=r;}else sp={x:(ghost.x-cam.x)*cam.z+VW/2,y:(ghost.y-cam.y)*cam.z+VH/2};}gdrag=!sp||Math.hypot(sp.x-q.x,sp.y-q.y)<Math.max(70,60*cam.z);}boxA=rtsBox&&touches.size===1&&!edit&&!pick&&!menuStep?loc(e):null;boxB=null;
  // birlik seçme: basılı tutup sürüklemek kutu çizer (⬚ düğmesi gerekmez); seçim varken yerden sürüklemek hedefi ve dizilişin yönünü verir
  clearTimeout(lpT);arA=arB=null;if(touches.size===1&&S&&!edit&&!pick&&!menuStep&&!boxA&&!(battle&&battle.kind==='sea')&&S.dec===null&&!S.over){const q0=loc(e);
-  lpT=setTimeout(()=>{if(touches.size===1&&moved<10&&!gdrag){boxA=boxB=q0;arA=arB=null;try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}}},380);}else if(touches.size>1)clearTimeout(lpT);
+  const p0=world(e);lpT=setTimeout(()=>{if(touches.size===1&&moved<10&&!gdrag){if(uzunTut(p0))return;boxA=boxB=q0;arA=arB=null;try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}}},380);}else if(touches.size>1)clearTimeout(lpT);
  if(edit&&touches.size===1){const p=world(e),o=hitObj(p.x,p.y);tapRoad=null;if(o){if(o.kind!=='road'){dragObj=o;sel=o;msg='';banner();}else if(sel&&sel.kind==='road'&&sel.i===o.i)dragObj=o;else if(!sel||sel.kind==='road')tapRoad=o;}if(dragObj){const c=posOf(dragObj);dragOff={x:c.x-p.x,y:c.y-p.y};}}try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{if(pick&&e.pointerType==='mouse')ghost=world(e);const t=touches.get(e.pointerId);if(!t)return;const q=loc(e),dx=q.x-t.x,dy=q.y-t.y;t.x=q.x;t.y=q.y;moved+=Math.abs(dx)+Math.abs(dy);
  if(gdrag&&touches.size===1){if(moved>=8){const w=world(e);ghost={x:w.x,y:w.y-(e.pointerType==='touch'?20/cam.z:0)};}return;}if(touches.size>1)gdrag=false;
@@ -781,9 +785,9 @@ cv.addEventListener('pointerup',e=>{const had=touches.delete(e.pointerId);clearT
  if(had&&moved<12&&rallyPick&&!battle){rallyPick=false;const p=world(e);S.rally=[Math.round(p.x),Math.round(p.y)];rtsMark={x:p.x,y:p.y,t:0,c:'#ffd23f'};say(tr('📍 Toplanma yeri seçildi'));sfx('place');save();pinch=0;return;}
  if(had&&moved<12&&!edit&&rtsTap(e)){pinch=0;return;}
  if(had&&edit&&!battle){const p=world(e);
-  if(dragObj&&moved>=8){const o=dragObj;if(moveObj(o,p.x+dragOff.x,p.y+dragOff.y))sfx('place');}
+  if(dragObj&&moved>=8){const o=dragObj;if(moveObj(o,p.x+dragOff.x,p.y+dragOff.y)){sfx('place');if(uzunT){uzunBit();pinch=0;return;}}}
   else if(moved<12&&tapRoad){sel=tapRoad;msg='';}
-  else if(moved<12&&!dragObj&&sel){const o=sel;if(moveObj(o,p.x,p.y))sel=null;}
+  else if(moved<12&&!dragObj&&sel){const o=sel;if(moveObj(o,p.x,p.y)){sel=null;if(uzunT){uzunBit();pinch=0;return;}}}
   dragObj=null;tapRoad=null;ghost=null;banner();pinch=0;return;}
  if(had&&moved<12&&S&&S.cevrim&&!menuStep){cvDokun(world(e));pinch=0;return;}
  if(had&&moved<12){if(e.pointerType!=='mouse')ghostUntil=performance.now()+350;const p=world(e),vw=!pick&&!battle&&S.dec===null&&menuStep!=='n7'?villagerAt(p,bldAt(p)>=0):null;if(!battle&&menuStep!=='n7'){gorev=null;sec=null;izle=null;}const hv=!vw&&!pick&&!battle&&S.dec===null&&!menuStep&&bldAt(p)<0?secAt(p):null;if(menuStep==='n7'){NG.home=[Math.round(p.x/10)*10,Math.round(p.y/10)*10];renderMenu();}else if(battle){const sl=battle.sel||'all';if(sl==='all'){battle.flag={x:p.x,y:p.y};battle.flags={};}else{(battle.flags??={})[sl]={x:p.x,y:p.y};}}else if(!pick&&S.dec===null&&mystAt(p)){mystDig(mystAt(p));upSel=null;open=false;render();}else if(vw){gorev=vw.j.v;upSel=null;open=false;hallOpen=false;vill=null;mkOpen=false;consSel=null;info=false;render();}else if(hv)secAc(hv);else if(!pick&&S.dec===null&&(near(p.x,p.y+10,hallPos(),66,62)||walkers.some(w=>w.j&&w.j.r==='istek'&&Math.hypot(p.x-w.x,p.y-w.y+24)<30))){hallOpen=true;upSel=null;vill=null;mkOpen=false;consSel=null;open=false;info=false;render();}else if(!pick&&S.dec===null&&S.cpos&&Math.hypot(p.x-S.cpos[0],p.y-S.cpos[1]+40)<Math.max(220,34/cam.z)){upSel=null;vill=null;mkOpen=true;open=false;hallOpen=false;info=false;render();}else if(!pick&&S.dec===null&&S.camp&&S.camp.alive&&Math.hypot(p.x-S.camp.x,p.y-S.camp.y)<Math.max(170,34/cam.z)){campOpen=true;upSel=null;vill=null;mkOpen=false;open=false;hallOpen=false;info=false;render();}else if(!pick&&S.dec===null&&RPOS.some(r=>Math.hypot(p.x-r.x,p.y-r.y)<Math.max(200,34/cam.z))){upSel=null;vill=RPOS.findIndex(r=>Math.hypot(p.x-r.x,p.y-r.y)<Math.max(200,34/cam.z));open=false;hallOpen=false;info=false;render();}else if(!pick&&S.dec===null&&(S.cons||[]).some(c=>near(p.x,p.y+8,c,62,48))){consSel=S.cons.findIndex(c=>near(p.x,p.y+8,c,62,48));upSel=null;vill=null;mkOpen=false;open=false;hallOpen=false;info=false;render();}else if(!pick&&S.dec===null&&!S.b.some((_,i)=>near(p.x,p.y+8,slot(i),62,48))&&resAt(p)){secAc({k:'kay',id:resAt(p).id});}else if(!pick&&S.dec===null){let hit=-1;for(let i=S.b.length-1;i>=0;i--)if(near(p.x,p.y+8,slot(i),62,48)){hit=i;break;}upSel=hit<0?null:hit;consSel=null;if(hit>=0){open=false;hallOpen=false;vill=null;mkOpen=false;consSel=null;info=false;eraOpen=false;}render();}else if(pick){const k=pick;if(place(k,p.x,p.y)){if(!isRoad(k)&&(!MANY(k)||why(k)))pick=null;ghost=null;render();}else ghost=p;}}pinch=0;});

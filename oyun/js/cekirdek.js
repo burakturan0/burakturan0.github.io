@@ -1,6 +1,7 @@
 // Muhtar: Mağaradan Yıldızlara — modül: cekirdek (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
 
 const $=id=>document.getElementById(id),cv=$('c');let g=cv.getContext('2d');
+const sayiId=v=>{if(typeof v==='number')return v;let h=0;for(const c of String(v))h=(h*31+c.charCodeAt(0))%9973;return h;}; // ortak dünyadaki askerlerin kimliği yazıdır; yer hesabı sayı ister
 const KEY='muhtarKoy1',SLOTS=40;
 const B={
  ev:{n:tr('Ev'),d:tr('4 kişilik yer açar'),o:20,a:0,w:0},
