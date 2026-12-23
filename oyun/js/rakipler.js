@@ -84,7 +84,7 @@ function preSimRivals(){const d0=S.day,N=RIVALS.map(r=>Math.round(r[1]*1.6*(dz()
 // komşular birbirine de saldırır: karakteri ve gücü uygunsa en yakın zayıf komşuya baskın yapar
 function rivalWars(out){
  const ids=S.rv.map((v,i)=>i).filter(i=>!S.taken.includes(i)&&RPOS[i]);
- if(Math.random()<.04&&ids.length>=2){const a=ids[ri(ids.length)],b=ids[ri(ids.length)],k=Math.min(a,b)+'-'+Math.max(a,b);if(a!==b&&!S.rpeace.includes(k)&&S.rv[a].strat!=='savasci'){S.rpeace.push(k);out.unshift(tr('🕊 {0} ve {1} barış imzaladı; aralarında kervanlar işleyecek.',rname(a),rname(b)));}}
+ if(Math.random()<.04&&ids.length>=2){const a=ids[ri(ids.length)],b=ids[ri(ids.length)],k=Math.min(a,b)+'-'+Math.max(a,b);if(a!==b&&!S.rpeace.includes(k)&&S.rv[a].strat!=='savasci'){S.rpeace.push(k);out.unshift(tr('🕊 {0} ve {1} barış imzaladı; aralarında kervanlar işleyecek.',rname(a),rname(b)));if(typeof dthEk!=='undefined')dthEk(tr('🕊 {0} ve {1} barış imzaladı.',rname(a),rname(b)),0,{k:'d',ta:[a,b],...RPOS[a],e:tr('Aralarında kervanlar işlemeye başladı.')});}}
  for(const i of ids){const v=S.rv[i];if(v.cd>0||v.guards<4||S.day<8)continue;
   const p={savasci:.14,dengeli:.05,tuccar:.015,ciftci:.01}[v.strat];if(Math.random()>p)continue;
   const pw=x=>S.rv[x].guards*(1+.08*(S.rv[x].lv-1))*(1+.1*(S.rv[x].era-1));
@@ -93,9 +93,9 @@ function rivalWars(out){
   if(tg===undefined)continue;const d=S.rv[tg],win=pw(i)*(.85+Math.random()*.3)>pw(tg)*1.15;v.cd=7;d.hit=S.day;
   if(win){const lf=Math.floor(d.food*.25),lg=Math.floor(d.gold*.25),lw=Math.floor(d.wood*.2);d.food-=lf;d.gold-=lg;d.wood-=lw;v.food+=lf;v.gold+=lg;v.wood+=lw;
    d.guards=Math.max(0,Math.floor(d.guards*.65));v.guards=Math.max(1,Math.floor(v.guards*.88));d.happy=Math.max(0,d.happy-10);if(d.pop>6)d.pop--;v.wins=(v.wins||0)+1;v.xp+=60;
-   out.unshift(tr('⚔ {0}{1}, {2}{3} üzerine baskın yaptı ve ganimet aldı.',rname(i),KW(),rname(tg),KW()));}
+   out.unshift(tr('⚔ {0}{1}, {2}{3} üzerine baskın yaptı ve ganimet aldı.',rname(i),KW(),rname(tg),KW()));if(typeof dthEk!=='undefined')dthEk(tr('⚔️ {0}, {1} yurduna baskın yaptı.',rname(i),rname(tg)),lf+lg>120,{k:'s',sv:1,ta:[i,tg],x:RPOS[tg].x,y:RPOS[tg].y,s:tr('Ganimet: {0} erzak, {1} altın, {2} odun.',lf,lg,lw),e:tr('{0} zayıfladı ve halkı mutsuz.',rname(tg))});}
   else{v.guards=Math.max(1,Math.floor(v.guards*.7));d.guards=Math.max(1,Math.floor(d.guards*.9));d.wins=(d.wins||0)+1;d.xp+=40;
-   out.unshift(tr('⚔ {0}{1}, {2}{3} saldırısını püskürttü.',rname(tg),KW(),rname(i),KW()));}}}
+   out.unshift(tr('⚔ {0}{1}, {2}{3} saldırısını püskürttü.',rname(tg),KW(),rname(i),KW()));if(typeof dthEk!=='undefined')dthEk(tr('🛡 {0}, {1} saldırısını püskürttü.',rname(tg),rname(i)),0,{k:'s',sv:1,ta:[tg,i],x:RPOS[tg].x,y:RPOS[tg].y,e:tr('Saldıran ordunun üçte biri eridi.')});}}}
 const tribute=()=>S.taken.reduce((t,i)=>({gold:t.gold+1+rivalEra(i),food:t.food+2+rivalEra(i)}),{gold:0,food:0});
 // sefer öncesi güç karşılaştırması: bekçi, avcı, kangal ve muhtar
 const myPower=()=>Math.round((S.guards-(typeof yaraliN!=='undefined'?yaraliN():0)-(typeof hyYolda!=='undefined'?hyYolda():0)+.6*nx('kangal')+1.5)*(1+.15*(level()-1))/(1+.12*(level()-1))*(1+.15*Math.min(3,nx('demirci')))*(S.kok==='asker'?1.25:1)*(1+.07*((S.arm||0)+(S.zrh||0)))*(1+ttE('pow')));

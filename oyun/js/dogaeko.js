@@ -7,8 +7,8 @@ function dekCevre(d,g_,ku,sn,kur,san){const s=(v)=>Math.max(.02,Math.min(1,v)),k
 const dekE=(v,b)=>1-Math.min(1,v/b),dekErzak=(d,don,ahir)=>1-.1*dekE(d.to,.62)-(don<3?.3:don<6?.12:.05)*dekE(d.av,.5)-(ahir?.07:0)*dekE(d.ot,.45)-(d.bl?.1*dekE(d.bl,.45):0),dekOdun=d=>(.3+.7*Math.min(1,d.or/.42))*(d.kor>S.day?.65:1);
 {const o=kvGun;kvGun=function(v,i,now,out){const r=o.apply(this,arguments);if(!dekVar()||!v.ur)return r;try{const g_=kvGeo(i),d=dekB(v,g_),em=Math.sqrt(kvEm(v)),P=(v.pop/50)**.7,e0=d.or,/* kömür, yem ve planlı ormancılık baskıyı azaltır */oc=v.don>=16?.5:v.don>=11?.7:1,yc=v.don>=16?.4:v.don>=9?.7:1;dekCevre(d,g_,{o:(.0017*(v.oduncu||0)*em+.0006*P)*oc,a:(v.don<3?.0055:v.don<8?.0032:.0018)*P,t:(v.ahir?.0058:.002)*P*yc,b:.0035*P*em},now,S.wx==='kurak',v.don>=10&&v.don<19);
    const f=Math.round(v.ur[0]*(dekErzak(d,v.don,v.ahir)-1)),w=Math.round(v.ur[1]*(dekOdun(d)-1));v.food=Math.max(0,v.food+f);v.wood=Math.max(0,v.wood+w);v.ur=[v.ur[0]+f,v.ur[1]+w,v.ur[2]];
-   if(d.or<.3&&d.kor<=S.day&&S.day-(d.kg??-99)>50&&Math.random()<(v.strat==='savasci'?.02:.06)){d.kg=S.day;d.kor=S.day+70;const t=tr('🌲 {0} ormanını korumaya aldı: 70 gün az kesecekler.',rname(i));kvLog(v,t);if(!d.kn)histAdd(t,0);d.kn=(d.kn||0)+1;if(Math.random()<.4)out.push(t);}
-   if(d.or<.16&&e0>=.16&&S.day-(d.tg??-999)>150){d.tg=S.day;const t=tr('🪓 {0} çevresindeki ormanı tüketti; kereste kıtlığı başladı.',rname(i));kvLog(v,t);histAdd(t,1);out.push(t);}
+   if(d.or<.3&&d.kor<=S.day&&S.day-(d.kg??-99)>50&&Math.random()<(v.strat==='savasci'?.02:.06)){d.kg=S.day;d.kor=S.day+70;const t=tr('🌲 {0} ormanını korumaya aldı: 70 gün az kesecekler.',rname(i));kvLog(v,t);if(!d.kn)histAdd(t,0,{k:'g',ta:[i],...dthYer(i),e:tr('Odun üretimi azaldı, orman toparlanıyor.')});d.kn=(d.kn||0)+1;if(Math.random()<.4)out.push(t);}
+   if(d.or<.16&&e0>=.16&&S.day-(d.tg??-999)>150){d.tg=S.day;const t=tr('🪓 {0} çevresindeki ormanı tüketti; kereste kıtlığı başladı.',rname(i));kvLog(v,t);histAdd(t,1,{k:'g',ta:[i],...dthYer(i),s:tr('Ormanın %{0} kadarı kaldı.',Math.round(d.or*100)),e:tr('Av azaldı, odun pahalandı.')});out.push(t);}
    if(d.av<.12&&S.day-(d.ag??-99)>60){d.ag=S.day;const t=tr('🏹 {0} avcıları av bulamıyor.',rname(i));kvLog(v,t);if(v.don<6)out.push(t);}
   }catch(e){hataYaz(e,'dogaeko');}return r;};
  const y=ylYasa;ylYasa=function(s,msg){if(dekVar()){const g_=s.ur.includes('wood')?'orman':s.ur.includes('tas')?'dag':'ova',P=s.pop/50;dekCevre(dekB(s,g_),g_,{o:.004*P+.0012*s.lv,a:.0025*P,t:.003*P,b:0},season(),S.wx==='kurak',s.don>=10&&s.don<19);}return y.apply(this,arguments);};}
@@ -27,7 +27,7 @@ function dekAv(){const D_=S.doga,n=dekAvci();let et=0,de=0;if(n&&!(D_.yas&&seaso
 // ---- gün ----
 const dekFid=()=>2+Math.floor((cag()?S.don:level()*3)/4);
 {const o=natureDay;natureDay=function(msg){const r=o.apply(this,arguments);if(dekVar())try{const D_=S.doga,sn=season();D_.krk=+Math.max(0,Math.min(7,(D_.krk||0)*.94+(S.wx==='kurak'?1:0))).toFixed(2);dekAv();if(sn!==season(S.day-1)&&(sn===0||sn===2))dekGoc(sn);
-   if(D_.fd){const c=dekFid();if(S.gold>=c){S.gold-=c;if(Math.random()<.3&&spawnSapling(3)){D_.fdn=(D_.fdn||0)+3;if(D_.fdn%30===0){const t=tr('🌱 Diktiğin fidan sayısı {0} oldu.',D_.fdn);dgOl(t,1);histAdd(t,D_.fdn===30);}}}}
+   if(D_.fd){const c=dekFid();if(S.gold>=c){S.gold-=c;if(Math.random()<.3&&spawnSapling(3)){D_.fdn=(D_.fdn||0)+3;if(D_.fdn%30===0){const t=tr('🌱 Diktiğin fidan sayısı {0} oldu.',D_.fdn);dgOl(t,1);histAdd(t,D_.fdn===30,{k:'g',ta:['o']});}}}}
    const y=D_.y[0];if(y.ot<.3&&S.day-(D_.otg??-99)>25&&S.x.some(e=>['inek','koyun','keci','manda'].includes(e.k))){D_.otg=S.day;const t=tr('🐄 Otlak yoruldu: ahırın sütü azaldı. Doğa ekranından dönüşümlü otlatmayı aç.');dgOl(t);msg.push(t);}
   }catch(e){hataYaz(e,'dogaeko');}return r;};}
 // ---- ekran: Doğa sayfasının altında “Doğa ve geçim” ----
