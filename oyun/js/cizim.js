@@ -871,7 +871,7 @@ document.addEventListener('click',e=>{
  else if(d.act==='qclose'){questOpen=false;render();}
  else if(d.act==='prof'){profOpen=true;open=false;render();}else if(d.act==='profclose'){profOpen=false;render();}
  else if(d.act==='qmini'){mini=!mini;questOpen=false;questCard();render();}
- else if(d.z){if(d.z==='home')focus(VIEW,homeZ());else if(d.z==='map'){vill=null;mkOpen=false;consSel=null;focus({x:X0+WW/2,y:Y0+WH/2},minZ());}else{cam.z*=d.z==='in'?1.3:1/1.3;clampCam();}}
+ else if(d.z){if(d.z==='home')focus(VIEW,homeZ());else if(d.z==='map'&&!S.cevrim&&S.diff!==null){dhAc();}else if(d.z==='map'){vill=null;mkOpen=false;consSel=null;focus({x:X0+WW/2,y:Y0+WH/2},minZ());}else kmYak(d.z==='in'?1.3:1/1.3);}
  else if(d.act==='era'){upSel=null;eraOpen=!eraOpen;open=false;info=false;hallOpen=false;vill=null;mkOpen=false;consSel=null;pick=null;ghost=null;edit=false;sel=null;render();}
  else if(d.act==='eraok'){S.eraUp=0;save();render();}
  else if(d.act==='upclose'){upSel=null;render();}
