@@ -3,16 +3,16 @@
 // ---- yerleştirme ----
 const near=(x,y,p,dx,dy)=>Math.abs(x-p.x)<dx&&Math.abs(y-p.y)<dy;
 function spot(k,x,y){x=Math.round(x/10)*10;y=Math.round(y/10)*10;if(k==='balikci')y=Math.round(cy(x))-36;if(k==='ordek')y=Math.round(cy(x));return{x,y};}
-function valid(k,x,y){
+function valid(k,x,y,r){/* r: açı (js/dondur.js) */
  if(k==='balikci')return x>X0+100&&x<1300&&!nearBridge(x)&&!S.x.some(e=>Math.hypot(e.x-x,e.y-y)<34);
  if(k==='ordek')return x>X0+60&&x<1330&&!nearBridge(x)&&!S.x.some(e=>Math.hypot(e.x-x,e.y-y)<24);
  if(x<X0+100||x>X1-100||y<Y0+140||y>Y1-80||!seen(x,y)||!land(x,y)||onMount(x,y,60)||lakeHit(x,y,B[k]||k==='hall')||Math.abs(x-riverX(y))<120||x<1440&&Math.abs(y-cy(x))<(B[k]||k==='hall'?70:52)||RPOS.some(r=>Math.hypot(x-r.x,y-r.y)<300))return false;
- const b=S.b.map((_,i)=>slot(i)).concat((S.cons||[]).map(c=>({x:c.x,y:c.y})));if(k!=='hall')b.push(hallPos());
- if(WALLS[k]){const v=vertical(x);return!b.some(p=>near(x,y,p,v?70:105,v?80:45))&&!S.x.some(e=>e.k in WALLS&&near(x,y,e,v&&e.v?26:60,v&&e.v?80:e.v||v?40:24));}
+ const b=S.b.map((_,i)=>slot(i)).concat((S.cons||[]).map(c=>({x:c.x,y:c.y,r:c.r})));if(k!=='hall')b.push(hallPos());const yk=(p,w,h)=>{if(!p.r)return near(x,y,p,w,h);const q=dondYar(p.r,62,44);return near(x,y,p,w+q[0]-62,h+q[1]-44);},[bx,by]=dondYar(r,62,44),ex=bx-62,ey=by-44;
+ if(WALLS[k]){const v=r===undefined?vertical(x):r===2;return!b.some(p=>yk(p,v?70:105,v?80:45))&&!S.x.some(e=>e.k in WALLS&&near(x,y,e,v&&e.v?26:60,v&&e.v?80:e.v||v?40:24));}
  if(B[k]&&B[k].near&&!(B[k].near==='*'?OCT.some(t=>ocakOK(t)&&resNear(t,{x,y},300)):resNear(B[k].near,{x,y},300)))return false;
  if((B[k]||k==='hall')&&(resBlock(x,y)||!inB(x,y,forBox())&&woody(x,y)))return false;
- if(B[k]||k==='hall')return!b.some(p=>near(x,y,p,124,88))&&!(k!=='hall'&&near(x,y,hallPos(),140,98))&&!near(x,y,WELL,80,55)&&!near(x,y,OVEN,85,60)&&!graveHit(x,y)&&!S.x.some(e=>!mobileU(e)&&near(x,y,e,e.k in WALLS?(e.v?70:105):66,e.k in WALLS?(e.v?80:45):42));
- return!b.some(p=>near(x,y,p,58,32))&&!near(x,y,WELL,30,22)&&!near(x,y,OVEN,34,26)&&(k==='muhtar'||!S.x.some(e=>Math.hypot(e.x-x,e.y-y)<28));
+ if(B[k]||k==='hall')return!b.some(p=>yk(p,124+ex,88+ey))&&!(k!=='hall'&&yk(hallPos(),140+ex,98+ey))&&!near(x,y,WELL,80+ex,55+ey)&&!near(x,y,OVEN,85+ex,60+ey)&&!graveHit(x,y)&&!S.x.some(e=>!mobileU(e)&&near(x,y,e,(e.k in WALLS?(e.v?70:105):66)+ex,(e.k in WALLS?(e.v?80:45):42)+ey));
+ return!b.some(p=>yk(p,58,32))&&!near(x,y,WELL,30,22)&&!near(x,y,OVEN,34,26)&&(k==='muhtar'||!S.x.some(e=>Math.hypot(e.x-x,e.y-y)<28));
 }
 let undo=null,undoTimer=0,pick=null,ghost=null,drag=null,noClick=false,info=false,msg='',msgTimer=0;
 function say(t){msg=t;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{msg='';banner();},2600);banner();}
@@ -36,18 +36,18 @@ const keyOf=o=>o.kind==='b'?S.b[o.i]:o.kind==='x'?entOf(o).k:o.kind;
 const objName=o=>o.kind==='road'?ROAD[S.roads[o.i].t].n:o.kind==='well'?tr('Kuyu'):o.kind==='oven'?tr('Tandır'):nameOf(keyOf(o));
 function posOf(o){if(o.kind==='b')return slot(o.i);if(o.kind==='x'){const e=entOf(o);return{x:e.x,y:e.y};}if(o.kind==='road'){const r=S.roads[o.i];return{x:(r.a[0]+r.b[0])/2,y:(r.a[1]+r.b[1])/2};}
  const a=o.kind==='hall'?S.hall:o.kind==='well'?S.well:o.kind==='oven'?S.oven:S.m;return{x:a[0],y:a[1]};}
-function setPos(o,x,y){if(o.kind==='b')S.p[o.i]=[x,y];else if(o.kind==='x'){const e=entOf(o);e.x=x;e.y=y;}else if(o.kind==='road'){const r=S.roads[o.i],c=posOf(o),dx=Math.round(x-c.x),dy=Math.round(y-c.y);r.a=[r.a[0]+dx,r.a[1]+dy];r.b=[r.b[0]+dx,r.b[1]+dy];}
- else if(o.kind==='hall')S.hall=[x,y];else if(o.kind==='well')S.well=[x,y];else if(o.kind==='oven')S.oven=[x,y];else S.m=[x,y];}
+function setPos(o,x,y){const yn=(a)=>a&&a[2]?[x,y,a[2]]:[x,y];if(o.kind==='b')S.p[o.i]=yn(S.p[o.i]);else if(o.kind==='x'){const e=entOf(o);e.x=x;e.y=y;}else if(o.kind==='road'){const r=S.roads[o.i],c=posOf(o),dx=Math.round(x-c.x),dy=Math.round(y-c.y);r.a=[r.a[0]+dx,r.a[1]+dy];r.b=[r.b[0]+dx,r.b[1]+dy];}
+ else if(o.kind==='hall')S.hall=yn(S.hall);else if(o.kind==='well')S.well=yn(S.well);else if(o.kind==='oven')S.oven=yn(S.oven);else S.m=[x,y];}
 function remember(before){undo=before;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{undo=null;banner();},6000);}
 function moveObj(o,x,y){
  if(S.dec!==null||battle){say(tr('Önce karar ver'));return false;}
  const before=JSON.stringify(S),old=posOf(o);
  if(o.kind==='road'){setPos(o,x,y);remember(before);save();render();return true;}
  const k=keyOf(o),vk=o.kind==='well'||o.kind==='oven'?'muhtar':k;
- const kb=o.kind==='b'?bk(o.i):null;setPos(o,9e6,9e6);const q=spot(vk,x,y),ok=valid(vk,q.x,q.y);
+ const kb=o.kind==='b'?bk(o.i):null;setPos(o,9e6,9e6);const q=spot(vk,x,y),ok=valid(vk,q.x,q.y,dondAl(o));
  if(!ok){setPos(o,old.x,old.y);say(k==='balikci'?tr('Balıkçı çay kıyısında durur'):k==='ordek'?tr('Ördek çayda yüzer'):fitWhy(vk,q.x,q.y));return false;}
  if(B[vk])nudgeUnits(q.x,q.y);
- setPos(o,q.x,q.y);if(kb){const nk=bk(o.i);if(nk!==kb)for(const m of[S.bt,S.rec,S.ocp])if(m&&kb in m){m[nk]=m[kb];delete m[kb];}}if(o.kind==='x'){const e=entOf(o);if(e.k in WALLS)e.v=vertical(e.x);}
+ setPos(o,q.x,q.y);if(kb){const nk=bk(o.i);if(nk!==kb)for(const m of[S.bt,S.rec,S.ocp])if(m&&kb in m){m[nk]=m[kb];delete m[kb];}}if(o.kind==='x'){const e=entOf(o);if(e.k in WALLS&&!e.dv)e.v=vertical(e.x);}
  remember(before);msg='';save();render();return true;
 }
 function removeObj(o){
@@ -61,7 +61,6 @@ function removeObj(o){
  else return;
  sel=null;remember(before);save();render();
 }
-function rotateObj(o){const e=o.kind==='x'&&entOf(o);if(e&&e.k in WALLS){remember(JSON.stringify(S));e.v=!e.v;save();render();}}
 function stopEdit(){edit=false;uzunT=false;sel=null;dragObj=null;ghost=null;render();}
 function build(k){ // boş bir yere kendiliğinden kur
  for(let i=0;i<30;i++){const o=oldSlot(i),s=spot(k,o.x,o.y);/* yuvarlanmış konum denenir: yoksa kaya kıyısında sessizce kilitlenir */if(valid(k,s.x,s.y))return place(k,s.x,s.y);}
@@ -108,10 +107,11 @@ let eylI='',eylU=null,ipK='',ipB=0,ipT=0,ipN={};try{ipN=JSON.parse(localStorage.
 function ipucu(tur,k,t){if(k!==ipK){ipK=k;ipB=0;if((ipN[tur]||0)<3){ipN[tur]=(ipN[tur]||0)+1;try{localStorage.setItem('muhtarIpucu',JSON.stringify(ipN));}catch(e){}ipB=performance.now()+3000;clearTimeout(ipT);ipT=setTimeout(banner,3050);}}return performance.now()<ipB?t:'';}
 function banner(){
  const el=$('hint'),L=[],u=undo&&!battle&&S.dec===null;let t='';
- if(edit){t=ipucu('t','e'+(sel?1:0),sel?tr('{0}: sürükle ya da yeni yerine dokun',objName(sel)):tr('Taşımak istediğini basılı tutup sürükle'));L.push(['done','✓',tr('Bitti')]);if(sel&&sel.kind==='x'&&entOf(sel)&&entOf(sel).k in WALLS)L.push(['turn','⟳',tr('Döndür')]);if(sel&&['b','x','road'].includes(sel.kind))L.push(['del','🗑',tr('Sil')]);}
+ if(edit){t=ipucu('t','e'+(sel?1:0),sel?tr('{0}: sürükle, ⟳ ile döndür',objName(sel)):tr('Taşımak istediğini basılı tutup sürükle'));L.push(['done','✓',tr('Bitti')]);if(sel&&['b','x','road'].includes(sel.kind))L.push(['del','🗑',tr('Sil')]);}
  else if(isRoad(pick)){t=ipucu('y'+(roadStart?1:0),'y'+pick+(roadStart?1:0),nameOf(pick)+(roadStart?tr(': devam noktasına dokun'):tr(': başlangıca dokun')));L.push(['cancel','✓',tr('Bitti')]);}
  else if(pick){t=ipucu('k','k'+pick,nameOf(pick)+(MANY(pick)?tr(': dokundukça koyulur ya da sürükleyip bırak'):tr(': yerine dokun ya da sürükleyip bırak')));L.push(['cancel','✕',tr('Vazgeç')]);}
  else ipK='';
+ if(dondDugme()&&(pick||edit||u))L.push(['turn','⟳',tr('Döndür')]);
  if(u)L.push(['undo','↩',tr('Geri al')]);
  const z=msg||t;el.innerHTML=z?tkH('<span>'+z+'</span>'):'';el.style.display=z&&!eraOpen?'flex':'none';
  const im=L.map(q=>q[0]+q[1]).join();if(im!==eylI||u&&undo!==eylU){eylI=im;eylU=u?undo:null;eylEl.innerHTML=L.map(([a,e,n])=>'<button data-act="'+a+'" aria-label="'+n+'" title="'+n+'">'+(a==='undo'?'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/></svg>':'')+e+'</button>').join('');}

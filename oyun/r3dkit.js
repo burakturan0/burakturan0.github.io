@@ -2,7 +2,7 @@
 // Birim: insan boyu ~42. Her köşe: konum, normal, renk, mk (malzeme türü), sw (yürüyen hayvan bacağı).
 window.MuhtarKit=function(T,LOW){
 const K={DUZ:0,SIVA:1,TAS:2,TAHTA:3,KUTUK:4,KIREMIT:5,SAZ:6,TUGLA:7,KUMAS:8,METAL:9,KAYA:10,TOPRAK:11,KURK:12,CAM:13,TEN:14,PARLAK:15,KECE:16,UZAK:17,UZAKC:18,YAPRAK:20};
-const U={uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
+const U={uUz:{value:1},uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
 const C=new T.Color(),V=new T.Vector3(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const h2=(x,y,s)=>{let n=(x*374761393+y*668265263+(s||0)*1274126177)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967295;};
 // ---------- döşenebilir gürültü ve doku katmanları ----------
@@ -42,7 +42,7 @@ const par=(k,l,s,n,d,m,r)=>{PAR[k].set(l,s,n,d);PA2[k].set(m||0,r||1,MEAN[l]);};
 par(K.SIVA,1,1/52,.5,.75);par(K.TAS,2,1/46,1,1.25);par(K.TAHTA,3,1/26,.8,1.35);par(K.KUTUK,4,1/16,1,1.2);par(K.KIREMIT,5,1/44,1.15,1.5);par(K.SAZ,6,1/40,1,1.4);par(K.TUGLA,7,1/40,.9,1.3);par(K.KUMAS,8,1/9,.45,.7);par(K.METAL,9,1/40,.25,.7,.75,1);par(K.KAYA,10,1/48,1.1,1.45);par(K.TOPRAK,11,1/46,1,1.3);par(K.KURK,12,1/11,.7,.9);par(K.CAM,0,1/50,.05,.1,.1,.12);par(K.TEN,0,1/6,.12,.12,0,.62);par(K.PARLAK,0,1/20,.05,.15,0,.38);par(K.KECE,1,1/34,.35,.5,0,1);par(K.UZAK,11,1/46,1,1.3);par(K.UZAKC,11,1/46,1,1.3);
 U.uP={value:PAR};U.uQ={value:PA2};
 
-const GNAT=`uniform float uAut,uLeaf,uBlo,uDry,uCl;uniform vec4 uBurn;
+const GNAT=`uniform float uUz,uAut,uLeaf,uBlo,uDry,uCl;uniform vec4 uBurn;
 float bulut(sampler2DArray A,vec2 w,float t){return 1.-uCl*smoothstep(.58,.65,texture(A,vec3(w/2300.+t*vec2(.0048,.0028),0.)).b);}
 vec3 guz(vec3 c,float rn,float h){float l=dot(c,vec3(.34));vec3 g=mix(vec3(2.5,1.55,.22),vec3(2.3,.72,.12),smoothstep(.25,.6,rn));g=mix(g,vec3(1.7,.3,.16),smoothstep(.72,.95,rn));return mix(c,l*g,clamp(uAut*1.9-h*.55-fract(rn*7.3)*.35,0.,1.));}
 `;
@@ -68,8 +68,8 @@ const FCOL=`
  else{q=vOp.xy;tu=vec3(1,0,0);tv=vec3(0,1,0);}
  gT=texture(uA,vec3(q*P.y,P.x));float ma=texture(uA,vec3(q*.0061+.37,0.)).b;
  diffuseColor.rgb*=max(.12,1.+(gT.b/uQ[ki].z-1.)*P.w*.85)*(.78+.42*ma);
- if(ki==17){diffuseColor.rgb=guz(diffuseColor.rgb,vIn.z,gT.b);diffuseColor.rgb=mix(vec3(.12,.095,.075)*(.7+gT.b),diffuseColor.rgb,smoothstep(.05,.6,uLeaf));}
- if(ki==17||ki==18)diffuseColor.rgb*=1.-.93*uBurn.w*step(distance(vIn.xy,uBurn.xy),uBurn.z);
+ if(ki==17){diffuseColor.rgb=guz(diffuseColor.rgb,vIn.z,gT.b);diffuseColor.rgb=mix(vec3(.12,.095,.075)*(.7+gT.b),diffuseColor.rgb,smoothstep(.05,.4,uLeaf));}
+ if(ki==17||ki==18)diffuseColor.rgb*=uUz*(1.-.93*uBurn.w*step(distance(vIn.xy,uBurn.xy),uBurn.z));
  diffuseColor.rgb*=mix(.5,1.,bulut(uA,vWq.xz,uT));
  if(ki==10)diffuseColor.rgb*=vec3(.74,.69,.62);
  if(ki>=1&&ki<=7&&ki!=5&&ki!=6){float dt=(1.-smoothstep(0.,15.,vOp.y+(gT.b-.5)*12.));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.43,.34),dt*.6);}
@@ -245,8 +245,10 @@ const BUSH=[bush(9,1),bush(26,2)];
 function dizinle(g){if(g.index)return g;const A=Object.entries(g.attributes),n=g.attributes.position.count,H=new Map(),ix=new Uint16Array(n),src=[];if(n>65000)return g;for(let i=0;i<n;i++){let k='';for(const[,a]of A)for(let c=0;c<a.itemSize;c++)k+=Math.round(a.array[i*a.itemSize+c]*1000)+',';let q=H.get(k);if(q===undefined){q=src.length;H.set(k,q);src.push(i);}ix[i]=q;}
  const o=new T.BufferGeometry();for(const[ad,a]of A){const z=a.itemSize,d=new a.array.constructor(src.length*z);src.forEach((s,j)=>{for(let c=0;c<z;c++)d[j*z+c]=a.array[s*z+c];});o.setAttribute(ad,new T.BufferAttribute(d,z,a.normalized));}o.setIndex(new T.BufferAttribute(ix,1));Object.assign(o.userData,g.userData);return o;}
 // en uzaktaki ağaç kümeleri: aynı biçim ve renk, 18-26 üçgen
-function sadeTree(k){const P=Parts();if(k===0){for(const[y,r,h,c]of[[10,25,42,'#35582f'],[40,16,50,'#437039']])P.add(new T.ConeGeometry(r,h,6,1,true).translate(0,y+h/2,0),c,K.UZAKC);}
- else{const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,1.5+p.getX(i)*30,47+p.getY(i)*24,p.getZ(i)*30);const q=dizinle(new T.BufferGeometry().setAttribute('position',p));q.computeVertexNormals();P.add(q.toNonIndexed(),(x,y,z)=>lerp3(hex('#34552a'),hex('#64904a'),sm(30,68,y)),K.UZAK);}return dizinle(P.geo());}
+function sadeTree(k){const P=Parts();P.add(new T.CylinderGeometry(k?2.4:1.8,k?4.4:3.8,k?34:20,4,1,true).translate(0,k?15:9,0),k?'#5f4633':'#5f4430',K.KUTUK);if(k===0){for(const[y,r,h,c]of[[10,25,42,'#35582f'],[40,16,50,'#437039']])P.add(new T.ConeGeometry(r,h,6,1,true).translate(0,y+h/2,0),c,K.UZAKC);}
+ else for(const[x,y,z,r,h]of[[-6,43,2,24,19],[8,56,-3,20,17]]){const g=new T.IcosahedronGeometry(1,0),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setXYZ(i,x+p.getX(i)*r,y+p.getY(i)*h,z+p.getZ(i)*r);const q=dizinle(new T.BufferGeometry().setAttribute('position',p));q.computeVertexNormals();P.add(q.toNonIndexed(),(x,y,z)=>lerp3(hex('#34552a'),hex('#64904a'),sm(30,68,y)),K.UZAK);}return dizinle(P.geo());}
+// yapraksız uzak ağaç (kış, ilkbahar başı): gövde ve dallar; yaprak topu çizilmez
+function dalTree(){const P=Parts(),c='#5f4633',d=(a,b,r)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),L=A.distanceTo(B),g=new T.CylinderGeometry(r*.35,r,L,3,1,true).translate(0,L/2,0);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize())).translate(...a);P.add(g,c,K.KUTUK);};d([0,-2,0],[0,46,0],4.4);for(let i=0;i<8;i++){const a=i*2.4,y=20+i*3.6,l=24-i*1.5,x=Math.cos(a),z=Math.sin(a);d([0,y,0],[x*l,y+l*.85,z*l],1.9);d([x*l*.5,y+l*.42,z*l*.5],[x*l*.75-z*7,y+l*.95+3,z*l*.75+x*7],1.1);}return dizinle(P.geo());}
 function farTree(k){const P=Parts();if(k===0){P.add(new T.CylinderGeometry(1.5,3.6,24,5,1,true).translate(0,11,0),'#5f4430',K.KUTUK);for(const[y,r,h,c]of[[14,25,32,'#35582f'],[33,20,30,'#3d6636'],[53,13.5,38,'#47733f']]){const g=new T.ConeGeometry(r,h,9,1,true).translate(0,y+h/2,0),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)<y+1){const f=i%2?.78:1.08;p.setXYZ(i,p.getX(i)*f,p.getY(i)-(i%2?-2:3),p.getZ(i)*f);}g.computeVertexNormals();P.add(g,c,K.UZAKC);}}
  else{P.add(new T.CylinderGeometry(2.4,4.2,30,5,1,true).translate(0,14,0),'#5f4633',K.KUTUK);const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=.82+.42*n3(x*1.7,y*1.7,z*1.7,k);p.setXYZ(i,1.5+x*28*f,49+y*21*f,z*28*f);}g.computeVertexNormals();P.add(g,(x,y,z)=>lerp3(hex('#34552a'),hex('#64904a'),sm(30,68,y)),K.UZAK);}
  return dizinle(P.geo());}
@@ -295,5 +297,5 @@ function precip(N){const g=new T.InstancedBufferGeometry();g.setAttribute('posit
  #include <colorspace_fragment>
  }`});
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6;o.userData.u=u;return o;}
-return{floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
+return{floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
 };

@@ -154,6 +154,9 @@ function checkAch(){S.ach??=[];const got=[];for(const a of ACH){if(S.ach.include
 function achHtml(){const n=(S&&S.ach||[]).length;return tr('<div class="row"><b>🏆 Başarımlar · {0}/{1}</b><button data-m="back">Geri ✕</button></div>{2}<div class="achg">{3}</div>',n,ACH.length,S&&S.diff!==null?'':tr('<p><small>Bir oyun açınca başarımların burada görünür.</small></p>'),ACH.map(a=>{const ok=S&&S.ach&&S.ach.includes(a[0]);return'<div class="ach'+(ok?' on':'')+'"><i>'+(ok?a[1]:'🔒')+'</i><b>'+a[2]+'</b><small>'+a[3]+'</small></div>';}).join(''));}
 let toast=null,toastTimer=0,mini=false;
 function quests(){const got=[];addXp(0);for(const i of ORDER){if(S.done.includes(i)||!QUESTS[i][1](S))continue;const q=QUESTS[i];S.done.push(i);addXp(40);S.gold+=q[2];got.push(tr('Görev tamam: {0} (+{1} altın).',qn(q),q[2]));toast=q;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast=null;questCard();},3200);}if(got.length)sfx('chime');got.push(...checkAch());return got;}
+// görev, şartı sağlandığı an tamamlanır: alışveriş, yardım, barış, altın, mutluluk gün bitimini beklemez
+function gorevBak(){if(!S||S.diff===null||S.cevrim||menuStep||battle||S.over||S.dec!==null||edit||pick||document.hidden)return;if(!ORDER.some(i=>!S.done.includes(i)&&QUESTS[i][1](S)))return;const g_=quests();if(g_.length)S.news=g_.join(' ');save();render();}
+setInterval(()=>{try{gorevBak();}catch(e){if(typeof hataYaz!=='undefined')hataYaz(e,'gorev');}},900);
 const qNo=()=>S.done.filter(x=>ORDER.includes(x)).length+1;
 // görev listesi: sıradaki üç görev ilerlemeleriyle; tamamlananlar sayılır
 function questHtml(){const next=ORDER.filter(i=>!S.done.includes(i)).slice(0,3),dn=S.done.filter(x=>ORDER.includes(x)).length;
@@ -246,7 +249,7 @@ function helpReq(id,yes){
 }
 function hallSpot(){const taken=(x,y)=>S.p.some(p=>Math.abs(x-p[0])<120&&Math.abs(y-p[1])<84)||near(x,y,WELL,80,55)||near(x,y,OVEN,85,60);
  for(const[x,y]of[[690,630],[540,640],[850,630],[690,500],[540,500],[850,500],[690,900],[540,900],[880,900],[380,640],[1020,640],[380,900],[1020,900],[690,1030]])if(!taken(x,y))return[x,y];return[690,630];}
-const hallPos=()=>({x:S.hall[0],y:S.hall[1]});
+const hallPos=()=>({x:S.hall[0],y:S.hall[1],r:S.hall[2]||0});
 function hallHtml(){
  return tr('<div class="row"><b>{0} · Çağ {1}</b><button data-act="hall">Kapat ✕</button></div>{2}{3}<div class="row"><span>Yardım edilen: {4}</span><button data-act="movehall">Binanın yerini değiştir</button></div>',kab()?tr('⛺ Otağ'):'🏛️ '+hallName(),level(),hallEraHtml(),S.req.length?S.req.map(q=>{const[n,t,c,h,gain]=REQ[q.t],cost=Object.entries(c).map(([k,v])=>v+' '+RES[k]).join(', '),ok=Object.entries(c).every(([k,v])=>S[k]>=v);
   return tr('<div class="req"><p><b>{0}:</b> “{1}”</p><button data-yes="{2}" {3}><b>Yardım et</b> <small>({4} · mutluluk +{5}{6})</small></button> <button data-no="{7}">Şimdi olmaz</button></div>',n,t,q.id,ok?'':'disabled',cost||tr('ücretsiz'),h,Object.entries(gain).map(([k,v])=>' · +'+v+' '+RES[k]).join(''),q.id);}).join(''):tr('<p>Kapıda bekleyen yok. Köylüler dertleri oldukça buraya gelir.</p>'),S.helped);
@@ -543,7 +546,7 @@ const silahL=()=>Math.max(1,...S.b.map((k,i)=>k==='silahhane'||k==='kulube'?lvOf
 const armCost=k=>{const n=(S[k]||0)+1;return k==='arm'?{gold:25*n,wood:12*n}:{gold:20*n,wood:22*n};};
 const armTime=k=>Math.round(25*((S[k]||0)+1)/(1+.25*(silahL()-1)));
 function finishCons(c){// 1 eklenti bu fonksiyonda birleşti
-const finishCons$0=(c)=>{const k=c.k;S.b.push(k);S.lv.push(1);S.age.push(0);S.p.push([c.x,c.y]);wearNorm();S.cond[S.b.length-1]=100;if(S.b.length>S.maxB){S.maxB=S.b.length;addXp(15);}if(B[k].w){syncJobs();const f=freeMost();if(f)f.j='b'+(S.b.length-1);}return tr('🏗️ {0} tamamlandı.',B[k].n);};
+const finishCons$0=(c)=>{const k=c.k;S.b.push(k);S.lv.push(1);S.age.push(0);S.p.push(c.r?[c.x,c.y,c.r]:[c.x,c.y]);wearNorm();S.cond[S.b.length-1]=100;if(S.b.length>S.maxB){S.maxB=S.b.length;addXp(15);}if(B[k].w){syncJobs();const f=freeMost();if(f)f.j='b'+(S.b.length-1);}return tr('🏗️ {0} tamamlandı.',B[k].n);};
 const finishCons$1=(c)=>{finishCons$0(c);const i=S.b.length-1;if(S.b[i]===c.k){S.bt??={};S.bt[bk(i)]=stageNow();}};
 return finishCons$1(...arguments);}
 function checkWork(keep){if(!S||S.diff===null||!S.cons||battle)return;const now=gt(),t=[];
@@ -573,15 +576,15 @@ function place(k,x,y){
  if(isRoad(k))return roadTap(k,x,y);
  const r=k==='hall'?'':why(k);if(r){say(r);return false;}
  ({x,y}=spot(k,x,y));
- if(!valid(k,x,y)){say(k==='balikci'?tr('Çay kıyısına koy'):k==='ordek'?tr('Ördeği çaya koy'):B[k]&&resBlock(x,y)?(resBlock(x,y).t==='agac'?tr('🌲 Burada koru var: koruya dokun, köylüler kessin, yer açılsın'):tr('🪨 Burada kaya var: dokun, köylüler kırsın, yer açılsın')):B[k]&&!inB(x,y,forBox())&&woody(x,y)?tr('🌲 Burası sık orman, köye daha yakın bir yer seç'):fitWhy(k,x,y));return false;}
+ const r_=dondEl(k);if(!valid(k,x,y,r_)){say(k==='balikci'?tr('Çay kıyısına koy'):k==='ordek'?tr('Ördeği çaya koy'):B[k]&&resBlock(x,y)?(resBlock(x,y).t==='agac'?tr('🌲 Burada koru var: koruya dokun, köylüler kessin, yer açılsın'):tr('🪨 Burada kaya var: dokun, köylüler kırsın, yer açılsın')):B[k]&&!inB(x,y,forBox())&&woody(x,y)?tr('🌲 Burası sık orman, köye daha yakın bir yer seç'):fitWhy(k,x,y));return false;}
  const before=JSON.stringify(S);if(B[k])nudgeUnits(x,y);
  if(k!=='hall')for(const [res,v] of Object.entries(costOf(k)))S[res]-=v;
- if(k==='hall')S.hall=[x,y];
- else if(B[k]){const d=Math.round(buildTime(k)/(1+.15*Math.min(3,traitN('usta')))/(1+.1*Math.min(3,(S.asg||[]).filter(a=>a.j==='f:harita').length))/(1+.08*Math.min(4,profN('insaat'))+(rsHas('yapi')?.1:0)));S.cons.push({k,x,y,end:gt()+d,tot:d});}
+ if(k==='hall')S.hall=r_?[x,y,r_]:[x,y];
+ else if(B[k]){const d=Math.round(buildTime(k)/(1+.15*Math.min(3,traitN('usta')))/(1+.1*Math.min(3,(S.asg||[]).filter(a=>a.j==='f:harita').length))/(1+.08*Math.min(4,profN('insaat'))+(rsHas('yapi')?.1:0)));S.cons.push({k,x,y,end:gt()+d,tot:d,...(r_?{r:r_}:{})});}
  else if(k==='muhtar')S.m=[x,y];
- else{S.x.push({k,x,y,id:++S.nid,...(k in WALLS?{v:vertical(x),q:0}:{})});if(PEOPLE.includes(k))S.pop++;if(GUARDS.includes(k))S.guards++;if(VEH[k]){const n=S.x.filter(e=>VEH[e.k]).length;if(n>S.maxV){S.maxV=n;addXp(15);}}}
+ else{S.x.push({k,x,y,id:++S.nid,...(k in WALLS?{v:r_===undefined?vertical(x):r_===2,q:0,...(r_===undefined?{}:{dv:1})}:r_&&DOND_X.includes(k)?{r:r_}:{})});if(PEOPLE.includes(k))S.pop++;if(GUARDS.includes(k))S.guards++;if(VEH[k]){const n=S.x.filter(e=>VEH[e.k]).length;if(n>S.maxV){S.maxV=n;addXp(15);}}}
  S.news=quests().join(' ');/* yapının üstünde süre çubuğu var: ayrıca haber yazılmaz */sfx('place');
- undo=before;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{undo=null;banner();},6000);msg='';
+ undo=before;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{undo=null;banner();},6000);msg='';dondSon={k,x,y,u:undo};
  save();render();return true;
 }
 // ---- yollar ----

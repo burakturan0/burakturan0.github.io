@@ -204,7 +204,7 @@ function stepDry(o,tx,ty,v){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy);if(d<=
 function bridge(){if(gfxLow){BRIDGES.forEach((b_,i)=>{const R=Math.ceil(b_.L/2+30);lowPut(lowSprite('b:'+i+':'+Math.round(b_.L)+':'+b_.a.toFixed(3),R*2,R*2,R,R,()=>{bridgeOne({...b_,x:0,y:0});}),b_.x,b_.y);});return;}for(const b_ of BRIDGES)bridgeOne(b_);}
 function bridgeOne({x,y,a,L}){{g.save();g.translate(x,y);g.rotate(a);const h=L/2;rect(-h,-22,L,44,'#6f4a28',4);for(let i=-h+4;i<h-8;i+=12)rect(i,-20,9,40,'#a97f4a',1);for(const e of[-23,23]){line(-h,e,h,e,4,'#4a3120');for(const px of[-h+2,0,h-2])line(px,e,px,e-9,4,'#4a3120');line(-h,e-9,h,e-9,3,'#8d6a42');}g.restore();}}
 const cam={x:VIEW.x,y:VIEW.y,z:.55};let VW=400,VH=400,DPR=1,SPR=2;
-const slot=i=>({x:S.p[i][0],y:S.p[i][1]});
+const slot=i=>({x:S.p[i][0],y:S.p[i][1],r:S.p[i][2]||0});
 const oldSlot=i=>{const o=[14,15,8,9,20,21,13,16,7,10,19,22,2,3,26,27,1,4,25,28,12,17,6,11,18,23,0,5,24,29][i];return{x:HOME.x-450+(o%6)*155,y:HOME.y-290+500+Math.floor(o/6)*135};};
 let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -865,7 +865,7 @@ document.addEventListener('click',e=>{
  else if(d.act==='edit'){if(battle||S.diff===null)return;upSel=null;edit=!edit;sel=null;pick=null;ghost=null;roadStart=null;open=false;info=false;hallOpen=false;vill=null;mkOpen=false;consSel=null;msg='';render();}
  else if(d.act==='done')stopEdit();
  else if(d.act==='del'){if(sel)removeObj(sel);}
- else if(d.act==='turn'){if(sel)rotateObj(sel);}
+ else if(d.act==='turn'){dondBas();}
  else if(d.item){const r=why(d.item);if(r){pick=null;say(r);}else{upSel=null;edit=false;sel=null;roadStart=null;pick=d.item;hallOpen=false;open=false;ghost=isRoad(d.item)?null:{x:cam.x,y:cam.y};msg='';render();}}
  else if(b.id==='quest'){if(mini){mini=false;questCard();}else{questOpen=!questOpen;render();}}
  else if(d.act==='qclose'){questOpen=false;render();}
@@ -881,7 +881,7 @@ document.addEventListener('click',e=>{
  else if(d.upgo!==undefined){hallOpen=false;eraOpen=false;upSel=+d.upgo;focus(slot(+d.upgo),homeZ());render();}
  else if(d.act==='vclose'){vill=null;mkOpen=false;consSel=null;render();}
  else if(d.act==='hall'){upSel=null;vill=null;mkOpen=false;consSel=null;hallOpen=!hallOpen;open=false;info=false;pick=null;ghost=null;if(hallOpen)focus(hallPos(),homeZ());render();}
- else if(d.act==='movehall'){hallOpen=false;pick='hall';ghost=null;msg='';render();}
+ else if(d.act==='movehall'){hallOpen=false;pick='hall';dondK='hall';dondR=S.hall[2]||0;ghost=null;msg='';render();}
  else if(d.yes)helpReq(+d.yes,true);
  else if(d.no)helpReq(+d.no,false);
  else if(d.tab){helpOpen=false;gorev=null;upSel=null;eraOpen=false;edit=false;sel=null;roadStart=null;vill=null;mkOpen=false;consSel=null;hallOpen=false;open=!(open&&tab===d.tab);tab=d.tab;pick=null;ghost=null;info=false;render();}

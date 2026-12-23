@@ -374,7 +374,7 @@ function updateFolk(dt){
  // oyun zamanı akıyorsa ihtiyaçlar değişir; gün dilimine göre işe, yemeğe, eve
  {const gs=jobs.filter(j=>j.at&&isGuard(j.r)&&!(j.at.yr>S.day)).map(j=>j.id),on=gs.filter((_,k)=>k%2===S.day%2);if(gs.length&&!on.length)on.push(gs[0]);WATCH=new Map(on.map((id,k)=>[id,k]));}
  const flow=!!(S&&S.spd&&!modalUp&&!open&&!S.over&&S.dec===null&&S.diff!==null&&!edit&&!drag&&!document.hidden),gdt=flow?dt*spdX()*nightMul():0,PH=phase(),HM=homeMap(),E=eatSpots(),A=new Map((S.asg||[]).map((a,i)=>[a.id,[a,i]])),sl=new Map();
- walkers=jobs.map((j,i)=>{
+ const DN_=dondVarMi();walkers=jobs.map((j,i)=>{
   let w=old.get(j.id);
   if(!w){const q=j.at&&j.at.sp?{x:j.at.sp[0],y:j.at.sp[1]}:j.r==='istek'?{x:j.at.x-150,y:j.at.y+110}:j.at||(S.b.length?slot(i%S.b.length):VIEW);if(j.at&&j.at.sp)delete j.at.sp;w={id:j.id,x:q.x,y:q.y+(j.at?0:55),p:j.at?j.n*3.7%30:rand(0,30),f:j.at?0:(j.v!==undefined?j.v%2:i%2),side:1};}
   let q=plan(w,j,bx);const made=MAKES[j.r];
@@ -396,6 +396,7 @@ function updateFolk(dt){
   let camp=false;if(a&&!battle&&PH!=='is'&&PH!=='ogle'&&zone(w.x,w.y)!==zone(q.x,q.y)&&!waterRoute({x:w.x,y:w.y},q)){q={x:w.x,y:w.y,work:false};camp=true;if(eatR)eatR=10;}
   if(a)w.haul=w.haul&&PH==='is';
   if(w.haul){const dp=depotFor(made,w.x,w.y);if(dp)q={x:dp.x+(Math.floor(w.p*3)%3-1)*22,y:dp.y+46,work:false,carry:made};else w.haul=false;}
+  if(DN_&&!battle&&!w.watch){if(Math.abs(q.x-w.x)+Math.abs(q.y-w.y)>.01)q=dondHedef(q);if(w.kap){const k_=dondHedef(w.kap);if(k_!==w.kap)w.kap=k_;}}
   if(typeof yerGit!=='undefined'){if(!yerBos(q.x,q.y)&&!(q.work&&acikIs(q))){const n_=j.v!==undefined?+(j.n??j.v)||0:0,b=yerBul(q.x+(n_%5-2)*14,q.y,0);q={...q,x:b.x,y:b.y};}}else q=doorOf(q,j.v!==undefined?j.n:0);q=dryNear(q);let T=waterRoute(w,q)||w;if(T!==w&&!w.xg)T=typeof yerGit!=='undefined'?yerGit(w,T):detour(w,T);
   // hedef kalabalıksa (yemek yeri, ambar önü) yanına yerleşir: yerinde sayarak yürümez
   if(w.yt){if(Math.hypot(q.x-w.yt.x,q.y-w.yt.y)<16&&Math.hypot(q.x-w.x,q.y-w.y)<75){q={...q,x:w.x,y:w.y};T=w;}else w.yt=null;}
@@ -597,7 +598,7 @@ function drawSel(){
  if(sel.kind==='road'){const r=S.roads[sel.i];if(!r)return;g.lineCap='round';line(r.a[0],r.a[1],r.b[0],r.b[1],ROAD[r.t].w+10,'#ffd23f77');}
  else{if(sel.kind==='x'&&!entOf(sel))return;if(sel.kind==='b'&&!S.b[sel.i])return;const q=sel.kind==='x'&&VEH[entOf(sel).k]?ridePos(entOf(sel)):posOf(sel),big=sel.kind==='b'||sel.kind==='hall';g.strokeStyle='#ffd23f';g.lineWidth=4;g.setLineDash([10,7]);const rw=big?76:30,rh=big?46:18;g.strokeRect(q.x-rw,q.y+(big?12:4)-rh,rw*2,rh*2);g.setLineDash([]);}
  if(dragObj&&ghost){const k=keyOf(sel),vk=sel.kind==='well'||sel.kind==='oven'?'muhtar':k,big=sel.kind==='b'||sel.kind==='hall';let ok=true,q={x:ghost.x,y:ghost.y};
-  if(sel.kind!=='road'){const o0=posOf(sel);setPos(sel,9e6,9e6);q=spot(vk,ghost.x,ghost.y);ok=valid(vk,q.x,q.y);setPos(sel,o0.x,o0.y);}
+  if(sel.kind!=='road'){const o0=posOf(sel);setPos(sel,9e6,9e6);q=spot(vk,ghost.x,ghost.y);ok=valid(vk,q.x,q.y,dondAl(sel));setPos(sel,o0.x,o0.y);}
   {const rw=big?72:28,rh=big?42:16;rect(q.x-rw,q.y+(big?12:4)-rh,rw*2,rh*2,ok?'#7dff5a88':'#ff4a3a99',3);}g.globalAlpha=.78;
   if(sel.kind==='b'){const L=lvOf(sel.i);g.drawImage(sprite((k==='tarla'?'tarla:0':k==='ev'?evKey(sel.i,L):kabK(k,L))+(L>1&&k!=='ev'?'@'+L:'')),q.x-85,q.y-115,170,150);}
   else if(sel.kind==='hall')g.drawImage(sprite(hallKey()),q.x-85,q.y-115,170,150);
@@ -610,7 +611,7 @@ function drawGhost(){
  drawSel();
  if(isRoad(pick)&&!battle){if(roadStart){oval(roadStart[0],roadStart[1],13,13,'#ffd23f');if(ghost){g.globalAlpha=.55;g.lineCap='round';line(roadStart[0],roadStart[1],ghost.x,ghost.y,ROAD[pick.slice(4)].w,'#fff6c8');g.globalAlpha=1;}}return;}
  if(!pick||!ghost||battle)return;
- const{x,y}=spot(pick,ghost.x,ghost.y),big=B[pick]||pick==='hall',ok=(pick==='hall'||!why(pick))&&valid(pick,x,y);
+ const{x,y}=spot(pick,ghost.x,ghost.y),big=B[pick]||pick==='hall',ok=(pick==='hall'||!why(pick))&&valid(pick,x,y,dondEl(pick));
  {const rw=big?66:26,rh=big?38:14;rect(x-rw,y+12-rh,rw*2,rh*2,ok?'#7dff5a66':'#ff4a3a77',3);}
  g.globalAlpha=.8;
  if(WALLS[pick])wall(pick,x,y,vertical(x),1);

@@ -28,15 +28,15 @@ function yerDogal(b,f){const ic=(x,y)=>x>b.x1-60&&x<b.x2+60&&y>b.y1-60&&y<b.y2+6
  for(const q of S.res||[]){if(q.g>0||!ic(q.x,q.y))continue;const o=q.m?q.a/q.m:1;if(q.t==='agac'){const n=q.g===0?Math.max(1,Math.ceil((q.n||1)*o)):q.n||1;for(let j=0;j<n;j++)f(q.x+OF[j%OF.length][0],q.y+OF[j%OF.length][1],14*(q.g===-1?.25+.6*o:.85)*(1+((q.id||0)+j)%3*.08)*.86);}else f(q.x,q.y,20*(q.g===-1?.35+.65*o:.55+.45*o));}
  f(WELL.x,WELL.y,18);f(OVEN.x,OVEN.y,17);
  const kut=(x,y,w,h)=>{if(!ic(x,y))return;for(let a=-w;a<=w;a+=10)for(let c=-h;c<=h;c+=10)f(x+a,y+c,4);};
- for(const e of S.x)if(e.k==='agac')f(e.x,e.y,7);else if(!battle){if(e.k==='kule')kut(e.x,e.y,18,14);else if(e.k==='barikat')kut(e.x,e.y,28,4);else if(e.k in WALLS&&e.q>=.3)e.v?kut(e.x,e.y,3,46):kut(e.x,e.y,46,3);}/* savaşta çit eskisi gibi yavaşlatır, yol değiştirmez */
- for(const c of S.cons||[])if(!OPEN_B.includes(c.k))kut(c.x,c.y,54,34);
+ for(const e of S.x)if(e.k==='agac')f(e.x,e.y,7);else if(!battle){if(e.k==='kule')kut(e.x,e.y,18,14);else if(e.k==='barikat')kut(e.x,e.y,...dondYar(e.r,28,4));else if(e.k in WALLS&&e.q>=.3)e.v?kut(e.x,e.y,3,46):kut(e.x,e.y,46,3);}/* savaşta çit eskisi gibi yavaşlatır, yol değiştirmez */
+ for(const c of S.cons||[])if(!OPEN_B.includes(c.k))kut(c.x,c.y,...dondYar(c.r,54,34));
  RPOS.forEach((r,i)=>{const v=S.rv&&S.rv[i];if(v&&v.cq&&Math.abs(r.x-(b.x1+b.x2)/2)<1500)for(const c of v.cq)if(c.x!==undefined)kut(r.x+c.x,r.y+c.y,c.k==='ev'?36:50,c.k==='ev'?20:28);});
  for(const c of typeof hyKamp!=='undefined'?hyKamp():[S.camp])if(c&&c.alive){f(c.x-70,c.y-20,32);f(c.x+60,c.y-30,32);f(c.x-10,c.y-60,32);f(c.x,c.y+30,14);}
  if(S.gv)for(const y of S.gv.Y)y.tip==='kar'?kut(y.x,y.y,30,26):kut(y.x,y.y-8,80,48);
  if(S.yl)for(const y of S.yl.L)if(ic(y.x,y.y)||Math.abs(y.x-(b.x1+b.x2)/2)<1000&&Math.abs(y.y-(b.y1+b.y2)/2)<900){for(const q of y.yp)if(!OPEN_B.includes(q.k))kut(y.x+q.x,y.y+q.y,q.k==='ev'?30:40,q.k==='ev'?22:28);if(y.ins)kut(y.yer[y.ins.p][0],y.yer[y.ins.p][1],40,28);}
  if(S.mezar&&(S.graves||[]).length)kut(S.mezar[0],S.mezar[1],90,38);}
 // engellerin özeti: değişince ızgara yenilenir
-const yerOzet=()=>{let h=(battle?7:0)+(S.cons||[]).length*13+(YER.caliV||0)*101+(S.graves||[]).length*3+(typeof hyKamp!=='undefined'?hyKamp():[S.camp]).reduce((t,c)=>t+(c&&c.alive?c.x+c.y*3:0),0)+WELL.x+WELL.y*3+OVEN.x*5+OVEN.y*7+(S.yl?S.yl.L.reduce((t,y)=>t+y.x+y.yp.length*31+(y.ins?y.ins.p*7+3:0),0):0)+(S.gv?S.gv.Y.reduce((t,y)=>t+y.x*1.7+y.y,0):0);for(const e of S.x)if(e.k==='agac'||e.k==='kule'||e.k==='barikat'||e.k in WALLS)h+=e.x*3.1+e.y*7.3+(e.v?11:0)+(e.q>=.3?5:0);for(const v of S.rv||[])if(v.cq)h+=v.cq.length*17;return h;};
+const yerOzet=()=>{let h=(battle?7:0)+(S.cons||[]).reduce((t,c)=>t+13+(c.r||0)*2.3,0)+(YER.caliV||0)*101+(S.graves||[]).length*3+(typeof hyKamp!=='undefined'?hyKamp():[S.camp]).reduce((t,c)=>t+(c&&c.alive?c.x+c.y*3:0),0)+WELL.x+WELL.y*3+OVEN.x*5+OVEN.y*7+(S.yl?S.yl.L.reduce((t,y)=>t+y.x+y.yp.length*31+(y.ins?y.ins.p*7+3:0),0):0)+(S.gv?S.gv.Y.reduce((t,y)=>t+y.x*1.7+y.y,0):0);for(const e of S.x)if(e.k==='agac'||e.k==='kule'||e.k==='barikat'||e.k in WALLS)h+=e.x*3.1+e.y*7.3+(e.v?11:0)+(e.r||0)*1.9+(e.q>=.3?5:0);for(const v of S.rv||[])if(v.cq)h+=v.cq.length*17;return h;};
 const KRX=560,KRY=420;
 function yerIz0(x,y,karo){let b=null,id='';if(karo);else if(Math.abs(x-HOME.x)<1400&&Math.abs(y-HOME.y)<1050){b={x1:HOME.x-1400,y1:HOME.y-1050,x2:HOME.x+1400,y2:HOME.y+1050};id='h';}
  else{const i=RPOS.findIndex(r=>Math.abs(x-r.x)<700&&Math.abs(y-r.y)<560);if(i>=0){const r=RPOS[i];b={x1:r.x-700,y1:r.y-560,x2:r.x+700,y2:r.y+560};id='r'+i;}else if(S.cpos&&Math.abs(x-S.cpos[0])<420&&Math.abs(y-S.cpos[1])<350){b={x1:S.cpos[0]-420,y1:S.cpos[1]-350,x2:S.cpos[0]+420,y2:S.cpos[1]+350};id='c';}}
