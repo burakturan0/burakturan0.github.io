@@ -1,6 +1,6 @@
 // Muhtar: Mağaradan Yıldızlara — modül: hız testi. Telefonda parçaları sırayla kapatıp kare hızını ölçer, en akıcı ayarı uygular.
 // Sonuç yalnız ekranda gösterilir. Seçilen ayar: muhtarHA={g,e,p,iki} (cihazda, oyun kaydında değil)
-const SURUM='1.13.0',HT={acik:0,s:'',R:[],uy:0};
+const SURUM='1.14.0',HT={acik:0,s:'',R:[],uy:0};
 const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,t:0},a||{});};
 try{const a=JSON.parse(localStorage.getItem('muhtarHA'));if(a)haUygula(a);}catch(e){}
 // [ad, ayar, 2B mi, ses kapalı mı, oyun döngüsü kapalı mı]
