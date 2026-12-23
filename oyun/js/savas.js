@@ -829,10 +829,14 @@ function skipDay(){if(!S||battle||S.over||S.dec!==null||S.diff===null)return;day
 let rafT=0,rafD=16;
 // iPhone ve iPad çekirdek ve bellek bilgisini eksik verir: zayıf cihaz sayılıp 30 kareye sabitlenmez
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
-const FPS_CAP=()=>menuStep&&menuStep!=='n7'?30:gfxLow&&!IOS?30:touchDev&&rafD<9.5?60:0;
+// Isınma: telefonda dokunulurken ve savaşta 60, yalnız izlerken 30 kare çizilir. Telefon ısınıp yavaşlarsa (ISI) bir süre her zaman düzenli 30 kare; çözünürlük değişmez.
+const ISI={b:0,n:0,s:24e4,t:0};let sonDok=0;for(const z of['pointerdown','pointermove','pointerup','wheel'])addEventListener(z,()=>{sonDok=performance.now();},{capture:true,passive:true});
+function isiGir(){const n=performance.now();ISI.s=ISI.t&&n-ISI.b<12e4?Math.min(144e4,ISI.s*2):24e4;ISI.t=n;ISI.b=n+ISI.s;ISI.n++;}
+const isiVar=()=>performance.now()<ISI.b;
+const FPS_CAP=()=>menuStep&&menuStep!=='n7'?30:gfxLow&&!IOS?30:!touchDev||typeof HT!=='undefined'&&HT.acik?0:isiVar()?30:!battle&&!touches.size&&performance.now()-sonDok>2500&&(typeof kalS==='undefined'||kalS!=='yuksek')?30:rafD<9.5?60:0;
 // Bir karede hata çıksa da oyun donmaz: sıradaki kare baştan istenir, hata kayda geçer (js/toplum.js hataYaz)
 function loop(t){requestAnimationFrame(loop);try{kare(t);}catch(e){if(typeof hataYaz!=='undefined')hataYaz(e,'kare');else console.error(e);}}
-function kare(t){if(rafT&&t-rafT>120&&t-rafT<4000&&!document.hidden&&typeof HIZ!=='undefined')hizTak(t-rafT);if(rafT&&t-rafT<100)rafD+=(t-rafT-rafD)*.05;rafT=t;{const cap=FPS_CAP();if(cap&&last&&t-last<1000/cap-1)return;}const dt=Math.min(.05,(t-last)/1000||0),rdt=Math.min(2,(t-last)/1000||0);last=t;time+=dt;frameDt=dt;
+function kare(t){if(rafT&&t-rafT>120&&t-rafT<4000&&!document.hidden&&typeof HIZ!=='undefined')hizTak(t-rafT);if(rafT&&t-rafT<100)rafD+=(t-rafT-rafD)*.05;rafT=t;{const cap=FPS_CAP();if(cap&&last&&t-last<1000/cap-3)return;}const dt=Math.min(.05,(t-last)/1000||0),rdt=Math.min(2,(t-last)/1000||0);last=t;time+=dt;frameDt=dt;
  if(battle){if(!document.hidden&&!menuStep)step(dt);}
  else if(!menuStep||menuStep==='n7'){updateFolk(dt);
   // zaman akışı: karar, pencere, düzenleme ya da sürükleme varken durur
