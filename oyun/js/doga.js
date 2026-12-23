@@ -82,7 +82,7 @@ function dgGun(y,sn,kur){const p=S.doga.p[y.i],oran=k=>k==='ot'?y.ot:k==='les'?M
  for(const k in D)p[k][0]=dgF(D[k]);
  // bitki örtüsü: otlayan azaltır, solucan ve ayrışma besler, kuraklık ve kış yavaşlatır
  let yk=0,sy=0;for(const k in p){const t=DGT[k];if(t.bs.includes('ot')&&t.sn!=='b'){yk+=p[k][0]/dgKap(y,k);sy++;}}const evc=y.k==='h'?Math.min(1.6,S.x.filter(e=>['inek','koyun','keci','manda','at'].includes(e.k)).length/26):0,sl=p.solucan?p.solucan[0]/dgKap(y,'solucan'):.8;
- const bu=(sn===0?.05:sn===1?.028:sn===2?.02:.004)*(.6+.4*Math.min(1.1,sl)+.12*Math.min(1,y.le))*(kur?.35:1)*(S.wx==='yagmur'?1.3:1);y.ot=dgF(Math.max(.06,Math.min(1,y.ot+bu*y.ot*(1.12-y.ot)*3-.011*(sy?yk/sy:0)-.012*evc)));y.le=dgF(y.le*.985);y.su=dgF(y.su);}
+ const bu=(sn===0?.05:sn===1?.028:sn===2?.02:.004)*(.6+.4*Math.min(1.1,sl)+.12*Math.min(1,y.le))*(kur?.35:1)*(S.wx==='yagmur'?1.3:1);y.ot=dgF(Math.max(.06,Math.min(1,y.ot+bu*y.ot*(1.12-y.ot)*3-.011*(sy?yk/sy:0)-.012*evc*(S.doga.dn?.5:1))));y.le=dgF(y.le*.985);y.su=dgF(y.su);}
 const dgAd=y=>{const a=S.doga.y.filter(q=>q.k===y.k),d=uzak_(y.x,y.y);return DGY[y.k][1]+(a.length>1?' '+(a.indexOf(y)+1):'');};
 function dgOl(t,b){const L=S.doga.ol;L.unshift([S.day,t]);if(L.length>24)L.length=24;if(b)DG.msg.push(t);}
 function dgYok(y,k){const t=DGT[k];dgOl(tr('⚠️ {0} {1} yöresinde {2} kalmadı.',t.e,dgAd(y),DGN[k]),1);if(typeof histAdd==='function')histAdd(tr('{0} {1} yöresinde {2} yok oldu.',t.e,dgAd(y),DGN[k]),t.sn==='m'||t.sn==='k');}
