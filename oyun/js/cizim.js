@@ -39,7 +39,8 @@ function bridged(x,y){if(SEA()&&landV(x,y)<=0)return false;for(const b of BRIDGE
 const dry=(x,y)=>!wetAt(x,y)||bridged(x,y);
 // ---- göller ve dağlar: haritaya göre, köylerden, çarşıdan ve nehirden uzak ----
 let LAKES=[],MOUNTS=[],GEOK='',GEOV=1; // GEOV 2: göller ve dağlar yalnız harita türü + tohumdan; seçim ekranındakiyle oyundaki aynı
-function geoGen(){const key=GEOV===2?MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|v2':MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|'+Math.round(HOME.x)+','+Math.round(HOME.y)+'|'+RPOS.map(r=>Math.round(r.x)+','+Math.round(r.y)).join(';')+'|'+(S&&S.cpos?S.cpos.join(','):'');if(key===GEOK)return;GEOK=key;LAKES=[];MOUNTS=[];
+let GEOH=[];// son hesabın değerleri: değişmediyse anahtar metni bile kurulmaz (karede binlerce kez çağrılır)
+function geoGen(){if(GEOV===2&&GEOK&&GEOH[0]===MAPK&&GEOH[1]===MSEED&&GEOH[2]===X0&&GEOH[3]===Y0&&GEOH[4]===X1&&GEOH[5]===Y1&&GEOH[6]===GEOK)return;const key=GEOV===2?MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|v2':MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|'+Math.round(HOME.x)+','+Math.round(HOME.y)+'|'+RPOS.map(r=>Math.round(r.x)+','+Math.round(r.y)).join(';')+'|'+(S&&S.cpos?S.cpos.join(','):'');if(GEOV===2)GEOH=[MAPK,MSEED,X0,Y0,X1,Y1,key];if(key===GEOK)return;GEOK=key;LAKES=[];MOUNTS=[];
  let s=(MSEED*7919+13)%233280;const r=()=>(s=(s*9301+49297)%233280)/233280,area=Math.max(1,Math.min(4,WW*WH/4.4e7));
  const hx=HOME.x<1e4?HOME.x:750,hy=HOME.x<1e4?HOME.y:790,cp=S&&S.cpos;
  const ok=(x,y,m)=>x>X0+m+250&&x<X1-m-250&&y>Y0+m+250&&y<Y1-m-250&&(!SEA()||landV(x,y)>.3)&&Math.abs(x-riverX(y))>m+260&&!(x<1440+m&&Math.abs(y-cy(x))<m+240)
@@ -50,7 +51,7 @@ function geoGen(){const key=GEOV===2?MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+
  for(let t=0;t<900&&MOUNTS.length<nM*4;t++){const x=X0+r()*WW,y=Y0+r()*WH;if(!ok(x,y,420))continue;const n=3+Math.floor(r()*3),a0=r()*6;
   for(let k=0;k<n;k++){const a=a0+k*.9,d=k?140+r()*120:0,px=x+Math.cos(a)*d*1.5,py=y+Math.sin(a)*d*.7,rr=120+r()*110;MOUNTS.push({x:Math.round(px),y:Math.round(py),r:rr,h:rr*(1.3+r()*.8)});}}}
 const inLake=(x,y,m)=>{geoGen();m=m||0;for(const l of LAKES){const dx=x-l.x,dy=y-l.y;if(Math.abs(dx)>l.rx+m||Math.abs(dy)>l.ry+m)continue;const a=Math.atan2(dy,dx),f=1+.08*Math.sin(3*a+l.w)+.05*Math.sin(5*a+l.w*2);if((dx/(l.rx*f+m))**2+(dy/(l.ry*f+m))**2<1)return l;}return null;};
-const onMount=(x,y,m)=>{geoGen();m=m||0;for(const q of MOUNTS)if(Math.hypot((x-q.x)/1.15,y-q.y)<q.r*.85+m)return q;return null;};
+const onMount=(x,y,m)=>{geoGen();m=m||0;for(const q of MOUNTS){const R=q.r*.85+m,dy=y-q.y;if(dy>R||dy<-R)continue;const dx=(x-q.x)/1.15;if(dx*dx+dy*dy<R*R&&R>0)return q;}return null;};
 const geoNear=(x,y,m)=>!!(inLake(x,y,m)||onMount(x,y,m));
 calcBridges();
 function roadsReset(){SPK.clear();calcBridges();XKEY='';TD=null;terrain=null;tiles.clear();tilePx=0;OBK='';}
@@ -470,6 +471,8 @@ function natWater(rc){const vr=(t,p)=>1+.17*Math.sin(t*.0093+p)+.1*Math.sin(t*.0
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=X0+(i+.5)*WW/nx,Y=Y0+(j+.5)*WH/ny,v=landV(X,Y)+.012*Math.sin(X*.021+Y*.013)+.008*Math.sin(X*.05-Y*.04),o=(j*nx+i)*4;let q=0;while(q<L.length-2&&v>L[q+1][0])q++;const a=L[q],b=L[q+1],t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0])));for(let z=0;z<3;z++)im.data[o+z]=a[z+1]+(b[z+1]-a[z+1])*t;im.data[o+3]=v>.12?0:v>.06?255*(1-(v-.06)/.06):255;}
   x.putImageData(im,0,0);SEAC=c_;}
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(SEAC,X0,Y0,WW,WH);}
+// yolda yeni yapı yeri açılınca: 3D'de yalnız oradaki ağaç ve kayalar kalkar, bütün arazi yeniden kurulmaz (telefonda takılırdı)
+function araziKes(){terrain=null;tiles.clear();tilePx=0;if(!TD||!(window.R3&&R3.agacKes&&R3.active())){TD=null;return;}let n=0;for(const t of TD.trees)if(t[3]&&yolda(t[0],t[1])){t[3]=0;n++;}for(const t of TD.rocks)if(t[2]&&yolda(t[0],t[1])){t[2]=0;n++;}if(!R3.agacKes(n))TD=null;}
 function buildTerrain(){TGEN++;TD=genTerrain();const ts=WORLD?.1:TSB;terrain=mk(Math.round(WW*ts),Math.round(WH*ts));const old=g;g=terrain.getContext('2d');g.scale(ts,ts);g.translate(-X0,-Y0);paintTerrain(null);g=old;}
 function renderTile(i,j,s){const x0=X0+i*TB-2,y0=Y0+j*TB-2,n=Math.ceil((TB+4)*s),c=mk(n,n),old=g;g=c.getContext('2d');g.scale(n/(TB+4),n/(TB+4));g.translate(-x0,-y0);paintTerrain([x0,y0,x0+TB+4,y0+TB+4]);g=old;
  const t={c,px:n*n};tiles.set(i+','+j+','+s,t);tilePx+=t.px;return t;}

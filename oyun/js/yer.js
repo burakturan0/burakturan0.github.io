@@ -10,7 +10,9 @@ const yerOlc=k=>{const e=YER.kat.get(k);return e&&e.kf||1;};
 function yerSik(){if(YER.sv===YER.v)return;YER.sv=YER.v;const G=new Map();for(const[k,e]of YER.kat){e.kf=1;if(k.startsWith('sur'))continue;const a=/^rvy:(\d+)/.exec(k),g_=a?'r'+a[1]:'h';let L=G.get(g_);if(!L)G.set(g_,L=[]);L.push(e);}
  const ku=(e,q)=>{const m=(e.s||1)*e.kf;return[e.x+q[0]*m,e.y+q[1]*m,e.x+q[2]*m,e.y+q[3]*m];};
  for(const L of G.values())for(let tur=0;tur<9;tur++){let d=false;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B_=L[j];if(Math.abs(A.x-B_.x)>300||Math.abs(A.y-B_.y)>260||A.kf<.75&&B_.kf<.75)continue;if(A.r0.some(p=>{const a=ku(A,p);return B_.r0.some(q=>{const b=ku(B_,q);return Math.min(a[2],b[2])-Math.max(a[0],b[0])>2&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>2;});})){for(const e of[A,B_])if(e.kf>.75)e.kf-=.03;d=true;}}if(!d)break;}
- for(const e of YER.kat.values())e.r=e.r0.map(q=>q.map(v=>v*(e.s||1)*e.kf));for(const I of YER.iz)I.v=-1;YER.bu=[];}
+ for(const e of YER.kat.values())e.r=e.r0.map(q=>q.map(v=>v*(e.s||1)*e.kf));for(const I of YER.iz)I.gv=-1;YER.bu=[];}
+// karonun çevresindeki yapıların imzası: uzaktaki bir köyde yapı yüklenince bu karo boşuna yenilenmez
+function yerImza(b){let h=0,n=0;if(yer3())for(const e of YER.kat.values())if(e.x>b.x1-260&&e.x<b.x2+260&&e.y>b.y1-260&&e.y<b.y2+260){n++;h+=e.x*1.37+e.y*7.91;for(const q of e.r)h+=(q[0]*3.1+q[1]*5.3+q[2]*11.7+q[3]*17.9)*(1+(e.x%97)/97);}return n+'|'+h.toFixed(2);}
 const frameNoY=()=>R3.kareNo?R3.kareNo():0;
 // yıkılan, taşınan ya da biten yapıların duvarı kalkar; başka oyuna geçilince hepsi silinir
 function yerTemiz(){const an=(S&&S.mseed)+'|'+HOME.x+'|'+HOME.y+'|'+RPOS.length;if(an!==YER.an){YER.an=an;YER.kat.clear();YER.iz=[];YER.v++;IZC.clear();}const f=frameNoY();for(const[k,e]of YER.kat)if(e.ev&&f-e.f>3){YER.kat.delete(k);YER.v++;}yerSik();}
@@ -21,7 +23,7 @@ function yerKutular(b){const L=[];if(yer3()){for(const e of YER.kat.values())if(
 function yerIz(x,y){const kr=frameNoY()+'|'+time+'|'+YER.v;if(YER.kr!==kr){YER.kr=kr;YER.bu=[];}for(const I of YER.bu)if(x>I.b.x1&&x<I.b.x2&&y>I.b.y1&&y<I.b.y2)return I;const I=yerIz0(x,y);if(I){I.id==='h'?YER.bu.unshift(I):YER.bu.push(I);}return I;}
 // ağaç gövdeleri ve kayalar da engeldir (köyün korusu S.res değiştikçe yenilenir)
 function yerDogal(b,f){const ic=(x,y)=>x>b.x1-60&&x<b.x2+60&&y>b.y1-60&&y<b.y2+60,OF=window.SOFF||[[0,0]];
- if(TD){for(const t of TD.trees)if(ic(t[0],t[1]))f(t[0],t[1],(t[2]===1?6:14)*(t[3]||1));for(const t of TD.rocks)if(ic(t[0],t[1]))f(t[0],t[1],t[2]*.95);}
+ if(TD){for(const t of TD.trees)if(t[3]!==0&&ic(t[0],t[1]))f(t[0],t[1],(t[2]===1?6:14)*(t[3]||1));for(const t of TD.rocks)if(t[2]&&ic(t[0],t[1]))f(t[0],t[1],t[2]*.95);}
  for(const c of YER.cali||[])if(ic(c[0],c[1]))f(c[0],c[1],c[2]);
  for(const q of S.res||[]){if(q.g>0||!ic(q.x,q.y))continue;const o=q.m?q.a/q.m:1;if(q.t==='agac'){const n=q.g===0?Math.max(1,Math.ceil((q.n||1)*o)):q.n||1;for(let j=0;j<n;j++)f(q.x+OF[j%OF.length][0],q.y+OF[j%OF.length][1],14*(q.g===-1?.25+.6*o:.85)*(1+((q.id||0)+j)%3*.08)*.86);}else f(q.x,q.y,20*(q.g===-1?.35+.65*o:.55+.45*o));}
  f(WELL.x,WELL.y,18);f(OVEN.x,OVEN.y,17);
@@ -39,14 +41,14 @@ const KRX=560,KRY=420;
 function yerIz0(x,y,karo){let b=null,id='';if(karo);else if(Math.abs(x-HOME.x)<1400&&Math.abs(y-HOME.y)<1050){b={x1:HOME.x-1400,y1:HOME.y-1050,x2:HOME.x+1400,y2:HOME.y+1050};id='h';}
  else{const i=RPOS.findIndex(r=>Math.abs(x-r.x)<700&&Math.abs(y-r.y)<560);if(i>=0){const r=RPOS[i];b={x1:r.x-700,y1:r.y-560,x2:r.x+700,y2:r.y+560};id='r'+i;}else if(S.cpos&&Math.abs(x-S.cpos[0])<420&&Math.abs(y-S.cpos[1])<350){b={x1:S.cpos[0]-420,y1:S.cpos[1]-350,x2:S.cpos[0]+420,y2:S.cpos[1]+350};id='c';}}
  if(!b){const i=Math.round(x/KRX),j=Math.round(y/KRY);id='t'+i+','+j;b={x1:i*KRX-840,y1:j*KRY-700,x2:i*KRX+840,y2:j*KRY+700};if(!YER.iz.some(q=>q.id===id)){const t=performance.now();if(t-(YER.krT||0)<30)return null;YER.krT=t;}/* karede en çok bir yeni karo */}const sk=BRIDGES.length+'|'+S.roads.length+'|'+(S.roads.length?S.roads[S.roads.length-1].a+''+S.roads[S.roads.length-1].b:'')+'|'+GEOK+'|'+b.x1+','+b.y1;
- let I=YER.iz.find(q=>q.id===id);const rk=S.day+'|'+(S.res||[]).length+'|'+(TD?TD.trees.length:0)+'|'+yerOzet();if(I&&I.sk===sk&&I.v===YER.v&&I.m===yer3()&&I.rk===rk)return I;
+ let I=YER.iz.find(q=>q.id===id);const rk=S.day+'|'+(S.res||[]).length+'|'+(TD?TD.trees.length:0)+'|'+yerOzet();if(I&&I.sk===sk&&I.g&&I.m===yer3()&&I.rk===rk){if(I.gv===YER.v)return I;if(yerImza(b)===I.im){I.gv=YER.v;return I;}}
  if(!I||I.sk!==sk){const w=Math.ceil((b.x2-b.x1)/YH),h=Math.ceil((b.y2-b.y1)/YH),su=new Uint8Array(w*h),W1=w+1,K=new Uint8Array(W1*(h+1));/* köşeler komşu gözlerle ortak: su bir kez sorulur */for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)K[j*W1+i]=wetAt(b.x1+i*YH,b.y1+j*YH)?1:0;
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*W1+i,X=b.x1+(i+.5)*YH,Y=b.y1+(j+.5)*YH;su[j*w+i]=onMount(X,Y,6)?2:K[o]||K[o+1]||K[o+W1]||K[o+W1+1]?bridged(X,Y)?0:2:0;}
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i;if(!su[o]&&(i&&su[o-1]===2||i<w-1&&su[o+1]===2||j&&su[o-w]===2||j<h-1&&su[o+w]===2)&&!bridged(b.x1+(i+.5)*YH,b.y1+(j+.5)*YH))su[o]=4;}
-  I={id,sk,b,w,h,su,g:null};YER.iz=YER.iz.filter(q=>q.id!==id).slice(-13);YER.iz.push(I);}
+  I={id,sk,b,w,h,su,g:null};YER.iz=YER.iz.filter(q=>q.id!==id).slice(-44);/* geniş görünümde 20-30 karo gerekir; azı her karede yeniden hesaplatır */YER.iz.push(I);}
  const g_=I.su.slice(),{w,h}=I;I.rk=rk;yerDogal(b,(X,Y,r)=>{r+=6;const r2=r*r,i0=Math.floor((X-r-b.x1)/YH),i1=Math.floor((X+r-b.x1)/YH),j0=Math.floor((Y-r-b.y1)/YH),j1=Math.floor((Y+r-b.y1)/YH),ci=Math.floor((X-b.x1)/YH),cj=Math.floor((Y-b.y1)/YH);for(let j=Math.max(0,j0);j<=Math.min(h-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(w-1,i1);i++){if(g_[j*w+i]===2)continue;const dx=b.x1+(i+.5)*YH-X,dy=b.y1+(j+.5)*YH-Y;if(dx*dx+dy*dy<r2||i===ci&&j===cj)g_[j*w+i]=1;}});for(const[x1,y1,x2,y2]of yerKutular(b))for(const[p,kod]of[[15,3],[7,1]]){const i0=Math.max(0,Math.floor((x1-p-b.x1)/YH)),i1=Math.min(w-1,Math.floor((x2+p-b.x1)/YH)),j0=Math.max(0,Math.floor((y1-p-b.y1)/YH)),j1=Math.min(h-1,Math.floor((y2+p-b.y1)/YH));
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=j*w+i,cx=b.x1+(i+.5)*YH,cy_=b.y1+(j+.5)*YH;if(cx<x1-p||cx>x2+p||cy_<y1-p||cy_>y2+p)continue;if(g_[o]===2)continue;if(kod===1)g_[o]=1;else if(!g_[o])g_[o]=3;}}
- I.g=g_;I.v=YER.v;I.m=yer3();return I;}
+ I.g=g_;I.gv=YER.v;I.im=yerImza(b);I.v=YER.sy=(YER.sy||0)+1;I.m=yer3();return I;}
 const yerHuc=(I,x,y)=>{const i=Math.floor((x-I.b.x1)/YH),j=Math.floor((y-I.b.y1)/YH);return i<0||j<0||i>=I.w||j>=I.h?-1:j*I.w+i;};
 // burada durulabilir mi (m: hayvanın yarı boyu)
 function yerBos(x,y,m){const I=yerIz(x,y);if(!I)return m?dry(x,y)&&dry(x-m,y)&&dry(x+m,y)&&dry(x,y-m*.6)&&dry(x,y+m*.6)&&!onMount(x,y):dry(x,y);const t=(a,b)=>{const o=yerHuc(I,a,b);if(o<0)return dry(a,b);const k=I.g[o];return k===0||k===3;};return t(x,y)&&(!m||t(x-m,y)&&t(x+m,y)&&t(x,y-m*.7)&&t(x,y+m*.7));}
