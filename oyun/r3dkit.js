@@ -54,11 +54,15 @@ const VBODY=`
  #ifdef USE_INSTANCING
  oP=instanceMatrix*oP;oN=normalize(mat3(instanceMatrix)*oN);
  #endif
+ vOp=oP.xyz;vOn=oN;
+ #ifdef USE_SKINNING
+ vOn=normal;oP=bindMatrixInverse*((boneMatX*skinWeight.x)*oP);
+ #endif
  vWq=(modelMatrix*oP).xyz;vIn=vec3(0.);
  #ifdef USE_INSTANCING
  vIn=vec3(instanceMatrix[3].xz,fract(sin(dot(floor(instanceMatrix[3].xz),vec2(12.99,78.23)))*4375.85));
  #endif
- vOp=oP.xyz;vOn=oN;vK=mk;vUp=normalize(mat3(modelMatrix)*oN).y;
+ vK=mk;vUp=normalize(mat3(modelMatrix)*oN).y;
  vAt=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){vec3 d=vec3(uAt[i].x,16.,uAt[i].y)-vWq;float m=length(d)/uAt[i].w;if(m<1.)vAt+=uAt[i].z*(1.-m)*(1.-m)*(.45+.55*max(0.,dot(normalize(mat3(modelMatrix)*oN),d/max(1.,length(d)))));}\n`;
 const FHEAD=`precision highp sampler2DArray;uniform highp mat3 normalMatrix;varying vec3 vWq;varying vec3 vIn;uniform float uT;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;varying float vAt;uniform sampler2DArray uA;uniform vec4 uP[24];uniform vec3 uQ[24];uniform float uSnow,uWet,uNight;vec4 gT;vec3 gN;float gR,gM;\n`+GNAT;
 const FCOL=`
@@ -100,8 +104,11 @@ function patch(m,bac){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.unifor
  m.customProgramCacheKey=()=>'muhtar-kit';return m;}
 const Std=(o)=>LOW?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({roughness:.9,...o});
 const VC=patch(Std({vertexColors:true}));
+// tek parça çizilen insan: aynı malzeme, iskeletli; ayrı nesne olması gölgelendirici değiş tokuşunu önler
+/* çevre ışığı gün boyunca VC'de ayarlanır; kardeş malzemeler onu izler */const esle=m=>Object.defineProperty(m,'envMapIntensity',{get:()=>VC.envMapIntensity??1,set(){},configurable:true,enumerable:true});
+const VCS=esle(patch(Std({vertexColors:true}))),VCSD=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
 // yürüyen hayvanın kendi bacak ayarı (x adım açısı, y genlik); program aynıdır
-const bacMat=()=>{const u={value:new T.Vector2(0,0)};return{m:patch(Std({vertexColors:true}),u),u};};
+const bacMat=()=>{const u={value:new T.Vector2(0,0)};return{m:esle(patch(Std({vertexColors:true}),u)),u};};
 // ---------- yaprak, iğne, ot ve çiçek kartları (elle çizilen tek doku) ----------
 function leafTex(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
  const leaf=(x,y,l,w,a,col)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.45,-w,l,0);g.quadraticCurveTo(l*.45,w,0,0);g.fill();g.strokeStyle='rgba(255,255,220,.18)';g.lineWidth=.8;g.beginPath();g.moveTo(0,0);g.lineTo(l*.9,0);g.stroke();g.restore();},gc=(v,s)=>{const t=v*70|0;return`rgb(${110+t+s},${130+t},${88+t*.6|0})`;};
@@ -314,5 +321,5 @@ function precip(N){const g=new T.InstancedBufferGeometry();g.setAttribute('posit
  #include <colorspace_fragment>
  }`});
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6;o.userData.u=u;return o;}
-return{floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
+return{floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,VCS,VCSD,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
 };
