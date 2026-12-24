@@ -28,7 +28,7 @@ function harborHtml(){const cap=fleetCap(),q=S.sq,fl=S.ships||[],qq=S.sqq||[],us
 const TRAIN={korucu:7,avci:9,atli:12},TICO={korucu:'🗡️',avci:'🏹',atli:'🐎'};
 const CLS=t=>t==='korucu'?'p':['haydut','reis','robot'].includes(t)?'i':['avci','okcu','asker','dron'].includes(t)?'o':['atli','kurt','kangal'].includes(t)?'s':'';
 // mızrak > süvari > okçu > piyade
-const CTR=(a,b)=>{const x=CLS(a),y=CLS(b);return x==='p'&&y==='s'?2.6:x==='s'&&y==='o'?1.8:x==='o'&&(y==='p'||y==='i')?1.4:1;};
+const CTR=(a,b)=>{if(b==='kapi'||b==='kule'){if(a==='kocbasi'||a==='mancinik')return 4.5;if(b==='kapi')return CLS(a)==='o'?.2:.7;}else if(a==='kocbasi'||a==='mancinik')return .4;const x=CLS(a),y=CLS(b);return x==='p'&&y==='s'?2.6:x==='s'&&y==='o'?1.8:x==='o'&&(y==='p'||y==='i')?1.4:1;};
 const barL=()=>Math.max(1,...S.b.map((k,i)=>k==='kulube'?lvOf(i):0));
 const kOk=()=>count('okcuyurdu')||barL()>=2,kTav=()=>count('tavla')||barL()>=3,kKus=()=>count('kusatma')||barL()>=4;
 const trainT=k=>Math.round(TRAIN[k]/(1+.25*(barL()-1))*(k==='avci'&&kOk()||k==='atli'&&kTav()?.75:1));
@@ -545,7 +545,7 @@ function draw(){
  for(const c of typeof hyKamp!=='undefined'?hyKamp():[S.camp])if(c&&Math.abs(c.x-cam.x)<VW/cam.z/2+200&&Math.abs(c.y-cam.y)<VH/cam.z/2+200)list.push([c.y,()=>{drawCamp(c);if(c.alive)text('⛺ '+(c.ad||tr('Dağ haydutları')),c.x,c.y-90,16,'#ffd0c8');}]);
  for(const q of S.res||[])if(Math.abs(q.x-cam.x)<VW/cam.z/2+130&&Math.abs(q.y-cam.y)<VH/cam.z/2+160)list.push([q.y,()=>drawRes(q)]);
  if(!battle&&cam.z>.1){const vis=(x,y)=>Math.abs(x-cam.x)<VW/cam.z/2+120&&Math.abs(y-cam.y)<VH/cam.z/2+120;
-  if(typeof kervan2D!=='undefined')kervan2D(list);if(typeof haydut2D!=='undefined')haydut2D(list);if(typeof guvenlik2D!=='undefined')guvenlik2D(list);if(typeof yerlesim2D!=='undefined')yerlesim2D(list);
+  if(typeof kervan2D!=='undefined')kervan2D(list);if(typeof haydut2D!=='undefined')haydut2D(list);if(typeof guvenlik2D!=='undefined')guvenlik2D(list);if(typeof sefer2D!=='undefined')sefer2D(list);if(typeof yerlesim2D!=='undefined')yerlesim2D(list);
   for(const e of envoys())if(vis(e.x,e.y))list.push([e.y+10,()=>{g.save();g.translate(e.x,e.y+6);g.scale(1.3*e.d,1.3);animal(0,0,5,1);g.restore();person(e.x,e.y-26,'#7a2230','#1f1f1f',1,time*9,false);line(e.x+12,e.y-24,e.x+12,e.y-70,2,'#5d4127');rect(e.x+13,e.y-70,15,10,'#f4ead0',1);text('📜',e.x,e.y-78,14,'#fff');}]);}
  if(!hideHome){const h=hallPos();list.push([h.y+22,()=>{const hz=1+.07*Math.min(5,level()-1);g.drawImage(sprite(hallKey()),h.x-85*hz,h.y-115*hz+35*(hz-1),170*hz,150*hz);if(S.hq&&cam.z>.25)progBar(h.x,h.y-150,1-wleft(S.hq)/S.hq.tot,tr('🏛 {0} sn',Math.ceil(wleft(S.hq))));else if(!battle&&!S.hq&&level()<ERAS.length&&!hallWhy()){const by=h.y-150+Math.sin(time*3)*4;rect(h.x-40,by-16,80,24,'#ffd23f',10);text(tr('⬆ Çağ'),h.x,by+2,15,'#5a3a00');}if(S.req.length&&!battle){const by=h.y-96+Math.sin(time*3)*4;oval(h.x,by,16,16,'#ffd23f');text(String(S.req.length),h.x,by+7,20,'#7a2230');}}]);}
  if(battle){

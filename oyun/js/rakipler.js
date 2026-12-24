@@ -90,7 +90,7 @@ function rivalWars(out){
   const pw=x=>S.rv[x].guards*(1+.08*(S.rv[x].lv-1))*(1+.1*(S.rv[x].era-1));
   const tg=ids.filter(j=>j!==i&&!S.rpeace.includes(Math.min(i,j)+'-'+Math.max(i,j))&&(!WORLD||contOf(RPOS[i].x,RPOS[i].y)===contOf(RPOS[j].x,RPOS[j].y))&&Math.hypot(RPOS[i].x-RPOS[j].x,RPOS[i].y-RPOS[j].y)<4200&&pw(i)>pw(j)*1.35)
    .sort((a,b)=>Math.hypot(RPOS[i].x-RPOS[a].x,RPOS[i].y-RPOS[a].y)-Math.hypot(RPOS[i].x-RPOS[b].x,RPOS[i].y-RPOS[b].y))[0];
-  if(tg===undefined)continue;const d=S.rv[tg],win=pw(i)*(.85+Math.random()*.3)>pw(tg)*1.15;v.cd=7;d.hit=S.day;
+  if(tg===undefined)continue;if(typeof sfKomsu!=='undefined'&&sfKomsu(i,tg)){v.cd=14;continue;}/* gerçek ordu yürür (js/sefer.js) */const d=S.rv[tg],win=pw(i)*(.85+Math.random()*.3)>pw(tg)*1.15;v.cd=7;d.hit=S.day;
   if(win){const lf=Math.floor(d.food*.25),lg=Math.floor(d.gold*.25),lw=Math.floor(d.wood*.2);d.food-=lf;d.gold-=lg;d.wood-=lw;v.food+=lf;v.gold+=lg;v.wood+=lw;
    d.guards=Math.max(0,Math.floor(d.guards*.65));v.guards=Math.max(1,Math.floor(v.guards*.88));d.happy=Math.max(0,d.happy-10);if(d.pop>6)d.pop--;v.wins=(v.wins||0)+1;v.xp+=60;
    out.unshift(tr('⚔ {0}{1}, {2}{3} üzerine baskın yaptı ve ganimet aldı.',rname(i),KW(),rname(tg),KW()));if(typeof dthEk!=='undefined')dthEk(tr('⚔️ {0}, {1} yurduna baskın yaptı.',rname(i),rname(tg)),lf+lg>120,{k:'s',sv:1,ta:[i,tg],x:RPOS[tg].x,y:RPOS[tg].y,s:tr('Ganimet: {0} erzak, {1} altın, {2} odun.',lf,lg,lw),e:tr('{0} zayıfladı ve halkı mutsuz.',rname(tg))});}
