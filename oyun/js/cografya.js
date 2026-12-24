@@ -194,3 +194,57 @@ function c3Duzelt(Q){let D=[];for(let i=0;i<Q.length-1;i++){const a=Q[i],b=Q[i+1
  const O=[];for(let i=0;i<D.length;i++){if(i&&i<D.length-1&&c3Yak(D[i].x,D[i].y,3)){let j=i;while(j<D.length-1&&c3Yak(D[j].x,D[j].y,3))j++;i=j;}O.push(D[i]);}
  // seyrelt: düz giden ara noktalar gereksiz
  const S_=[O[0]];for(let i=1;i<O.length-1;i++){const a=S_[S_.length-1],b=O[i],c=O[i+1];if(Math.hypot(b.x-a.x,b.y-a.y)>150||Math.abs((b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x))>Math.hypot(b.x-a.x,b.y-a.y)*Math.hypot(c.x-b.x,c.y-b.y)*.05)S_.push(b);}S_.push(O[O.length-1]);return S_;}
+// ================= ENGEBE: 3D zeminin gerçek yüksekliği =================
+// Yalnız 3. sürüm haritada ve yalnız görünüşte: oyun hesapları düz koordinatla yürür. Çizim (köşe gölgelendiricisi), kamera, dokunma ve yazılar aynı tabloyu okur; hiçbir nesne ayrıca yükseltilmez.
+// Kurallar: deniz 0, göl düz, nehir kaynaktan ağza hiç yükselmez, köylerin ve çarşının yeri düzlenmiştir, eğim sınırlıdır.
+let C3H=null,C3HB=null;const C3HA={nehir:[430,15],dag:[640,26],ova:[190,15],orman:[440,22],bozkir:[250,20],karma:[480,20]};
+const c3Yum=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function c3HTaban(){const T=c3Kur();if(C3HB&&C3HB.k===T.k)return C3HB;const[A,ra]=C3HA[MAPK]||C3HA.karma,w=T.w,h=T.h,den=C3P.sek!=='kita';let E=Float32Array.from(T.E,v=>Math.max(0,v));
+ for(let p=0;p<3;p++){const o=new Float32Array(E.length);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let s=0,n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const X=i+a,Y=j+b;if(X<0||Y<0||X>=w||Y>=h)continue;const q=a&&b?1:a||b?2:4;s+=E[Y*w+X]*q;n+=q;}o[j*w+i]=s/n;}E=o;}
+ const nx=2*Math.ceil(WW/128)+1,ny=2*Math.ceil(WH/128)+1,gx=WW/(nx-1),gy=WH/(ny-1),D=new Float32Array(nx*ny);let mn=1e9;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=X0+i*gx,y=Y0+j*gy,a=Math.max(0,Math.min(w-1.001,(x-X0)/T.c-.5)),b=Math.max(0,Math.min(h-1.001,(y-Y0)/T.c-.5)),I=a|0,J=b|0,u=c3Yum(a-I),v=c3Yum(b-J),o=J*w+I,e=(E[o]*(1-u)+E[o+1]*u)*(1-v)+(E[o+w]*(1-u)+E[o+w+1]*u)*v;let z=A*e+ra*2*(c3N(x/880,y/880,T.sd+401)-.5)+ra*.5*(c3N(x/400,y/400,T.sd+402)-.5);if(den)z=Math.max(0,z)*c3Yum(c3Kara(x,y)*7);D[j*nx+i]=z;if(z<mn)mn=z;}
+ if(!den)for(let i=0;i<D.length;i++)D[i]-=mn;return C3HB={k:T.k,D,nx,ny,gx,gy};}
+function c3HOrnek(H,x,y,k){const a=Math.max(0,Math.min(H.nx-1.0001,(x-X0)/H.gx)),b=Math.max(0,Math.min(H.ny-1.0001,(y-Y0)/H.gy)),i=a|0,j=b|0,u=a-i,v=b-j,o=j*H.nx+i,D=H.D;/* zemin ağının üçgenleriyle birebir */return u+v<1?D[o]+(D[o+1]-D[o])*u+(D[o+H.nx]-D[o])*v:D[o+H.nx+1]+(D[o+H.nx]-D[o+H.nx+1])*(1-u)+(D[o+1]-D[o+H.nx+1])*(1-v);}
+function c3HKur(){if(GEOV!==3){C3H=null;return null;}const B=c3HTaban(),T=C3,yer=[[HOME.x,HOME.y,540,1250],...RPOS.map(r=>[r.x,r.y,360,900]),...(S&&S.cpos?[[S.cpos[0],S.cpos[1],380,900]]:[[T.cars[0],T.cars[1],380,900]]),...(S&&S.yl?S.yl.L.map(q=>[q.x,q.y,240,640]):[])].filter(q=>isFinite(q[0])&&q[0]>=X0&&q[0]<=X1),k=B.k+'|'+yer.map(q=>q.join()).join(';');if(C3H&&C3H.key===k)return C3H;
+ const H={key:k,nx:B.nx,ny:B.ny,gx:B.gx,gy:B.gy,D:Float32Array.from(B.D)},D=H.D,{nx,ny,gx,gy}=H;
+ // (x,y) çevresinde kutu içindeki düğümler
+ const kutu=(x0,y0,x1,y1,f)=>{for(let j=Math.max(0,Math.ceil((y0-Y0)/gy)),J=Math.min(ny-1,Math.floor((y1-Y0)/gy));j<=J;j++)for(let i=Math.max(0,Math.ceil((x0-X0)/gx)),I=Math.min(nx-1,Math.floor((x1-X0)/gx));i<=I;i++)f(j*nx+i,X0+i*gx,Y0+j*gy);};
+ // su düğümleri sabittir (Fx): deniz 0, göl tek düzey, nehir yatağı su yüzü. Kara bunlara göre biçimlenir, hiçbir adım suyu değiştiremez
+ const NN=nx*ny,Fx=new Float32Array(NN).fill(NaN),Fd=new Float32Array(NN).fill(1e9),sabit=()=>{for(let o=0;o<NN;o++)if(Fx[o]===Fx[o])D[o]=Fx[o];};
+ // bir yerin geniş geçişi komşu yerin ortasını eğmesin
+ const bsk=(x,y,a,b)=>{let w=1;for(const q of yer)if(q[0]!==x||q[1]!==y){const d=Math.hypot(a-q[0],b-q[1]);if(d<430)w*=c3Yum((d-190)/240);}return w;};
+ const duzle=(k,W)=>{for(let[x,y,r,R]of yer.slice().reverse()){if(!k){r=r>500?250:r>300?165:110;R=r*3.6;k=1;}let z=c3HOrnek(H,x,y);if(W){let a_,b_,e=r;do{a_=-1e9;b_=1e9;kutu(x-e,y-e,x+e,y+e,(o,a,b)=>{if(Fx[o]!==Fx[o]&&Math.hypot(a-x,b-y)<e){a_=Math.max(a_,Al[o]);b_=Math.min(b_,Us[o]);}});e*=.8;}while(a_>b_&&e>80);z=a_>b_?(a_+b_)/2:Math.max(a_,Math.min(b_,z));}kutu(x-R*k,y-R*k,x+R*k,y+R*k,(o,a,b)=>{const w=.95*(1-c3Yum((Math.hypot(a-x,b-y)-r*k)/((R-r)*k)))*(W?W[o]*bsk(x,y,a,b):1);if(w>0)D[o]+=(z-D[o])*w;});}};
+ // kara, komşusundan en çok bu eğimle yüksek olabilir
+ const sinirla=eg=>{const sx=gx*eg,sy=gy*eg;for(let p=0;p<2;p++){for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i;if(i&&D[o]>D[o-1]+sx)D[o]=D[o-1]+sx;if(j&&D[o]>D[o-nx]+sy)D[o]=D[o-nx]+sy;}for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const o=j*nx+i;if(i<nx-1&&D[o]>D[o+1]+sx)D[o]=D[o+1]+sx;if(j<ny-1&&D[o]>D[o+nx]+sy)D[o]=D[o+nx]+sy;}}sabit();};
+ const Ky=new Float32Array(NN).fill(1);if(C3P.sek!=='kita')for(let o=0;o<NN;o++){Ky[o]=c3Kara(X0+o%nx*gx,Y0+(o/nx|0)*gy);if(Ky[o]<.012){Fx[o]=0;Fd[o]=-1e6;}}
+ duzle(1);sabit();sinirla(.17);
+ const gd=(l,x,y)=>(Math.hypot((x-l.x)/l.rx,(y-l.y)/l.ry)-1)*Math.min(l.rx,l.ry),golde=l=>[l.x-l.rx-430,l.y-l.ry-430,l.x+l.rx+430,l.y+l.ry+430];
+ // göller: çevresindeki en alçak yer su düzeyidir
+ H.gol=T.gol.map(l=>{let z=1e9;kutu(...golde(l),(o,x,y)=>{if(gd(l,x,y)<110)z=Math.min(z,D[o]);});z=Math.max(0,z-3);kutu(...golde(l),(o,x,y)=>{const d=gd(l,x,y);if(d<110&&Fd[o]>-1e6){Fx[o]=z;Fd[o]=-1e5;}const w=1-c3Yum((d-110)/300);if(w>0)D[o]+=(z-D[o])*w;});sabit();sinirla(.18);return z;});
+ // nehirler: ağzın düzeyi deniz, göl ya da ana nehirdir; su yüzü kaynaktan aşağı hiç yükselmez
+ // birbirine yakın akarsular da uzlaşır: yüksekteki, alçaktakine en çok .2 eğimle bakabilir
+ H.su=T.R.map(r=>r.P.map(p=>{let m=c3HOrnek(H,p.x,p.y);for(let a=0;a<6;a++)m=Math.min(m,c3HOrnek(H,p.x+Math.cos(a*1.047)*(p.w+66),p.y+Math.sin(a*1.047)*(p.w+66)));for(const[j,l]of T.gol.entries())if(gd(l,p.x,p.y)<190)m=Math.min(m,H.gol[j]);return Math.max(0,m-3);}));
+ // her nehrin döküldüğü yer: [göl] ya da [ana nehir, nokta]
+ const Ag=T.R.map((r,i)=>{const z=r.P[r.P.length-1];if(r.son===2)return[T.gol.reduce((b,l,j)=>gd(l,z.x,z.y)<gd(T.gol[b],z.x,z.y)?j:b,0)];if(r.son!==4)return null;let b=1e9,o=null;for(let q=0;q<i;q++)T.R[q].P.forEach((p,s)=>{const d=Math.hypot(p.x-z.x,p.y-z.y);if(d<b){b=d;o=[q,s];}});return o;});
+ // önce yukarı: ana nehir ve göl, yan kolun en alçak yerinden yüksek duramaz (nehir set üstünde akmasın); sonra aşağı: su yüzü hiç yükselmez, ani düşmez
+ const ak=()=>{for(let i=T.R.length-1;i>=0;i--){const a=Ag[i];if(!a)continue;const m=Math.min(...H.su[i].slice(0,-1));if(a.length===1)H.gol[a[0]]=Math.min(H.gol[a[0]],m);else H.su[a[0]][a[1]]=Math.min(H.su[a[0]][a[1]],m);}
+  T.R.forEach((r,i)=>{const P=r.P,n=P.length,L=H.su[i],a=Ag[i],ag=a?a.length===1?H.gol[a[0]]:H.su[a[0]][a[1]]:r.son===3?Math.min(...L):0;L[n-1]=ag;for(let s=1;s<n-1;s++)L[s]=Math.min(L[s],L[s-1]);for(let s=n-2;s>=0;s--)L[s]=Math.max(ag,Math.min(L[s],L[s+1]+.13*Math.hypot(P[s].x-P[s+1].x,P[s].y-P[s+1].y)));});};
+ // aynı köyün çevresinden geçen sular birbirine yakın düzeyde akar: köy yeri düz kalabilsin
+ const Es=[];for(const[x,y,r]of yer){const m=r>500?620:480,L=[];T.R.forEach((q,i)=>q.P.forEach((p,s)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<m)L.push([i,s,d]);}));/* deniz ya da göl kıyısındaki köyün yanındaki nehir de alçakta akar */{let zm=1e9;kutu(x-170,y-170,x+170,y+170,(o,a,b)=>{if(Fx[o]!==Fx[o]&&Math.hypot(a-x,b-y)<170)zm=Math.min(zm,D[o]);});for(const[i,s,d]of L)H.su[i][s]=Math.min(H.su[i][s],zm+6+Math.max(0,d-220)*.1);}for(const a of L)for(const b of L)if(a!==b&&(a[0]!==b[0]||b[1]>a[1])&&(L.length<30||(a[1]+b[1])%3===0))Es.push([a[0],a[1],b[0],b[1],14+Math.max(0,a[2]+b[2]-m)*.1]);}
+ T.R.forEach((r,i)=>r.P.forEach((p,s)=>{for(let e=0;e<s;e+=2){const c=r.P[e],d=Math.hypot(p.x-c.x,p.y-c.y);if(d<900&&(s-e)*(r.P.length>1?Math.hypot(r.P[1].x-r.P[0].x,r.P[1].y-r.P[0].y):60)>d*1.25)Es.push([i,e,i,s,.2*Math.max(0,d-150)]);}/* nehrin kendi kıvrımı */for(let q=0;q<T.R.length;q++)if(q!==i){let b=1e9,B=0;for(let e=0;e<T.R[q].P.length;e++){const c=T.R[q].P[e],d=Math.hypot(p.x-c.x,p.y-c.y);if(d<1400&&e%3===0)Es.push([i,s,q,e,.2*Math.max(0,d-150)]);if(d<b){b=d;B=e;}}if(b<1400)Es.push([i,s,q,B,.2*Math.max(0,b-150)]);}}));
+ ak();for(let k=0;k<60;k++){let dg=0;for(const[i,s,q,e,c]of Es){const v=H.su[q][e]+c;if(H.su[i][s]>v+.5){H.su[i][s]=v;dg=1;}}T.gol.forEach((l,j)=>T.R.forEach((r,i)=>r.P.forEach((p,s)=>{const d=gd(l,p.x,p.y);if(d<190&&H.su[i][s]>H.gol[j]+.5){H.su[i][s]=H.gol[j];dg=1;}if(d>0&&d<1200){const v=H.su[i][s]+.2*Math.max(0,d-150);if(H.gol[j]>v+.5){H.gol[j]=Math.max(0,v);dg=1;}}})));ak();if(!dg)break;}
+ T.gol.forEach((l,j)=>kutu(...golde(l),(o,x,y)=>{if(gd(l,x,y)<110&&Fd[o]===-1e5)Fx[o]=H.gol[j];}));sabit();
+ T.R.forEach((r,i)=>{const P=r.P,n=P.length,L=H.su[i];
+  const Bd=new Map();for(let s=0;s<n-1;s++){const a=P[s],b=P[s+1],R=470;kutu(Math.min(a.x,b.x)-R,Math.min(a.y,b.y)-R,Math.max(a.x,b.x)+R,Math.max(a.y,b.y)+R,(o,x,y)=>{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-a.x-dx*t,y-a.y-dy*t)-(a.w+(b.w-a.w)*t),e=Bd.get(o);if(!e||d<e[0])Bd.set(o,[d,L[s]+(L[s+1]-L[s])*t]);});}
+  for(const[o,[d,z_]]of Bd){if(d<70&&d<Fd[o]){Fx[o]=z_;Fd[o]=d;}else if(d<Fd[o]&&Fd[o]>70)Fd[o]=d;const w=1-c3Yum((d-70)/330);if(w>0)D[o]+=(z_-D[o])*w;}sabit();sinirla(.2);});
+ // köylerin yeri suya dokunmadan düzlenir; kalan kara bir kez yumuşatılır
+ const Ws=new Float32Array(NN);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let m=9;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const X=i+a,Y=j+b;if(X>=0&&Y>=0&&X<nx&&Y<ny&&Fx[Y*nx+X]===Fx[Y*nx+X])m=Math.min(m,Math.hypot(a,b));}Ws[j*nx+i]=c3Yum(m/3);}
+ {const K=Float32Array.from(D);for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const o=j*nx+i;if(Ws[o]>0)D[o]+=((K[o]*4+(K[o-1]+K[o+1]+K[o-nx]+K[o+nx])*2+K[o-nx-1]+K[o-nx+1]+K[o+nx-1]+K[o+nx+1])/16-D[o])*Ws[o];}}
+ // zarf: suya göre her karanın en alçak (Al) ve en yüksek (Us) düzeyi
+ const Al=new Float32Array(NN).fill(-1e9),Us=new Float32Array(NN).fill(1e9),es=.25;for(let o=0;o<NN;o++)if(Fx[o]===Fx[o])Al[o]=Us[o]=Fx[o];
+ for(let p=0;p<2;p++){const b=(o,q,m)=>{if(Al[q]-m>Al[o])Al[o]=Al[q]-m;if(Us[q]+m<Us[o])Us[o]=Us[q]+m;},cp=Math.hypot(gx,gy)*es,X=gx*es,Y=gy*es;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i;if(i)b(o,o-1,X);if(j){b(o,o-nx,Y);if(i)b(o,o-nx-1,cp);if(i<nx-1)b(o,o-nx+1,cp);}}for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const o=j*nx+i;if(i<nx-1)b(o,o+1,X);if(j<ny-1){b(o,o+nx,Y);if(i)b(o,o+nx-1,cp);if(i<nx-1)b(o,o+nx+1,cp);}}}
+ duzle(0,Ws);sinirla(.25);for(let o=0;o<NN;o++)if(Fx[o]!==Fx[o]&&D[o]<Al[o])D[o]=Math.min(Al[o],Math.max(D[o],Us[o]));
+ let mn=1e9,mx=-1e9;for(const z of D){if(z<mn)mn=z;if(z>mx)mx=z;}H.mn=mn;H.mx=mx;
+ // doku: yükseklik ve iki yönlü eğim
+ const F=H.F=new Float32Array(nx*ny*4);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i,a=Math.max(0,i-1),b=Math.min(nx-1,i+1),c=Math.max(0,j-1),d=Math.min(ny-1,j+1);F[o*4]=D[o];F[o*4+1]=(D[j*nx+b]-D[j*nx+a])/((b-a)*gx);F[o*4+2]=(D[d*nx+i]-D[c*nx+i])/((d-c)*gy);}
+ return C3H=H;}
+const c3Hz=(x,y)=>C3H?c3HOrnek(C3H,x,y):0;

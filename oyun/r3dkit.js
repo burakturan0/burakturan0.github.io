@@ -2,7 +2,7 @@
 // Birim: insan boyu ~42. Her köşe: konum, normal, renk, mk (malzeme türü), sw (yürüyen hayvan bacağı).
 window.MuhtarKit=function(T,LOW){
 const K={DUZ:0,SIVA:1,TAS:2,TAHTA:3,KUTUK:4,KIREMIT:5,SAZ:6,TUGLA:7,KUMAS:8,METAL:9,KAYA:10,TOPRAK:11,KURK:12,CAM:13,TEN:14,PARLAK:15,KECE:16,UZAK:17,UZAKC:18,YAPRAK:20};
-const U={uAt:{value:[0,1,2,3,4].map(()=>new T.Vector4(0,0,0,1))},uUz:{value:1},uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
+const U={uHt:{value:null},uHk:{value:0},uHo:{value:new T.Vector4(0,0,1,1)},uAt:{value:[0,1,2,3,4].map(()=>new T.Vector4(0,0,0,1))},uUz:{value:1},uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
 const C=new T.Color(),V=new T.Vector3(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const h2=(x,y,s)=>{let n=(x*374761393+y*668265263+(s||0)*1274126177)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967295;};
 // ---------- döşenebilir gürültü ve doku katmanları ----------
@@ -79,6 +79,19 @@ const FCOL=`
  float sn=uSnow*smoothstep(.42,.72,vUp+(gT.b-.5)*.35)*(ki==14||ki==12?.0:ki==8?.5:1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.67,.74)*(.8+.4*gT.b),sn*.94);gR=mix(gR,.8,sn);gN*=1.-.7*sn;}
 `;
 const BAC0={value:new T.Vector2(0,0)};
+// ENGEBE: her malzemenin köşesi dünyadaki yerinin zemin yüksekliği kadar kalkar (tablo: c3HKur, js/cografya.js). uHk=0 iken (eski harita, başlık, iç mekân) hiçbir şey değişmez.
+{const C_=T.ShaderChunk,HF=`uniform highp sampler2D uHt;uniform float uHk;uniform vec4 uHo;
+vec3 engebe(vec2 p){if(uHk<.5)return vec3(0.);ivec2 N=textureSize(uHt,0);vec2 g=clamp((p-uHo.xy)/uHo.zw,vec2(0.),vec2(N)-1.0001);ivec2 i=ivec2(g);vec2 f=g-vec2(i);vec3 b=texelFetch(uHt,i+ivec2(1,0),0).xyz,c=texelFetch(uHt,i+ivec2(0,1),0).xyz;
+ if(f.x+f.y<1.){vec3 a=texelFetch(uHt,i,0).xyz;return a+(b-a)*f.x+(c-a)*f.y;}vec3 d=texelFetch(uHt,i+ivec2(1,1),0).xyz;return d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}
+`;
+ const deg=(k,a,b)=>{const t=C_[k];if(!t||!t.includes(a))throw new Error('engebe: '+k);C_[k]=t.replace(a,b);};
+ C_.clipping_planes_pars_vertex=HF+C_.clipping_planes_pars_vertex;
+ deg('project_vertex','mvPosition = modelViewMatrix * mvPosition;','if(uHk>.5){mvPosition=modelMatrix*mvPosition;mvPosition.y+=engebe(mvPosition.xz).x;mvPosition=viewMatrix*mvPosition;}else mvPosition = modelViewMatrix * mvPosition;');
+ deg('worldpos_vertex','worldPosition = modelMatrix * worldPosition;','worldPosition = modelMatrix * worldPosition;worldPosition.y+=engebe(worldPosition.xz).x;');
+ {const s=T.ShaderLib.sprite,a='vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );';if(!s.vertexShader.includes(a))throw new Error('engebe: sprite');s.vertexShader=s.vertexShader.replace(a,'vec4 mvPosition=modelMatrix[3];mvPosition.y+=engebe(mvPosition.xz).x;mvPosition=viewMatrix*mvPosition;');}
+ T.Material.prototype.onBeforeCompile=function(s){s.uniforms.uHt=U.uHt;s.uniforms.uHk=U.uHk;s.uniforms.uHo=U.uHo;};
+ // görüş dışı eleme de kalkmış yere göre yapılır
+ const F_=T.Frustum.prototype,o_=F_.intersectsSphere;F_.intersectsSphere=function(q){if(!U.uHk.value||!U.hz)return o_.call(this,q);const y=q.center.y,r=q.radius,X=q.center.x,Z=q.center.z,h=U.hz(X,Z);let e=r*.06;if(r>90){e=0;for(const[a,b]of[[.8,0],[-.8,0],[0,.8],[0,-.8]])e=Math.max(e,Math.abs(U.hz(X+a*r,Z+b*r)-h));e=Math.min(r*.2,e*.7);}q.center.y=y+h;q.radius=r+e;const v=o_.call(this,q);q.center.y=y;q.radius=r;return v;};}
 function patch(m,bac){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.uniforms.uBac=bac||BAC0;
  s.vertexShader=VHEAD+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+VBODY);
  s.fragmentShader=FHEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+FCOL).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+gN);')
@@ -266,8 +279,8 @@ const kayaS=i=>{const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,s
 const rockGeo=i=>{const P=Parts();P.add(rocks[i%5],['#8d8a80','#7f7d76','#978f80'][i%3],K.KAYA);return dizinle(P.geo());};
 const LA=new Map(),leafAut=c=>{let m=LA.get(c);if(!m){m=LEAF.clone();c==='guz'?m.color.setRGB(2.9,1.15,.5):m.color.set(c);m.onBeforeCompile=LEAF.onBeforeCompile;LA.set(c,m);}return m;},FM=new Map(),farMat=c=>{let m=FM.get(c);if(!m){m=patch(VC.clone());c==='guz'?m.color.setRGB(2.5,.95,.5):m.color.set(c);FM.set(c,m);}return m;};
 // ---------- zemin: çayır, toprak, akan su ----------
-function groundPatch(m,water){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
- s.fragmentShader='precision highp sampler2DArray;varying vec3 vWp;uniform sampler2DArray uA;uniform float uT,uSnow,uWet,uCrk,uIce,uMud;uniform vec3 uReg;uniform vec4 uAt[5];vec3 gN;float gR;\n'+GNAT+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+function groundPatch(m,water){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='varying vec3 vWp;varying vec2 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vGr=engebe(vWp.xz).yz;');
+ s.fragmentShader='precision highp sampler2DArray;varying vec3 vWp;varying vec2 vGr;uniform sampler2DArray uA;uniform float uT,uSnow,uWet,uCrk,uIce,uMud;uniform vec3 uReg;uniform vec4 uAt[5];vec3 gN;float gR;\n'+GNAT+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  {vec3 c=diffuseColor.rgb;vec2 w=vWp.xz;float wa=smoothstep(1.2,2.3,c.b/max(c.r,.004))*smoothstep(.82,1.03,c.b/max(c.g,.004));wa=smoothstep(uCrk*.45,1.-.2*uWet,wa);
  float gr=smoothstep(1.02,1.42,c.g/max(c.r,.004));vec4 a=texture(uA,vec3(w/64.,11.)),b=texture(uA,vec3(w/19.+.3,11.)),d=texture(uA,vec3(w/520.,0.)),e=texture(uA,vec3(w.yx/170.,0.)),R1=texture(uA,vec3(w/1100.,0.));vec4 ck=vec4(.5);float cp=0.;
  float dt=(a.b*.6+b.b*.4);c=mix(c,c*uReg,1.-wa);vec3 lc=c*vec3(.92,.86,.8)*(.2+1.15*dt)*(.6+.6*d.b)*(.72+.42*e.b);
@@ -276,13 +289,14 @@ function groundPatch(m,water){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  if(uAut+uBlo>.02){float yp=smoothstep(.7,.8,texture(uA,vec3(w/23.,2.)).b)*smoothstep(.56,.62,e.b);float h=fract(sin(dot(floor(w/7.),vec2(12.9,78.2)))*437.5);lc=mix(lc,mix(vec3(.42,.2,.03),vec3(.36,.08,.03),h),gr*yp*uAut*clamp(1.4-uLeaf,0.,1.)*(1.-uSnow));lc=mix(lc,mix(vec3(.75,.72,.6),mix(vec3(.75,.55,.08),vec3(.55,.2,.42),step(.8,h)),step(.45,h)),gr*uBlo*step(.93,h)*step(length(fract(w/7.)-.5),.24)*.75);}
  if(uCrk>.01){ck=texture(uA,vec3((w+(e.rg-.5)*60.)/96.,13.));cp=smoothstep(.57,.63,d.b*.6+e.b*.4);lc=mix(lc,vec3(.33,.245,.15)*(.55+.9*dt)*mix(1.,.35+1.25*ck.b,cp),uCrk*(.3+.55*cp)*(1.-wa)*mix(.12,1.,gr));}
  if(uBurn.w>.01){float bd=distance(w,uBurn.xy)/uBurn.z+(e.b-.6)*2.2+(b.b-.4)*.3;float br=uBurn.w*smoothstep(1.05,.75,bd);lc=mix(lc,vec3(.018,.015,.013)*(.5+1.6*dt),br*.93);}
+ lc=mix(lc,L*vec3(1.25,1.02,.74),smoothstep(.11,.24,length(vGr)+(e.b-.6)*.12)*.55);
  lc*=1.-.36*uWet;lc=mix(lc,vec3(.56,.61,.68)*(.72+.5*dt)*(.86+.24*d.b),min(1.,uSnow*1.05)*smoothstep(.0,.34,uSnow*1.02-.34+(d.b-.6)*2.4+(e.b-.6)*1.8-(b.b-.4)*.5));
  vec2 wx=dFdx(w),wy=dFdy(w);vec4 n1=vec4(.5),n2=vec4(.5);vec3 wc=lc;if(wa>.004){vec2 fl=vec2(uT*.05,uT*.035);n1=textureGrad(uA,vec3(w/210.+fl,0.),wx/210.,wy/210.);n2=textureGrad(uA,vec3(w/83.-fl.yx*1.7,0.),wx/83.,wy/83.);float n3b=e.b;
  float sig=smoothstep(.24,.46,c.g);wc=mix(vec3(.01,.05,.068),vec3(.028,.12,.125),smoothstep(.09,.2,c.g));wc=mix(wc,vec3(.07,.3,.29),sig);wc=mix(wc,wc*(.75+.6*n3b),.6);
  wc=mix(mix(vec3(.14,.13,.08),vec3(.1,.17,.12),wa),wc,smoothstep(.25,.95,wa));wc=mix(wc,vec3(.16,.105,.05),uMud*.75);
  float kp=smoothstep(.55,1.,sin(c.g*34.-uT*1.1+n1.b*16.+n2.b*7.))*sig*smoothstep(.62,.68,n2.b*.55+n1.b*.5+.02);wc=mix(wc,vec3(.75,.8,.8),clamp(kp*.8+smoothstep(.35,.6,wa)*smoothstep(.95,.7,wa)*(.12+.3*sig)*smoothstep(.6,.68,n2.b),0.,.85)*(1.-uIce));
  if(uIce>.01){vec4 bz=textureGrad(uA,vec3(w/330.,13.),wx/330.,wy/330.);wc=mix(wc,mix(vec3(.13,.21,.26),vec3(.3,.39,.45),smoothstep(.25,.55,bz.b)*.6+uSnow*.5*smoothstep(.56,.64,d.b)),uIce);}}
- diffuseColor.rgb=mix(lc,wc,wa)*mix(.5,1.,bulut(uA,w,uT));vec2 q=mix(((a.rg-.5)*1.5+(b.rg-.5)*1.2+(ck.rg-.5)*2.*uCrk*cp)*(1.-.6*uSnow)+(R1.rg-.5)*5.,((n1.rg-.5)*1.5+(n2.rg-.5)*1.1)*(1.-uIce*.9)*(1.+uMud*.6),wa);gN=(viewMatrix*vec4(q.x,0.,q.y,0.)).xyz;gR=mix(mix(.96,.42,uWet*.8),mix(.13,.34,uIce)+uMud*.15,wa);
+ diffuseColor.rgb=mix(lc,wc,wa)*mix(.5,1.,bulut(uA,w,uT));vec2 q=mix(((a.rg-.5)*1.5+(b.rg-.5)*1.2+(ck.rg-.5)*2.*uCrk*cp)*(1.-.6*uSnow)+(R1.rg-.5)*5.,((n1.rg-.5)*1.5+(n2.rg-.5)*1.1)*(1.-uIce*.9)*(1.+uMud*.6),wa);gN=(viewMatrix*vec4(q.x-vGr.x*(1.-wa)*1.35,0.,q.y-vGr.y*(1.-wa)*1.35,0.)).xyz;gR=mix(mix(.96,.42,uWet*.8),mix(.13,.34,uIce)+uMud*.15,wa);
  float at=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){float m=distance(w,uAt[i].xy)/uAt[i].w;if(m<1.)at+=uAt[i].z*(1.-m)*(1.-m);}totalEmissiveRadiance+=diffuseColor.rgb*vec3(3.4,1.75,.7)*at;}`)
  .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+gN);').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;');};m.customProgramCacheKey=()=>'muhtar-zemin';return m;}
 function floodMat(){const m=Std({color:'#6b4d2c',transparent:true,depthWrite:false});m.userData.a={value:0};m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uF:m.userData.a});s.vertexShader='varying vec3 vWp;varying vec2 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vQ=position.xy;');
