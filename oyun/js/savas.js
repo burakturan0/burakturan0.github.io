@@ -848,7 +848,7 @@ function kare(t){if(rafT&&t-rafT>120&&t-rafT<4000&&!document.hidden&&typeof HIZ!
   if(S.spd&&!menuStep&&!modalUp&&!open&&!S.over&&S.dec===null&&S.diff!==null&&!edit&&!drag&&!document.hidden)tickTime(rdt*spdX()*nightMul());}
  dbar.style.width=Math.min(100,dayT/DAYLEN*100)+'%';
  if(DAYTXT){const c=clock();if(c!==CLK){CLK=c;$('day').textContent=tkH(DAYTXT.replace('{saat}',(darkness()>.5?(nightMul()>1&&S.spd?'🌙⏩ ':'🌙 '):'☀️ ')+c));}}
- if(menuStep&&menuStep!=='n7'){const lc=document.getElementById('lookcv');if(lc&&NG&&!(R3.look&&R3.look(lc,NG.look)))drawLook(lc,NG.look);if(!(R3.title&&R3.title())){R3.idle&&R3.idle();drawTitle();}}else if(typeof icKare!=='undefined'&&icKare()){}else if(R3.active()){R3.frame();nightDiv(darkness()*.5);}else{R3.idle&&R3.idle();draw();nightDiv(0);}}
+ if(menuStep&&menuStep!=='n7'){const lc=document.getElementById('lookcv');if(lc&&NG&&!(R3.look&&R3.look(lc,NG.look)))drawLook(lc,NG.look);if(!(R3.title&&R3.title())){R3.idle&&R3.idle();drawTitle();}}else if(typeof icKare!=='undefined'&&icKare()){}else if(R3.active()){R3.frame();nightDiv(darkness()*.1);}else{R3.idle&&R3.idle();draw();nightDiv(0);}}
 function timeMigrate(){const all=f=>{for(const k of['cons','upq','tq','env','sqq'])for(const o of S[k]||[])f(o);f(S.hq);f(S.rq);f(S.sq);for(const o of(S.mil&&S.mil.q)||[])f(o);};
  if((S.tv||0)<2){const f=90/40;all(o=>{if(o&&typeof o.end==='number')o.end*=f;if(o&&typeof o.t0==='number')o.t0*=f;});if(S.dayT)S.dayT*=f;S.tv=2;}
  // 90 sn'lik günden 540 sn'lik güne: günün saati aynı kalır, süreli işlerin kalan süresi korunur

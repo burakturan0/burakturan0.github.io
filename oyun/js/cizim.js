@@ -445,9 +445,9 @@ function paintTerrain(rc){
  }
  // göller: kumsal, su, derinlik; kenarında saz
  for(const l of LAKES){const sh=(m,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,f=1+.08*Math.sin(3*a+l.w)+.05*Math.sin(5*a+l.w*2),x=l.x+Math.cos(a)*(l.rx*f+m),y=l.y+Math.sin(a)*(l.ry*f+m);i?g.lineTo(x,y):g.moveTo(x,y);}g.fill();};
-  sh(26,'#a89668');sh(12,'#7f9a5a');sh(0,'#3f7f8f');sh(-l.ry*.35,'#35708a');sh(-l.ry*.7,'#2f6680');
+  const u3=NOPROPS&&window.R3&&R3.on;if(u3){/* kumsal yer yer daralır, yer yer açılır */const ks=(m,c)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,f=1+.08*Math.sin(3*a+l.w)+.05*Math.sin(5*a+l.w*2),e=m*Math.max(.1,.75+.9*Math.sin(a*2+l.w*3)*Math.sin(a*5+l.w)+.35*Math.sin(a*11+l.w*5)),x=l.x+Math.cos(a)*(l.rx*f+e),y=l.y+Math.sin(a)*(l.ry*f+e);i?g.lineTo(x,y):g.moveTo(x,y);}g.fill();};ks(40,'#7d8a4c55');ks(24,'#a39567aa');ks(13,'#b7a57ccc');ks(5,'#94855c');}else{sh(26,'#a89668');sh(12,'#7f9a5a');}if(u3){/* 3B: derinlik yumuşak artar */for(let i=0;i<=34;i++){const t=i/34,m=(p,q)=>Math.round(p+(q-p)*Math.pow(t,.75));sh(-l.ry*.86*t,'rgb('+m(92,40)+','+m(150,94)+','+m(162,122)+')');}}else{sh(0,'#3f7f8f');sh(-l.ry*.35,'#35708a');sh(-l.ry*.7,'#2f6680');}
   for(let i=0;i<14;i++){const a=i*.83+l.w,x=l.x+Math.cos(a)*l.rx*1.02,y=l.y+Math.sin(a)*l.ry*1.02;for(let k=-1;k<=1;k++)line(x+k*4,y,x+k*6,y-16-((i+k)%3)*4,2,'#5f7a3a');}
-  oval(l.x-l.rx*.3,l.y-l.ry*.3,l.rx*.18,l.ry*.07,'#a9d8e044');}
+  if(!u3)oval(l.x-l.rx*.3,l.y-l.ry*.3,l.rx*.18,l.ry*.07,'#a9d8e044');}
  // dağlar: 3B'de gerçek koni olurlar, zeminde yalnız eteği boyanır
  for(const q of [...MOUNTS].sort((a,b)=>a.y-b.y)){oval(q.x,q.y+q.r*.25,q.r*1.25,q.r*.55,'#7a7058aa');if(NOPROPS){oval(q.x,q.y,q.r*1.05,q.r*.6,'#8a8068');continue;}
   const top={x:q.x,y:q.y-q.h},L={x:q.x-q.r,y:q.y+q.r*.3},Rr={x:q.x+q.r,y:q.y+q.r*.3},M={x:q.x+q.r*.1,y:q.y+q.r*.35};
