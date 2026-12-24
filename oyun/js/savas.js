@@ -836,8 +836,10 @@ function isiGir(){const n=performance.now();ISI.s=ISI.t&&n-ISI.b<12e4?Math.min(1
 const isiVar=()=>performance.now()<ISI.b;
 const FPS_CAP=()=>menuStep&&menuStep!=='n7'?30:gfxLow&&!IOS?30:!touchDev||typeof HT!=='undefined'&&HT.acik?0:isiVar()?30:!battle&&performance.now()-sonDok>700&&(typeof kalS==='undefined'||kalS!=='yuksek')?30:rafD<9.5?60:0;
 // Bir karede hata çıksa da oyun donmaz: sıradaki kare baştan istenir, hata kayda geçer (js/toplum.js hataYaz)
-function loop(t){requestAnimationFrame(loop);try{kare(t);}catch(e){if(typeof hataYaz!=='undefined')hataYaz(e,'kare');else console.error(e);}}
-function kare(t){if(rafT&&t-rafT>120&&t-rafT<4000&&!document.hidden&&typeof HIZ!=='undefined')hizTak(t-rafT);if(rafT&&t-rafT<100)rafD+=(t-rafT-rafD)*.05;rafT=t;{const cap=FPS_CAP();if(cap&&last&&t-last<1000/cap-3)return;}const dt=Math.min(.05,(t-last)/1000||0),rdt=Math.min(2,(t-last)/1000||0);last=t;time+=dt;frameDt=dt;
+// üst üste kare çizilemezse boş ekran yerine nedeni görünür
+let kareH=0;function kareUyar(e){const d=document.createElement('div');d.id='kareH';d.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;max-width:80%;background:#fbf0d0;border:3px solid #8a6434;border-radius:14px;padding:12px;font-size:14px';d.innerHTML='<b>'+tr('Oyun çizilemiyor')+'</b><p>'+tr('Köyün kayıtlı. Bu ekranın görüntüsünü geliştiriciye gönder.')+'<br><small>'+esc(String(e&&e.message||e).slice(0,160)+' · '+String(e&&e.stack||'').replace(/https?:\/\/[^ )]*\//g,'').slice(0,220)+' · '+(typeof SURUM==='undefined'?'':SURUM))+'</small></p><button>'+tr('Yeniden aç')+'</button>';d.querySelector('button').onclick=()=>location.reload();$('app').appendChild(d);}
+function loop(t){requestAnimationFrame(loop);try{kare(t);if(last===t)kareH=0;}catch(e){if(++kareH===40&&!document.getElementById('kareH'))kareUyar(e);if(typeof hataYaz!=='undefined')hataYaz(e,'kare');else console.error(e);}}
+function kare(t){if(rafT&&t-rafT>120&&t-rafT<4000&&!document.hidden&&typeof HIZ!=='undefined')hizTak(t-rafT);if(rafT&&t-rafT<100)rafD+=(t-rafT-rafD)*.05;rafT=t;{const cap=FPS_CAP();if(t<last)last=0;if(cap&&last&&t-last<1000/cap-3)return;}const dt=Math.min(.05,(t-last)/1000||0),rdt=Math.min(2,(t-last)/1000||0);last=t;time+=dt;frameDt=dt;
  if(battle){if(!document.hidden&&!menuStep)step(dt);}
  else if(!menuStep||menuStep==='n7'){updateFolk(dt);
   // zaman akışı: karar, pencere, düzenleme ya da sürükleme varken durur
