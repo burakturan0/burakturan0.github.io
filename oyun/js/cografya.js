@@ -171,7 +171,7 @@ function c3Rota(a,b){const T=c3Kur(),I=c3Izin(),{zg:g,zw:w,zh:h}=T,hu=q=>{let i=
   if(!ok)L=null;else{const R=[];for(let o=t;o>=0;o=P[o])R.push({x:X0+(o%w+.5)*g,y:Y0+((o/w|0)+.5)*g});R.reverse();const acik=(p,q)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);for(let e=20;e<d;e+=20){const i=(p.x+(q.x-p.x)*e/d-X0)/g|0,j=(p.y+(q.y-p.y)*e/d-Y0)/g|0;if(A[j*w+i]!==1)return false;}return true;};L=[R[0]];for(let i=0;i<R.length-1;){let j=Math.min(R.length-1,i+60);while(j>i+1&&!acik(R[i],R[j]))j--;L.push(R[j]);i=j;}}if(C3RC.size>500)C3RC.clear();C3RC.set(ky,L);}
  if(!L)return null;const R=[{x:a.x,y:a.y},...L.slice(1,-1).map(q=>({x:q.x,y:q.y})),{x:b.x,y:b.y}];return R;}
 // düz gidince suya giriyor mu
-function c3Duz(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);for(let q=18;q<d-8;q+=22){const x=a.x+(b.x-a.x)*q/d,y=a.y+(b.y-a.y)*q/d;if(wetAt(x,y)&&!bridged(x,y))return false;}return true;}
+function c3Duz(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);if(!(d<4e4))return true;/* harita dışı bozuk nokta oyunu kilitlemesin */for(let q=18;q<d-8;q+=22){const x=a.x+(b.x-a.x)*q/d,y=a.y+(b.y-a.y)*q/d;if(wetAt(x,y)&&!bridged(x,y))return false;}return true;}
 // yürüyenin sıradaki durağı (waterRoute): yol o'nun üstünde saklanır, hedef oynayınca yenilenir
 function c3Sonra(o,q){const r=o.c3r;if(r&&Math.hypot(r.x-q.x,r.y-q.y)<70&&r.k===C3IK){while(r.i<r.P.length-1&&Math.hypot(r.P[r.i].x-o.x,r.P[r.i].y-o.y)<9)r.i++;if(r.i>=r.P.length-1)return q;return r.P[r.i];}if(c3Duz(o,q)){o.c3r=null;return q;}const P=c3Rota(o,q);if(!P)return null;o.c3r={x:q.x,y:q.y,P,i:1,k:C3IK};return P.length>2?P[1]:q;}
 // ---------- yer değerlendirmesi: önizlemede gösterilen sayılar oyunda da çarpan olur (S.yr) ----------
@@ -248,3 +248,20 @@ function c3HKur(){if(GEOV!==3){C3H=null;return null;}const B=c3HTaban(),T=C3,yer
  const F=H.F=new Float32Array(nx*ny*4);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i,a=Math.max(0,i-1),b=Math.min(nx-1,i+1),c=Math.max(0,j-1),d=Math.min(ny-1,j+1);F[o*4]=D[o];F[o*4+1]=(D[j*nx+b]-D[j*nx+a])/((b-a)*gx);F[o*4+2]=(D[d*nx+i]-D[c*nx+i])/((d-c)*gy);}
  return C3H=H;}
 const c3Hz=(x,y)=>C3H?c3HOrnek(C3H,x,y):0;
+// ================= YÜKSEKLİĞİN OYUNA ETKİSİ =================
+// Eski haritada (1, 2) ve ortak dünyada bütün çarpanlar 1'dir. Kullananlar: krYol/krTik, sfAdim, updateFolk, step/wmod, haydut çatışması, reveal, gvKaynak.
+let hzT0=0;
+function hzO(x,y){if(GEOV!==3||!S||S.cevrim)return 0;const t=Date.now();if(!C3H||C3H.gk!==GEOK||t-hzT0>2000){geoGen();const H=c3HKur();if(!H)return 0;H.gk=GEOK;hzT0=t;}return c3HOrnek(C3H,x,y);}
+// eğim e (+ yokuş yukarı) için hız çarpanı: %10 yokuş ~%24, %20 yokuş ~%39 yavaşlatır; iniş en çok %8 hızlandırır; motorlu taşıt yarı etkilenir
+const hzYol=(e,mot)=>{const k=e>0?1/(1+3.2*e):1+Math.min(.08,-e*.6);return mot?(1+k)/2:k;};
+// (x,y)'den (gx,gy)'ye yürürken önündeki eğim
+function hzEgim(x,y,gx,gy){if(GEOV!==3)return 0;const d=Math.hypot(gx-x,gy-y);if(d<4)return 0;const s=Math.min(60,d);return(hzO(x+(gx-x)/d*s,y+(gy-y)/d*s)-hzO(x,y))/s;}
+// yol boyunca her 140 birimde eğim (R.e) ve yolun ortalama hız çarpanı (R.o)
+function hzYola(R){R.e=[];let t=0,n=0;for(let d=0;d<=R.L;d+=140){let e=0;if(GEOV===3){const a=krNokta(R,Math.max(0,d-70)),b=krNokta(R,Math.min(R.L,d+70)),l=Math.min(R.L,d+70)-Math.max(0,d-70);e=l>5?(hzO(b.x,b.y)-hzO(a.x,a.y))/l:0;}R.e.push(e);t+=1/hzYol(e);n++;}R.o=n?n/t:1;}
+const hzYolda=(R,d)=>R&&R.e?R.e[Math.min(R.e.length-1,Math.max(0,Math.floor(d/140)))]||0:0;
+// yüksekten bakış: çevresinden yüksek yer daha uzağı görür (1 – 1,5)
+function hzGoz(x,y){if(GEOV!==3)return 1;let t=0;for(let a=0;a<8;a++)t+=hzO(x+Math.cos(a*.785)*700,y+Math.sin(a*.785)*700);return 1+Math.max(0,Math.min(.5,(hzO(x,y)-t/8)/140));}
+// yüksek mevzi: yukarıdaki en çok %25 (okçu %30) fazla vurur, aşağıdaki o oranda az
+const hzVur=(a,t,ok)=>{if(GEOV!==3)return 1;const d=Math.max(-1,Math.min(1,(hzO(a.x,a.y)-hzO(t.x,t.y))/28));return 1+d*(ok?.3:.25);};
+const hzMenzil=(a,t)=>GEOV!==3||a.range<120?1:1+Math.max(-.1,Math.min(.25,(hzO(a.x,a.y)-hzO(t.x,t.y))/160));
+const hzYokus=g=>{let L=0,t=0;for(let i=0;i<g.length-1;i++){const R=sfR(g[i],g[i+1]);if(R){L+=R.L;t+=R.L/(R.o||1);}}return t?L/t:1;};

@@ -98,7 +98,7 @@ const clearTo=(o,q,L)=>!L.some(r=>segR(o.x,o.y,q.x,q.y,r));
 function doorOf(q,n){for(const r of obstacles()){if(!r.b||!inR(q.x,q.y,r))continue;return{...q,x:Math.max(r.x1+10,Math.min(r.x2-10,q.x+((n||0)%5-2)*14)),y:r.y2+10};}return q;}
 // kalabalık: birbirine çok yaklaşan yürüyenler yana açılır (binaya ve suya itilmez)
 function crowd(L,dt){const R=15,ob=obstacles().filter(r=>r.b);for(let i=0;i<L.length;i++){const a=L[i];if(a.sleep)continue;for(let k=i+1;k<L.length;k++){const b=L[k];if(b.sleep)continue;let dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)>R||Math.abs(dy)>R)continue;const d=Math.hypot(dx,dy);if(d>=R)continue;
-  if(d<.01){dx=(i%2?1:-1);dy=0;}const f=Math.min(2,(R-d)*.5*Math.min(1,dt*8))/(d||1),mv=(o,s)=>{const nx=o.x+dx*f*s,ny=o.y+dy*f*s;if(typeof yerBos!=='undefined'?yerBos(nx,ny):dry(nx,ny)&&!ob.some(r=>inR(nx,ny,r)))o.x=nx,o.y=ny;};mv(a,-1);mv(b,1);}}}
+  if(d<.01){dx=(i%2?1:-1);dy=0;}const f=Math.min(2,(R-d)*.5*Math.min(1,dt*8))/(d<.01?1:d)/* üst üste gelenler sıfıra yakın sayıya bölünüp haritadan fırlamasın */,mv=(o,s)=>{const nx=o.x+dx*f*s,ny=o.y+dy*f*s;if(typeof yerBos!=='undefined'?yerBos(nx,ny):dry(nx,ny)&&!ob.some(r=>inR(nx,ny,r)))o.x=nx,o.y=ny;};mv(a,-1);mv(b,1);}}}
 function detour(o,q){const L=blockers(o,q);if(o.av){if(Math.hypot(o.av.x-o.x,o.av.y-o.y)>5&&!clearTo(o,q,L))return o.av;o.av=null;}
  if(clearTo(o,q,L))return q;let hit=null,hd=1e9;for(const r of L)if(segR(o.x,o.y,q.x,q.y,r)){const d=Math.hypot((r.x1+r.x2)/2-o.x,(r.y1+r.y2)/2-o.y);if(d<hd){hd=d;hit=r;}}
  if(!hit)return q;const m=16,cs=[[hit.x1-m,hit.y1-m],[hit.x2+m,hit.y1-m],[hit.x1-m,hit.y2+m],[hit.x2+m,hit.y2+m]].map(([x,y])=>({x,y})).filter(c=>dry(c.x,c.y)&&!L.some(r=>inR(c.x,c.y,r)));

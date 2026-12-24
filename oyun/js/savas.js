@@ -180,7 +180,7 @@ const step$0=(dt)=>{
   if(a.tgt&&a.tgt.hp<=0)a.tgt=null;if(a.tgt){t=a.tgt;d=Math.hypot(t.x-a.x,t.y-a.y);}
   if(!t)continue;
   a.cool-=dt;a.hit-=dt;
-  const range=a.range;
+  const range=a.range*hzMenzil(a,t);
   let gx=t.x,gy=t.y,go=a.speed>0&&d>range;
   if(a.side===0&&a.speed>0){const fl=(W.flags&&W.flags[CLS(a.type)])||W.flag;
    if(fl){const f=Math.hypot(fl.x-a.x,fl.y-a.y);if(f>(a.type==='muhtar'?8:55)){gx=fl.x;gy=fl.y;go=true;}else if(a.type==='muhtar'){if(fl===W.flag)W.flag=null;}else if(W.hold)go=false;}
@@ -190,7 +190,7 @@ const step$0=(dt)=>{
    else if(a.tgt){gx=t.x;gy=t.y;go=d>range;}
    else if(a.post){if(d<230+range&&!W.hold){gx=t.x;gy=t.y;go=d>range;}else{gx=a.post.x;gy=a.post.y;go=Math.hypot(gx-a.x,gy-a.y)>10;}}}
   if(go&&a.speed>0&&W.kind!=='sea'&&a.type!=='dron'&&a.type!=='ucak'){let T=waterRoute(a,{x:gx,y:gy});if(T&&!a.xg)T=typeof yerGit!=='undefined'?yerGit(a,T):W.kind==='def'?detour(a,T):T;if(T){gx=T.x;gy=T.y;}}
-  if(go){const q=Math.hypot(gx-a.x,gy-a.y)||1;let v=(a.ord&&a.gv?Math.min(a.speed,a.gv):a.speed)*dt;
+  if(go){const q=Math.hypot(gx-a.x,gy-a.y)||1;let v=(a.ord&&a.gv?Math.min(a.speed,a.gv):a.speed)*dt*(W.kind==='sea'||a.type==='dron'||a.type==='ucak'?1:hzYol(hzEgim(a.x,a.y,gx,gy)));
    if(a.side===1&&W.kind==='def'&&(W.sur??=count('sur')>0))v*=.75;
    if(a.side===1&&W.kind==='def')for(const o of S.x){if(!(o.k in WALLS)||o.q<.3)continue;if(near(a.x,a.y+14,o,o.v?20:54,o.v?54:20)){v*=o.k==='hendek'?.28:.45;if(o.k==='cit'){a.hp-=7*dt*o.q;a.hit=Math.max(a.hit,.02*(Math.sin(time*20)>0));}break;}}
    if(W.kind==='sea'||a.type==='dron'||a.type==='ucak'){a.x+=(gx-a.x)/q*v;a.y+=(gy-a.y)/q*v;}else typeof yerAdim==='undefined'?stepDry(a,gx,gy,v):yerAdim(a,gx,gy,v,dt);}
@@ -265,7 +265,7 @@ const finish$1=(win)=>{const W=battle;if(W&&W.u)for(const a of W.u)if(a.esc){a.h
  const saved=W&&W.u?W.u.filter(a=>!a.side&&a.esc&&a.id).length:0;
  if(W&&W.kind!=='sea'&&W.u)for(const a of W.u){if(a.side||!a.id||a.hp<=0)continue;const e=S.x.find(q=>q.id===a.id);if(e&&!a.esc)e.vet=(e.vet||0)+1;}
  finish$0(win);if(!W||!W.rep||W.kind==='sea')return;const R=W.rep,t=[];
- if(R.charge)t.push(tr('{0} süvari hücumu',R.charge));if(R.rear)t.push(tr('{0} arkadan vuruş',R.rear));if(R.flank)t.push(tr('{0} yandan vuruş',R.flank));if(R.routE)t.push(tr('{0} düşman bozguna uğradı',R.routE));if(R.rout)t.push(tr('{0} askerimiz kaçtı{1}',R.rout,saved?tr(' (kurtulan: ')+saved+')':''));if(R.rally)t.push(tr('{0} kez toparlandık',R.rally));
+ if(R.charge)t.push(tr('{0} süvari hücumu',R.charge));if(R.rear)t.push(tr('{0} arkadan vuruş',R.rear));if(R.flank)t.push(tr('{0} yandan vuruş',R.flank));if(R.yuk)t.push(tr('⛰️ {0} yüksek mevziden vuruş',R.yuk));if(R.alc>(R.yuk||0))t.push(tr('⛰️ yokuş yukarı dövüştük: vuruşlarımız zayıf kaldı'));if(R.routE)t.push(tr('{0} düşman bozguna uğradı',R.routE));if(R.rout)t.push(tr('{0} askerimiz kaçtı{1}',R.rout,saved?tr(' (kurtulan: ')+saved+')':''));if(R.rally)t.push(tr('{0} kez toparlandık',R.rally));
  const X=warWx();if(X.rng<1)t.push(tr('{0} okları zayıflattı',X.night?'gece':'hava'));
  const s=tr('📋 Savaş raporu: {0}.',[...(R.notes||[]),...t].join(' · '));if(t.length||(R.notes||[]).length){S.news=(S.news||'')+' '+s;S.lastWar=s;}save();render();};
 return finish$1(...arguments);}
@@ -401,7 +401,7 @@ function updateFolk(dt){
   // hedef kalabalıksa (yemek yeri, ambar önü) yanına yerleşir: yerinde sayarak yürümez
   if(w.yt){if(Math.hypot(q.x-w.yt.x,q.y-w.yt.y)<16&&Math.hypot(q.x-w.x,q.y-w.y)<75){q={...q,x:w.x,y:w.y};T=w;}else w.yt=null;}
   else{const d_=Math.hypot(q.x-w.x,q.y-w.y);w.tk=d_>3&&d_<60&&(w.sd??1e9)-d_<18*dt?(w.tk||0)+dt:0;w.sd=d_;if(w.tk>.6){w.yt={x:q.x,y:q.y};w.tk=0;}}
-  const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*dt*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
+  const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*hzYol(hzEgim(w.x,w.y,T.x,T.y))*dt*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
   w.j=j;w.carry=q.carry;w.move=dT>3;
   const ox_=w.x,oy_=w.y;if(typeof yerAdim==='undefined'||q.work&&d<110&&acikIs(q))stepDry(w,T.x,T.y,v);else yerAdim(w,T.x,T.y,v,dt);
   // yürüme yönü: gidilen yöne dönük (3B'de yan yan kaymasın), yön yumuşakça döner
@@ -1089,6 +1089,7 @@ function warWx(){const n=typeof darkness==='function'&&darkness()>.55,w=S.wx;ret
 function wmod(a,t,W){let m=1;const R=W.rep;
  if(W.kind!=='sea'){
   if(t.fx!==undefined){const dx=a.x-t.x,dy=a.y-t.y,L=Math.hypot(dx,dy)||1,dot=(dx*t.fx+dy*t.fy)/L;if(dot<-.35){m*=1.5;if(t.mor<999)t.mor-=3;if(!a.side)R.rear++;}else if(dot<.3){m*=1.2;if(!a.side)R.flank++;}}
+  if(GEOV===3&&a.type!=='ucak'&&a.type!=='dron'&&t.type!=='ucak'){const z=hzVur(a,t,isRanged(a)||a.type==='kule');m*=z;if(!a.side)z>1.08?R.yuk=(R.yuk||0)+1:z<.92&&(R.alc=(R.alc||0)+1);}
   const X=warWx();if(isRanged(a)){m*=X.rng;if(onMount(a.x,a.y,160))m*=1.2;const rb=resBlock(t.x,t.y);if(rb&&rb.t==='agac'||!inB(t.x,t.y,forBox())&&woody(t.x,t.y))m*=.75;if(Math.hypot(t.x-a.x,t.y-a.y)<55)m*=.7;}
   m*=X.all;if(wetAt(t.x,t.y))m*=1.3;if(wetAt(a.x,a.y))m*=.7;
   m*=.7+.3*(a.st??100)/100;
