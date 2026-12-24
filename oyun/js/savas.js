@@ -590,7 +590,7 @@ function draw(){
   if(S.wx==='sis'){g.fillStyle='rgba(215,220,225,'+(.34-darkness()*.2)+')';g.fillRect(0,0,cv.width,cv.height);}
   if(S.wx==='firtina'||S.wx==='tipi'){g.fillStyle='rgba(40,50,60,.16)';g.fillRect(0,0,cv.width,cv.height);if(S.wx==='firtina'&&time%9<.12){g.fillStyle='rgba(255,255,240,.35)';g.fillRect(0,0,cv.width,cv.height);}}}
  if(!battle&&darkness()>.2){const z=cam.z;g.setTransform(DPR*z,0,0,DPR*z,DPR*(VW/2-cam.x*z),DPR*(VH/2-cam.y*z));nightLights((q,f)=>f(q.x,q.y));}
- if(battle){g.setTransform(DPR,0,0,DPR,0,0);text(battle.isle!=null?tr('🏝 {0} seferi',ISLES[battle.isle][0]):battle.kind==='pvp'?tr('⚔️ {0} köyüne akın',battle.pvp.nm):battle.kind==='sea'?tr('Deniz savaşı!'):battle.kind==='raid'?rname(battle.rival)+(kab()?tr(' akını'):tr(' seferi')):kab()?tr('Obanı savun!'):tr('Köyünü savun!'),VW/2,124,17);text((battle.kind==='sea'?tr('Toplanacak yere dokun'):tr('Birliğe dokun ya da basılı tutup sürükleyerek kutu çiz; sonra yere dokun ya da sürükle (yön)')),VW/2,VH-58,13,'#ffe9a8');}
+ if(battle){g.setTransform(DPR,0,0,DPR,0,0);text(battle.isle!=null?tr('🏝 {0} seferi',ISLES[battle.isle][0]):battle.kind==='pvp'?tr('⚔️ {0} köyüne akın',battle.pvp.nm):battle.kind==='sea'?tr('Deniz savaşı!'):battle.kind==='raid'?rname(battle.rival)+(kab()?tr(' akını'):tr(' seferi')):battle.kind==='meydan'?battle.kmp?tr('Kampı savun!'):tr('Meydan savaşı!'):kab()?tr('Obanı savun!'):tr('Köyünü savun!'),VW/2,124,17);text((battle.kind==='sea'?tr('Toplanacak yere dokun'):tr('Birliğe dokun ya da basılı tutup sürükleyerek kutu çiz; sonra yere dokun ya da sürükle (yön)')),VW/2,VH-58,13,'#ffe9a8');}
  g.setTransform(DPR,0,0,DPR,0,0);rtsOverlay();
 }
 function drawSel(){

@@ -138,6 +138,8 @@ p{margin:3px 0 8px;font-size:13px;line-height:1.4}
 /* v2 okunabilirlik: en küçük yazı 13px, ana metin 14-15px, dokunma alanı en az 44px */
 small{font-size:max(13px,.88em)}
 #modal,#panel .tray,.mbox{font-size:15px;line-height:1.4}
+/* telefonda savaş çubuğu ekranın ortasını kapatmaz: en altta, küçük düğmelerle; sığmazsa ikinci sıra */
+@media (max-height:440px),(max-width:500px){#app.sade #panel:has(.bctl),#panel:has(.bctl){bottom:calc(5px + var(--sb))}.bctl{max-width:calc(100% - 12px - var(--sl) - var(--sr));margin:0 auto;gap:3px 4px}.bctl button{white-space:nowrap;font-size:13px;padding:5px 8px;min-height:38px}.bctl [data-act=nara]{font-size:0}.bctl [data-act=nara] b{font-size:13px}}
 #news{font-size:14px}
 button{min-height:44px;min-width:44px}
 #top>div,#top .res{min-height:0}

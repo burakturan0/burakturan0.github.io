@@ -4,7 +4,7 @@
 
 // ================= KOMUTAN: danışman kurulundaki komutan, yoksa muhtar =================
 const KMR=[tr('Acemi'),tr('Tecrübeli'),tr('Usta'),tr('Namlı'),tr('Efsane')],KMX=[0,3,8,16,28];
-const kmtA=()=>dvAc()&&dnVar('o')?dnA('o'):null,kmtX=()=>{const a=kmtA();return a?a.kx||0:S.kx||0;},kmtLv=()=>KMX.filter(x=>kmtX()>=x).length;
+const kmtA=()=>typeof sfKmt!=='undefined'&&sfKmt()||(dvAc()&&dnVar('o')?dnA('o'):null),kmtX=()=>{const a=kmtA();return a?a.kx||0:S.kx||0;},kmtLv=()=>KMX.filter(x=>kmtX()>=x).length;
 function kmtXp(n){const a=kmtA(),l=kmtLv();if(a)a.kx=(a.kx||0)+n;else S.kx=(S.kx||0)+n;return kmtLv()>l?tr('⭐ Komutan {0} artık {1}{2}',a?a.nm:tr('muhtar'),KMR[kmtLv()-1].toLocaleLowerCase('tr-TR'),Object.values(EMR).filter(e=>e[2]===kmtLv()).map(e=>': '+e[0]+' '+e[1]).join(''))+'.':'';}
 // [simge, ad, gereken derece, süre (0: anında), anlatım]
 const EMR={kalkan:['🛡️',tr('Kalkan duvarı'),1,8,tr('8 sn gelen darbeler yarıya yakın azalır')],hucum:['🐎',tr('Hücum'),2,6,tr('6 sn hızlı koşar, sert vururlar')],atis:['🏹',tr('Yoğun atış'),3,8,tr('8 sn uzaktan vuranlar çok daha sık atar')],topar:['⛺',tr('Toparlanın'),4,0,tr('kaçanlar döner, herkes biraz can bulur')]};
