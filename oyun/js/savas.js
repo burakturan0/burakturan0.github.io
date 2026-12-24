@@ -569,6 +569,7 @@ function draw(){
  folkLabels();
  if(!battle){const m=walkers.find(w=>w.id==='m');if(m)text(lname(),m.x,m.y+18,15,'#ffe9a8');}
  drawGhost();
+ if(menuStep==='n7'&&!SEA()){const c=carsiMerkez(),k=1/cam.z;if(c){const r=NG&&NG.home?Math.hypot(NG.home[0]-c[0],NG.home[1]-c[1]):carsiUzak();g.globalAlpha=.7;g.strokeStyle='#ffd23f';g.lineWidth=3*k;g.setLineDash([10*k,9*k]);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;text('🏪 '+tr('Çarşı'),c[0],c[1],15*k,'#ffe9a8');}}
  if(menuStep==='n7'&&NG&&NG.home){const[hx,hy]=NG.home,ok=!homeOk(hx,hy),k=1/cam.z;g.globalAlpha=.85;g.strokeStyle=ok?'#7dff5a':'#ff4a3a';g.lineWidth=5*k;g.setLineDash([16*k,10*k]);g.beginPath();g.ellipse(hx,hy,560,460,0,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;oval(hx,hy,9*k,9*k,ok?'#7dff5a':'#ff4a3a');text(ok?(NG.koy||tr('Köyün')):'✗',hx,hy-24*k,16*k,ok?'#eaffdc':'#ffd0c8');}
  if(battle){
   if(battle.flag){const f=battle.flag;line(f.x,f.y,f.x,f.y-44,4,'#fff');poly([[f.x+2,f.y-44],[f.x+30,f.y-36],[f.x+2,f.y-27]],'#ffd23f');}

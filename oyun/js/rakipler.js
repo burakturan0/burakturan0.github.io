@@ -201,10 +201,10 @@ function tug(x,y){line(x,y,x,y-110,3.5,'#5d4127');oval(x,y-113,4.5,4.5,'#e8c455'
 
 // ---- komşu köyler oyuncu yerleştikten sonra kurulur: zayıflar yakına, güçlüler uzağa ----
 function setRivals(arr){RPOS.splice(0,RPOS.length,...arr.map(([x,y])=>({x,y})));calcBridges();terrain=null;TD=null;tiles.clear();tilePx=0;}
-function genRivals(){const Z=MSIZES[MSZ]||MSIZES.dunya;if(Z.R)return ringRivals(Z);return genRivalsOld();}
+function genRivals(){const Z=MSIZES[MSZ]||MSIZES.dunya;if(Z.R||!SEA())return ringRivals(Z);return genRivalsOld();}
 // komşular senin çevrene eşit açılarla dizilir; zayıflar biraz daha yakın, güçlüler biraz daha uzak
-function ringRivals(Z){const n=RIVALS.length,R=WORLD?Z.R*1.6:Z.R,ok=(x,y,out)=>x>X0+500&&x<X1-500&&y>Y0+450&&y<Y1-450&&Math.hypot(x-HOME.x,y-HOME.y)>1100&&!(GEOV===2&&(inLake(x,y,420)||onMount(x,y,480)))&&Math.abs(x-riverX(y))>=380&&!(x<1500&&Math.abs(y-cy(x))<260)&&!out.some(r=>Math.hypot(x-r[0],y-r[1])<(WORLD?1400:850))&&(!SEA()||![[0,0],[400,0],[-400,0],[0,300],[0,-300]].some(([a,b])=>landV(x+a,y+b)<.05));
- let best=[];for(let t=0;t<60&&best.length<n;t++){const a0=Math.random()*6.283,out=[];
+function ringRivals(Z){const n=RIVALS.length,R=(WORLD?1.6:1)*(Z.R||2800),ok=(x,y,out)=>x>X0+500&&x<X1-500&&y>Y0+450&&y<Y1-450&&Math.hypot(x-HOME.x,y-HOME.y)>1100&&!(GEOV===2&&(inLake(x,y,420)||onMount(x,y,480)))&&Math.abs(x-riverX(y))>=380&&!(x<1500&&Math.abs(y-cy(x))<260)&&!out.some(r=>Math.hypot(x-r[0],y-r[1])<(WORLD?1400:850))&&(!SEA()||![[0,0],[400,0],[-400,0],[0,300],[0,-300]].some(([a,b])=>landV(x+a,y+b)<.05));
+ let best=SEA()?[]:carsiHalka(n,ok)||[];for(let t=0;t<60&&best.length<n;t++){const a0=Math.random()*6.283,out=[];
   for(let k=0;k<n;k++){let put=null;for(let j=0;j<30&&!put;j++){const a=a0+6.283*k/n+(Math.random()-.5)*(j<10?.3:1.2),r=R*(.8+.45*k/Math.max(1,n-1))*(j<10?1:.7+Math.random()*.7),x=HOME.x+Math.cos(a)*r*1.25,y=HOME.y+Math.sin(a)*r*.85;if(ok(x,y,out))put=[Math.round(x),Math.round(y)];}if(put)out.push(put);}
   if(out.length>best.length)best=out;}
  for(let t=0;t<8000&&best.length<n;t++){const x=X0+600+Math.random()*(WW-1200),y=Y0+500+Math.random()*(WH-1000);if(ok(x,y,best))best.push([Math.round(x),Math.round(y)]);}

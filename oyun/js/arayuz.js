@@ -245,7 +245,7 @@ function fitWhy(k,x,y){if(!seen(x,y))return tr('🌫 Keşfedilmemiş bölge: ön
  if(graveHit(x,y))return tr('🪦 Mezarlığın üstüne kurulmaz');const b=S.b.map((_,i)=>[slot(i),nameOf(S.b[i])]).concat((S.cons||[]).map(c=>[{x:c.x,y:c.y},tr('{0} (yapımda)',B[c.k].n)])).concat(k!=='hall'?[[hallPos(),hallName()]]:[]);
  const h=b.find(([p])=>near(x,y,p,120,84));if(h)return tr('🏠 {0} ile çakışıyor: biraz kaydır',h[1]);if(near(x,y,WELL,80,55)||near(x,y,OVEN,85,60))return tr('Kuyu ya da tandırla çakışıyor');
  const e=S.x.find(e=>!mobileU(e)&&near(x,y,e,66,42));if(e)return tr('{0} ile çakışıyor',X[e.k]?X[e.k][0]:tr('Yapı'));return tr('Buraya sığmıyor, boş bir yer seç');}
-function suggestHome(){for(let r=0;r<4000;r+=120)for(let a=0;a<6.28;a+=r?Math.min(1,180/r):7){const x=Math.round((750+Math.cos(a)*r*1.2)/10)*10,y=Math.round((790+Math.sin(a)*r*.8)/10)*10;if(!homeOk(x,y))return[x,y];}return[750,790];}
+function suggestHome(){if(!SEA()){const c=carsiMerkez(),R0=carsiUzak();if(c)for(let r=R0*1.12;r<R0*2.6;r+=140)for(let k=0;k<26;k++){const a=2.6+k*2.4,x=Math.round((c[0]+Math.cos(a)*r)/10)*10,y=Math.round((c[1]+Math.sin(a)*r)/10)*10;if(!homeOk(x,y))return[x,y];}}for(let r=0;r<4000;r+=120)for(let a=0;a<6.28;a+=r?Math.min(1,180/r):7){const x=Math.round((750+Math.cos(a)*r*1.2)/10)*10,y=Math.round((790+Math.sin(a)*r*.8)/10)*10;if(!homeOk(x,y))return[x,y];}return[750,790];}
 /* startNew eklentisi: startNew içinde birleşti */
 
 // ======== MERKEZ 2: 11 kategorili sade inşaat menüsü, çağa göre bina görünümü, eski ayrı yapıların birleşik tesislere dönüşmesi ========
