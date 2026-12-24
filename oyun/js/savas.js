@@ -75,32 +75,32 @@ function applyNames(){if(typeof applyProf==='function'&&S)applyProf();const on=c
 // dünya haritası: ana kıta bugünkü harita, çevresinde denizlerle ayrılmış kıtalar
 let WORLD=false,MAPK='nehir',MSEED=11;
 // deniz yalnız 'deniz' haritasında; öbür haritaların hepsi kara (kıyısız, ada görünümü yok)
-const SEA=()=>MAPK==='deniz';
+const SEA=()=>GEOV===3?C3P.sek!=='kita':MAPK==='deniz';
 const CONTS=[[850,800,5600,2900],[-10500,1000,3600,6500],[12800,-4500,4500,3300],[12500,7300,4800,3000],[-500,8600,4400,1900],[2500,-7300,3500,1400],[-9300,-7400,2600,1400]];
-function landV(x,y){if(!SEA())return 1;
+function landV(x,y){if(GEOV===3)return c3Kara(x,y);if(!SEA())return 1;
  if(!WORLD){// köy haritasında deniz doğuda ve güneyde, açıkta iki ada
   const ex=X0+WW*.8+Math.sin(y/700)*WW*.035+Math.sin(y/230)*40,sy=Y0+WH*.86+Math.sin(x/600)*WH*.035+Math.sin(x/190)*30;let v=Math.min((ex-x)/(WW*.12),(sy-y)/(WH*.12));
   for(const[a,b,rx,ry]of[[.92,.3,.035,.08],[.66,.96,.05,.03],[.95,.75,.025,.05]]){const dx=(x-(X0+WW*a))/(WW*rx),dz=(y-(Y0+WH*b))/(WH*ry);v=Math.max(v,(1-Math.sqrt(dx*dx+dz*dz))*.5);}
   return v;}
  let b=-9;for(const[cx,cz,rx,rz]of CONTS){const dx=(x-cx)/rx,dz=(y-cz)/rz,v=1-Math.sqrt(dx*dx+dz*dz);if(v>b)b=v;}return b+Math.sin(x/900)*.06+Math.cos(y/700)*.05+Math.sin((x+y)/1300)*.05;}
 const land=(x,y)=>!SEA()||landV(x,y)>0;
-function contOf(x,y){if(!SEA()||!WORLD)return 0;let b=-9,j=0;CONTS.forEach(([cx,cz,rx,rz],i)=>{const dx=(x-cx)/rx,dz=(y-cz)/rz,v=1-Math.sqrt(dx*dx+dz*dz);if(v>b){b=v;j=i;}});return j;}
-const sameCont=r=>!WORLD||contOf(r.x,r.y)===contOf(HOME.x,HOME.y);
-const overseas=i=>WORLD&&!!RPOS[i]&&!sameCont(RPOS[i]);
+function contOf(x,y){if(GEOV===3)return SEA()?c3Kita(x,y):0;if(!SEA()||!WORLD)return 0;let b=-9,j=0;CONTS.forEach(([cx,cz,rx,rz],i)=>{const dx=(x-cx)/rx,dz=(y-cz)/rz,v=1-Math.sqrt(dx*dx+dz*dz);if(v>b){b=v;j=i;}});return j;}
+const sameCont=r=>!WORLD&&GEOV!==3||contOf(r.x,r.y)===(GEOV===3&&HOME.x>9e4?c3Kur().ana*(SEA()?1:0):contOf(HOME.x,HOME.y));
+const overseas=i=>(WORLD||GEOV===3)&&!!RPOS[i]&&!sameCont(RPOS[i]);
 const reach=i=>!overseas(i)||(S.ships||[]).length>0;
 // harita boyutu: küçük 3, orta 5, büyük 7 komşu; 'dünya' eski geniş harita
-const MSIZES={kucuk:{n:tr('Küçük'),e:'🟢',d:tr('3 komşu · kısa ve sıkı oyun'),k:3,w:3,mx:14,R:1700,B:[-1700,-1200,3300,2900],BW:[-5200,-2400,6900,4000]},
- orta:{n:tr('Orta'),e:'🟡',d:tr('5 komşu · standart oyun'),k:5,w:5,mx:20,R:2300,B:[-2900,-1500,4500,3100],BW:[-7000,-3500,8500,5000]},
- buyuk:{n:tr('Büyük'),e:'🟠',d:tr('7 komşu · uzun oyun'),k:7,w:7,mx:26,R:2800,B:[-3900,-1500,5600,3100],BW:[-10000,-5500,11500,7000]},
- dunya:{n:tr('Dünya'),e:'🌍',d:tr('Eski geniş harita: 10 komşu (Mağaradan Yıldızlara modunda 30)'),k:10,w:30,R:0,B:[-3900,-1500,5600,3100],BW:[-15000,-9000,18500,11500]}};
+const MSIZES={kucuk:{n:tr('Küçük'),e:'🟢',d:tr('Kısa ve sıkı oyun'),k:3,w:3,mx:14,R:1700,B:[-1700,-1200,3300,2900],BW:[-5200,-2400,6900,4000]},
+ orta:{n:tr('Orta'),e:'🟡',d:tr('Standart oyun'),k:5,w:5,mx:20,R:2300,B:[-2900,-1500,4500,3100],BW:[-7000,-3500,8500,5000]},
+ buyuk:{n:tr('Büyük'),e:'🟠',d:tr('Uzun oyun'),k:7,w:7,mx:26,R:2800,B:[-3900,-1500,5600,3100],BW:[-10000,-5500,11500,7000]},
+ dunya:{n:tr('Dünya'),e:'🌍',d:tr('En geniş harita, uzun yolculuklar'),k:10,w:30,R:0,B:[-3900,-1500,5600,3100],BW:[-15000,-9000,18500,11500]}};
 let MSZ='dunya',WKEY='',RCNT=0;
 // köy sayısı: oyuncu seçer, üst sınır harita boyutuna göre
 const rnMax=(sz,m)=>Math.min(m==='cag'?30:10,{kucuk:4,orta:7,buyuk:10,dunya:m==='cag'?30:10}[sz]||7),rnDef=(sz,m)=>{const Z=MSIZES[sz]||MSIZES.orta;return m==='cag'?Z.w:Z.k;};
 // komşuları güç sırasına göre eşit aralıkla seç (en zayıf ve en güçlü hep var)
 // küçük haritada güç dağılımı sıkışır: en zayıfı 4, en güçlüsü harita boyutuna göre (14/20/26)
 const pickRivals=(src,n,mx)=>{if(n>=src.length)return src.map(r=>r.slice());const o=src.map((r,i)=>i).sort((a,b)=>src[a][1]-src[b][1]),pick=[...new Set(Array.from({length:n},(_,k)=>o[Math.round(k*(o.length-1)/Math.max(1,n-1))]))];return pick.map((i,k)=>[src[i][0],Math.round(4+((mx||20)-4)*Math.pow(k/Math.max(1,n-1),1.4))]);};
-function setWorld(m){const w=m==='cag',Z=MSIZES[MSZ]||MSIZES.dunya,key=(w?'w':'v')+MSZ+'|'+RCNT;if(w===WORLD&&key===WKEY)return;WORLD=w;WKEY=key;
- [X0,Y0,X1,Y1]=w?Z.BW:Z.B;WW=X1-X0;WH=Y1-Y0;
+function setWorld(m){const w=m==='cag',Z=MSIZES[MSZ]||MSIZES.dunya,v3=GEOV===3,key=(w?'w':'v')+MSZ+'|'+RCNT+(v3?'|3':'');if(w===WORLD&&key===WKEY)return;WORLD=w;WKEY=key;
+ [X0,Y0,X1,Y1]=w?Z.BW:v3?{kucuk:[-3300,-2300,4900,3700],orta:[-4600,-2900,6200,4300],buyuk:[-5900,-3500,7500,4900],dunya:[-7200,-4300,8800,5700]}[MSZ]||Z.B:Z.B;WW=X1-X0;WH=Y1-Y0;
  RIVALS.splice(0,RIVALS.length,...pickRivals(w?RIV_W:RIV_V,RCNT?Math.min(RCNT,rnMax(MSZ,m)):w?Z.w:Z.k,Z.mx));TD=null;terrain=null;tiles.clear();tilePx=0;try{window.R3&&R3.reset&&R3.reset();}catch(e){}}
 // ---- oyun biçimi: köy hayatı ya da kabile savaşları ----
 const BOYLAR=[tr('Kınık'),tr('Bayındır'),tr('Avşar'),tr('Salur'),tr('Eymür'),tr('Çepni'),tr('Yazır'),tr('Döğer'),tr('Karkın'),tr('Bayat')];
@@ -514,9 +514,9 @@ function draw(){
  RPOS.forEach((r,i)=>{if(Math.abs(r.x-cam.x)<VW/cam.z/2+260&&Math.abs(r.y-cam.y)<VH/cam.z/2+240){g.drawImage(villageSprite(rivalL5(i),rivalSize(i),cag()?rivalEra(i):0,S.rv[i].strat,i),r.x-240,r.y-210,480,340);rivalLife(r,i);}const t=S.taken.includes(i),fs=Math.max(26,11/cam.z);line(r.x+130,r.y+45,r.x+130,r.y-70,5,'#ddd');poly([[r.x+132,r.y-70],[r.x+184,r.y-56],[r.x+132,r.y-40]],t?'#e0a92e':'#8d2f3a');text(rvLabel(i),r.x,r.y-145,fs,t?'#ffd76a':rvKnown(i)?'#fff':'#d8dde6');});
  if(cam.z<.3&&menuStep!=='n7'){text(tr('Köyün'),HOME.x,HOME.y-200,13/cam.z,'#ffe9a8');oval(HOME.x,HOME.y,7/cam.z,7/cam.z,'#ffd76a');}
  document.getElementById('quest').style.visibility=document.getElementById('news').style.visibility=cam.z<.3?'hidden':'';
- if(sn===3){creek(50,'#7fb0c4');}
- for(let i=0;i<150;i++){const x=X0+(i*97+time*38)%(1400-X0),y=cy(x)+((i*13)%34)-17;if(inView(x,y))line(x,y,x+13,y+(cy(x+13)-cy(x)),2,sn===3?'#ffffffcc':'#cfeef388');}
- for(let i=0;i<3;i++){const q=(time*.55+i*.37)%1;if(q<.28){const k=Math.floor(time*.55+i*.37),x=420+(k*263+i*311)%660,a=q/.28,fx=x+a*40,fy=cy(x)-Math.sin(a*Math.PI)*32;fish(fx,fy,(a-.5)*2);oval(x,cy(x),12*(1-a),4*(1-a),'#dff6fa99');}}
+ if(sn===3&&GEOV!==3){creek(50,'#7fb0c4');}
+ for(let i=0;i<150&&GEOV!==3;i++){const x=X0+(i*97+time*38)%(1400-X0),y=cy(x)+((i*13)%34)-17;if(inView(x,y))line(x,y,x+13,y+(cy(x+13)-cy(x)),2,sn===3?'#ffffffcc':'#cfeef388');}
+ for(let i=0;i<3&&GEOV!==3;i++){const q=(time*.55+i*.37)%1;if(q<.28){const k=Math.floor(time*.55+i*.37),x=420+(k*263+i*311)%660,a=q/.28,fx=x+a*40,fy=cy(x)-Math.sin(a*Math.PI)*32;fish(fx,fy,(a-.5)*2);oval(x,cy(x),12*(1-a),4*(1-a),'#dff6fa99');}}
  bridge();
  drawRoads();canalDraw2d();
  if(L5()===1){g.fillStyle='rgba(150,110,50,.09)';g.fillRect(X0,Y0,WW,WH);}
@@ -569,7 +569,7 @@ function draw(){
  folkLabels();
  if(!battle){const m=walkers.find(w=>w.id==='m');if(m)text(lname(),m.x,m.y+18,15,'#ffe9a8');}
  drawGhost();
- if(menuStep==='n7'&&!SEA()){const c=carsiMerkez(),k=1/cam.z;if(c){const r=NG&&NG.home?Math.hypot(NG.home[0]-c[0],NG.home[1]-c[1]):carsiUzak();g.globalAlpha=.7;g.strokeStyle='#ffd23f';g.lineWidth=3*k;g.setLineDash([10*k,9*k]);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;text('🏪 '+tr('Çarşı'),c[0],c[1],15*k,'#ffe9a8');}}
+ if(menuStep==='n7'&&GEOV!==3&&!SEA()){const c=carsiMerkez(),k=1/cam.z;if(c){const r=NG&&NG.home?Math.hypot(NG.home[0]-c[0],NG.home[1]-c[1]):carsiUzak();g.globalAlpha=.7;g.strokeStyle='#ffd23f';g.lineWidth=3*k;g.setLineDash([10*k,9*k]);g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;text('🏪 '+tr('Çarşı'),c[0],c[1],15*k,'#ffe9a8');}}
  if(menuStep==='n7'&&NG&&NG.home){const[hx,hy]=NG.home,ok=!homeOk(hx,hy),k=1/cam.z;g.globalAlpha=.85;g.strokeStyle=ok?'#7dff5a':'#ff4a3a';g.lineWidth=5*k;g.setLineDash([16*k,10*k]);g.beginPath();g.ellipse(hx,hy,560,460,0,0,7);g.stroke();g.setLineDash([]);g.globalAlpha=1;oval(hx,hy,9*k,9*k,ok?'#7dff5a':'#ff4a3a');text(ok?(NG.koy||tr('Köyün')):'✗',hx,hy-24*k,16*k,ok?'#eaffdc':'#ffd0c8');}
  if(battle){
   if(battle.flag){const f=battle.flag;line(f.x,f.y,f.x,f.y-44,4,'#fff');poly([[f.x+2,f.y-44],[f.x+30,f.y-36],[f.x+2,f.y-27]],'#ffd23f');}
@@ -622,7 +622,7 @@ function drawGhost(){
  g.globalAlpha=1;text(nameOf(pick),x,y-(big?66:44),18,ok?'#eaffdc':'#ffd0c8');
 }
 const gimg={};const ghostImg=k=>{if(!gimg[k]){gimg[k]=new Image();gimg[k].src=icon(k);}return gimg[k];};
-const minZ=()=>Math.max(VW/WW,VH/WH);
+const minZ=()=>X1>X0&&GEOV===3&&menuStep==='n7'&&GEOV===3?Math.min(VW/WW,VH/WH)*.92:Math.max(VW/WW,VH/WH);
 // sol simge çubuğu: > ile gizlenir, yeniden basınca görünür; tercih hatırlanır
 function zoomTog(shut){const z=document.getElementById('zoom'),b=document.getElementById('zoomtog');z.classList.toggle('shut',shut);b.setAttribute('aria-expanded',String(!shut));b.setAttribute('aria-label',shut?tr('Simgeleri göster'):tr('Simgeleri gizle'));try{localStorage.setItem('muhtarZoomShut',shut?'1':'0');}catch(e){}}
 try{if(localStorage.getItem('muhtarZoomShut')==='1')zoomTog(true);}catch(e){}
@@ -743,7 +743,7 @@ function rtsBarUp(){const el=$('rtsbar');if(!el)return;const n=battle||S?rtsSele
  else if(rtsBox)h=tr('<span>⬚ Parmağını sürükle: kutudakiler seçilir · birliğe dokun: seç · iki parmak: kaydır</span><button data-act="rtsall">👥 Hepsi</button><button data-act="rts">Kapat</button>');
  if(h!==rtsBarS){rtsBarS=h;el.innerHTML=tkH(h);el.style.display=h?'flex':'none';}const b=$('rtsbtn');if(b)b.classList.toggle('on',rtsBox);}
 // ekran üstü: seçim halkaları, emir işareti, seçim kutusu (2B ve 3B için aynı)
-function rtsOverlay(){if(!S||menuStep)return;canalDraw3d();fogDraw();windDraw();cutMarks();mystDraw();wearDraw();battleOverlay();const sel=rtsSelected();
+function rtsOverlay(){if(S&&menuStep==='n7'&&GEOV===3){hrIsaret();return;}if(!S||menuStep)return;canalDraw3d();fogDraw();windDraw();cutMarks();mystDraw();wearDraw();battleOverlay();const sel=rtsSelected();
  for(const a of sel){const s=scr(a.x,a.y,0);if(!s.ok)continue;g.strokeStyle='#7dff5a';g.lineWidth=2.5;g.beginPath();g.ellipse(s.x,s.y+4,Math.max(10,18*cam.z),Math.max(5,8*cam.z),0,0,7);g.stroke();
   const o=a.ord||(a.tgt&&a.tgt.hp>0?a.tgt:null);if(o){const t=scr(o.x,o.y,0);if(t.ok){g.setLineDash([5,6]);line(s.x,s.y,t.x,t.y,1.5,a.tgt?'#ff8a7a99':'#c8ffb899');g.setLineDash([]);}}}
  if(rtsMark){rtsMark.t+=frameDt;const s=scr(rtsMark.x,rtsMark.y,0),k=rtsMark.t/.8;if(k>=1)rtsMark=null;else if(s.ok){g.globalAlpha=1-k;g.strokeStyle=rtsMark.c;g.lineWidth=3;g.beginPath();g.ellipse(s.x,s.y,10+k*26,5+k*12,0,0,7);g.stroke();g.globalAlpha=1;}}
@@ -976,7 +976,7 @@ function isleWhy(i){const I=ISLES[i];if(!isleOK())return tr('🔬 Ada seferleri 
  if(I[1]==='deniz'){if(!SEA())return tr('Yalnız Kıyı ve takımada haritasında');if(!warships())return tr('Savaş gemisi gerekir');}
  if(I[1]==='hava'&&!(S.mil.ucak||0))return tr('Savaş uçağı gerekir');if(I[1]==='kara'&&!(S.mil.tank||0)&&S.guards<4)return tr('Tank ya da en az 4 asker gerekir');if(S.day<(S.isl.next||0))return tr('Ordu dinleniyor: {0} gün',S.isl.next-S.day);return'';}
 const isleRew=i=>({gold:150+i*120,xp:120+i*60});
-function islePt(){let best=null,bs=-1;for(let x=X0+900;x<X1-900;x+=250)for(let y=Y0+700;y<Y1-500;y+=250){if(!land(x,y)||geoNear(x,y,300)||wetAt(x,y)||Math.abs(x-riverX(y))<400)continue;let dm=Math.hypot(x-HOME.x,y-HOME.y);for(const r of RPOS)dm=Math.min(dm,Math.hypot(x-r.x,y-r.y));if(S.cpos)dm=Math.min(dm,Math.hypot(x-S.cpos[0],y-S.cpos[1]));if(S.camp&&S.camp.alive)dm=Math.min(dm,Math.hypot(x-S.camp.x,y-S.camp.y));if(dm>bs){bs=dm;best={x,y};}}return best||{x:HOME.x+1500,y:HOME.y};}
+function islePt(){let best=null,bs=-1;for(let x=X0+900;x<X1-900;x+=250)for(let y=Y0+700;y<Y1-500;y+=250){if(!land(x,y)||geoNear(x,y,300)||wetAt(x,y)||(GEOV===3?c3Yak(x,y,350)||!sameCont({x,y}):Math.abs(x-riverX(y))<400))continue;let dm=Math.hypot(x-HOME.x,y-HOME.y);for(const r of RPOS)dm=Math.min(dm,Math.hypot(x-r.x,y-r.y));if(S.cpos)dm=Math.min(dm,Math.hypot(x-S.cpos[0],y-S.cpos[1]));if(S.camp&&S.camp.alive)dm=Math.min(dm,Math.hypot(x-S.camp.x,y-S.camp.y));if(dm>bs){bs=dm;best={x,y};}}return best||{x:HOME.x+1500,y:HOME.y};}
 function startIsle(i){const w=isleWhy(i);if(w||battle){say(w||tr('Savaş sürüyor'));return;}const I=ISLES[i];open=false;milOpen=false;undo=null;pick=null;ghost=null;
  if(I[1]==='deniz'){startBattle('sea',I[2]+Math.floor(i/2),undefined,{etype:i>3?'muhrip':'kalyon'});if(battle)battle.isle=i;S.news=tr('🏝 {0} seferi: donanma açıldı!',I[0]);render();return;}
  const at=islePt(),u=[];battle_={rival:undefined};const sc=1+.12*i;
@@ -1030,7 +1030,7 @@ function eventDay(msg){if(S.dec!==null||battle||S.diff===null)return;const c=cal
  if(S.day<25||Math.random()>.015)return;
  const r=Math.random(),pol=profN('itfaiye');
  if(r<.25){S.dec=DFEST.deprem;msg.push(tr('🌋 Deprem!'));}
- else if(r<.45&&HOME.x<1600&&Math.abs(HOME.y-cy(Math.min(HOME.x,1400)))<900){if(pol&&Math.random()<.5)msg.push(tr('🚒 Tulumbacılar çayın taşmasını erken fark etti, sel zararsız geçti.'));else{S.dec=DFEST.sel;msg.push(tr('🌊 Sel!'));}}
+ else if(r<.45&&(GEOV===3?c3Yak(HOME.x,HOME.y,700):HOME.x<1600&&Math.abs(HOME.y-cy(Math.min(HOME.x,1400)))<900)){if(pol&&Math.random()<.5)msg.push(tr('🚒 Tulumbacılar çayın taşmasını erken fark etti, sel zararsız geçti.'));else{S.dec=DFEST.sel;msg.push(tr('🌊 Sel!'));}}
  else if(r<.7&&season()===1){if(pol){S.wood=Math.max(0,S.wood-5);msg.push(tr('🚒 Orman yangını çıktı, itfaiyeciler hemen söndürdü.'));}else{S.dec=DFEST.yangin;msg.push(tr('🔥 Orman yangını!'));}}
  else if(r<.85&&season()===1){S.dec=DFEST.kurak;msg.push(tr('☀️ Kuraklık!'));}
  else{S.dec=DFEST.yol;msg.push(tr('🐫 Uzak kervan!'));}}

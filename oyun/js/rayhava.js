@@ -18,7 +18,7 @@ function ryGun(){if(!krVar())return;for(const[k,q]of Object.entries(krK().yol)){
 // ---------- mağara kampı: dağ dibindeki çete kaya kovuğunda yaşar, orada tutunması kolaydır ----------
 const ryMag=g=>{geoGen();const m=MOUNTS.find(m=>Math.hypot(m.x-g.x,m.y-g.y)<m.r+240);return m||null;};
 // ---------- şelale: suya yakın dağın ön yüzünden dökülür ----------
-let ryS=null,rySK='';function rySel(){geoGen();if(GEOK===rySK&&ryS)return ryS;rySK=GEOK;const L=MOUNTS.filter(m=>m.r>130).map(m=>({m,d:Math.min(...LAKES.map(l=>Math.hypot(l.x-m.x,l.y-m.y)-l.rx),Math.abs(m.x-riverX(m.y)),1e9)})).sort((a,b)=>a.d-b.d).slice(0,3);return ryS=L.map(({m})=>({x:m.x+m.r*.12,y:m.y,m}));}
+let ryS=null,rySK='';function rySel(){geoGen();if(GEOK===rySK&&ryS)return ryS;rySK=GEOK;const L=MOUNTS.filter(m=>m.r>130&&!m.te).map(m=>({m,d:Math.min(...LAKES.map(l=>Math.hypot(l.x-m.x,l.y-m.y)-l.rx),GEOV===3?(q=>q?q.d:1e9)(c3En(m.x,m.y)):Math.abs(m.x-riverX(m.y)),1e9)})).sort((a,b)=>a.d-b.d).slice(0,3);return ryS=L.map(({m})=>({x:m.x+m.r*.12,y:m.y,m}));}
 // ---------- çizim ----------
 const RYM=new Map();
 function ryAg(R,ad,f){let g_=RYM.get(ad);if(!g_){const P=R.KIT.Parts();f(P);g_=P.geo();g_.userData={shared:1};RYM.set(ad,g_);}const m=new R.T.Mesh(g_,R.VC);m.castShadow=m.receiveShadow=true;return m;}

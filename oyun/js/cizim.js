@@ -7,16 +7,16 @@ const cy=x=>1145+Math.sin(x/130)*14; // çayın orta çizgisi
 const riverX=y=>1450+Math.sin(y/260)*90;
 function creek(w,c){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();for(let x=X0-40;x<=1440;x+=20)x<X0?g.moveTo(x,cy(x)):g.lineTo(x,cy(x));g.stroke();}
 // ---- yol ağı: her köyün ana yolu doğrudan Büyük Çarşı'ya gider (oyuncunun köyü de); hiçbir yol başka bir köyün içinden geçmez ----
-let CCK='',CCV=null;const mkPt=()=>{let c=S&&S.cpos;if(!c){const k=HOME.x+','+HOME.y+'|'+RPOS.map(r=>r.x+','+r.y).join(';')+'|'+MAPK+X0;if(k!==CCK){CCK=k;CCV=calcCenter();}c=CCV;}return{x:c[0],y:c[1]+60};};
-const bez=(s,t)=>{const u=1-t;return{x:u*u*s.a.x+2*u*t*s.c.x+t*t*s.b.x,y:u*u*s.a.y+2*u*t*s.c.y+t*t*s.b.y};};
+let CCK='',CCV=null;const mkPt=()=>{let c=GEOV===3?c3Kur().cars:S&&S.cpos;if(!c){const k=HOME.x+','+HOME.y+'|'+RPOS.map(r=>r.x+','+r.y).join(';')+'|'+MAPK+X0;if(k!==CCK){CCK=k;CCV=calcCenter();}c=CCV;}return{x:c[0],y:c[1]+60};};
+const bez=(s,t)=>{if(s.P)return c3Bez(s,t);const u=1-t;return{x:u*u*s.a.x+2*u*t*s.c.x+t*t*s.b.x,y:u*u*s.a.y+2*u*t*s.c.y+t*t*s.b.y};};
 const SPK=new Map();
-function spoke(P){const C=mkPt(),key=Math.round(P.x)+','+Math.round(P.y)+'>'+Math.round(C.x)+','+Math.round(C.y)+'|'+RPOS.length+'|'+GEOK;let s=SPK.get(key);if(s)return s;
+function spoke(P){const C=mkPt(),key=Math.round(P.x)+','+Math.round(P.y)+'>'+Math.round(C.x)+','+Math.round(C.y)+'|'+RPOS.length+'|'+GEOK;let s=SPK.get(key);if(s)return s;if(GEOV===3){s=c3Yol(P,C);if(s){SPK.set(key,s);if(SPK.size>400)SPK.clear();return s;}}
  const dx=C.x-P.x,dy=C.y-P.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,others=[HOME,...RPOS].filter(q=>Math.hypot(q.x-P.x,q.y-P.y)>50);let best=null,bc=1e18;
  for(const b of[0,250,-250,500,-500,800,-800,1200,-1200]){const cand={a:{x:P.x,y:P.y},b:C,c:{x:(P.x+C.x)/2+nx*b,y:(P.y+C.y)/2+ny*b}};let cost=Math.abs(b)*.3,wet=false;
   for(let i=1;i<40;i++){const q=bez(cand,i/40);for(const o of others){const dd=Math.hypot(q.x-o.x,q.y-o.y);if(dd<(o===HOME?750:380))cost+=1e6;else if(o===HOME&&dd<1350)cost+=3e4;}if(geoNear(q.x,q.y,70))cost+=4e5;if(SEA()&&!land(q.x,q.y))cost+=4e5;const w=wetAt(q.x,q.y)&&!inLake(q.x,q.y);if(w&&!wet)cost+=1500;wet=w;}
   if(cost<bc){bc=cost;best=cand;}}
  SPK.set(key,best);if(SPK.size>400)SPK.clear();return best;}
-const spokeLen=s=>{let L=0,p=s.a;for(let i=1;i<=20;i++){const q=bez(s,i/20);L+=Math.hypot(q.x-p.x,q.y-p.y);p=q;}return L;};
+const spokeLen=s=>{if(s.L)return s.L;let L=0,p=s.a;for(let i=1;i<=20;i++){const q=bez(s,i/20);L+=Math.hypot(q.x-p.x,q.y-p.y);p=q;}return L;};
 // köyden komşuya giden yol: köy → çarşı → komşu (t=0 köy, t=1 komşu)
 const roadAt=(r,t)=>{const A=spoke(HOME),Bs=spoke(r),la=spokeLen(A),lb=spokeLen(Bs),k=la/(la+lb||1);return t<=k?bez(A,k?t/k:0):bez(Bs,1-(t-k)/(1-k||1));};
 // yolların suyu geçtiği yerlere köprü
@@ -25,7 +25,7 @@ const roadRange=r=>{let t0=0,t1=1;for(let i=0;i<=200;i++){const p=roadAt(r,i/200
 const RPOS_DEF=RPOS.map(r=>[r.x,r.y]);
 const BRIDGES=[];
 // köyler arası yolun suya değdiği her parça köprüdür: yol çayı yatık geçse ya da kıyısına sarksa da bütün açıklığı kaplar
-function calcBridges(){BRIDGES.length=0;const wR=q=>Math.abs(q.x-riverX(q.y))<50,wC=q=>q.x<1440&&Math.abs(q.y-cy(q.x))<37;
+function calcBridges(){BRIDGES.length=0;const wR=q=>Math.abs(q.x-riverX(q.y))<50,wC=q=>q.x<1440&&Math.abs(q.y-cy(q.x))<37;if(GEOV===3){c3Kopru();return;}
  for(const r of RPOS){const[t0,t1]=roadRange(r),i0=Math.ceil(t0*400),i1=Math.floor(t1*400);let a=-1,c=false;
   for(let i=i0;i<=i1+1;i++){const p=i<=i1?roadAt(r,i/400):null,w=p&&(wR(p)||wC(p));if(w&&a<0){a=i;c=!wR(p);}if(w&&wR(p))c=false;
    if(!w&&a>=0){const A=roadAt(r,Math.max(t0,(a-2)/400)),Bp=roadAt(r,Math.min(t1,(i+1)/400)),L=Math.hypot(Bp.x-A.x,Bp.y-A.y);BRIDGES.push({x:(A.x+Bp.x)/2,y:(A.y+Bp.y)/2,a:Math.atan2(Bp.y-A.y,Bp.x-A.x),L:Math.max(c?120:170,L+24),c});a=-1;}}}
@@ -33,14 +33,14 @@ function calcBridges(){BRIDGES.length=0;const wR=q=>Math.abs(q.x-riverX(q.y))<50
 const nearBridge=x=>BRIDGES.some(b=>b.c&&Math.abs(x-b.x)<b.L/2+20);
 // ---- su: nehir, çay ve dünya haritasında deniz. Köylüler, binek araçlar ve askerler suya girmez; köprüden geçer ----
 const riverOn=(x,y)=>!WORLD||!SEA()||x>X0+4000&&x<X0+13000&&y>-2200&&y<3800;
-const wetAt=(x,y)=>riverOn(x,y)&&Math.abs(x-riverX(y))<47||x<1440&&Math.abs(y-cy(x))<34||SEA()&&landV(x,y)<=0||!!inLake(x,y);
+const wetAt=(x,y)=>GEOV===3?c3Su(x,y):riverOn(x,y)&&Math.abs(x-riverX(y))<47||x<1440&&Math.abs(y-cy(x))<34||SEA()&&landV(x,y)<=0||!!inLake(x,y);
 // köprü: köyler arası yolların köprüleri ve oyuncunun suyun üstünden geçirdiği yollar (yol suyu geçince köprü çizilir)
 function bridged(x,y){if(SEA()&&landV(x,y)<=0)return false;for(const b of BRIDGES){const dx=x-b.x,dy=y-b.y,ca=Math.cos(b.a),sa=Math.sin(b.a);if(Math.abs(dx*ca+dy*sa)<b.L/2+8&&Math.abs(-dx*sa+dy*ca)<30)return true;}for(const r of S.roads)if(segDist(x,y,r)<ROAD[r.t].w/2+6)return true;return false;}
 const dry=(x,y)=>!wetAt(x,y)||bridged(x,y);
 // ---- göller ve dağlar: haritaya göre, köylerden, çarşıdan ve nehirden uzak ----
 let LAKES=[],MOUNTS=[],GEOK='',GEOV=1; // GEOV 2: göller ve dağlar yalnız harita türü + tohumdan; seçim ekranındakiyle oyundaki aynı
 let GEOH=[];// son hesabın değerleri: değişmediyse anahtar metni bile kurulmaz (karede binlerce kez çağrılır)
-function geoGen(){if(GEOV===2&&GEOK&&GEOH[0]===MAPK&&GEOH[1]===MSEED&&GEOH[2]===X0&&GEOH[3]===Y0&&GEOH[4]===X1&&GEOH[5]===Y1&&GEOH[6]===GEOK)return;const key=GEOV===2?MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|v2':MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|'+Math.round(HOME.x)+','+Math.round(HOME.y)+'|'+RPOS.map(r=>Math.round(r.x)+','+Math.round(r.y)).join(';')+'|'+(S&&S.cpos?S.cpos.join(','):'');if(GEOV===2)GEOH=[MAPK,MSEED,X0,Y0,X1,Y1,key];if(key===GEOK)return;GEOK=key;LAKES=[];MOUNTS=[];
+function geoGen(){if(GEOV===3){c3Kur();return;}if(GEOV===2&&GEOK&&GEOH[0]===MAPK&&GEOH[1]===MSEED&&GEOH[2]===X0&&GEOH[3]===Y0&&GEOH[4]===X1&&GEOH[5]===Y1&&GEOH[6]===GEOK)return;const key=GEOV===2?MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|v2':MAPK+'|'+MSEED+'|'+X0+'|'+Y0+'|'+X1+'|'+Y1+'|'+Math.round(HOME.x)+','+Math.round(HOME.y)+'|'+RPOS.map(r=>Math.round(r.x)+','+Math.round(r.y)).join(';')+'|'+(S&&S.cpos?S.cpos.join(','):'');if(GEOV===2)GEOH=[MAPK,MSEED,X0,Y0,X1,Y1,key];if(key===GEOK)return;GEOK=key;LAKES=[];MOUNTS=[];
  let s=(MSEED*7919+13)%233280;const r=()=>(s=(s*9301+49297)%233280)/233280,area=Math.max(1,Math.min(4,WW*WH/4.4e7));
  const hx=HOME.x<1e4?HOME.x:750,hy=HOME.x<1e4?HOME.y:790,cp=S&&S.cpos;
  const ok=(x,y,m)=>x>X0+m+250&&x<X1-m-250&&y>Y0+m+250&&y<Y1-m-250&&(!SEA()||landV(x,y)>.3)&&Math.abs(x-riverX(y))>m+260&&!(x<1440+m&&Math.abs(y-cy(x))<m+240)
@@ -56,19 +56,19 @@ const geoNear=(x,y,m)=>!!(inLake(x,y,m)||onMount(x,y,m));
 calcBridges();
 function roadsReset(){SPK.clear();calcBridges();XKEY='';TD=null;terrain=null;tiles.clear();tilePx=0;OBK='';}
 // balık tutulacak yerler: göl kıyıları, çay, nehir; deniz haritasında kıyı
-function fishSpots(){geoGen();const out=LAKES.map(l=>({x:l.x,y:l.y+l.ry+26,k:'gol',l}));for(let x=X0+400;x<1440;x+=500)out.push({x,y:cy(x)-40,k:'cay'});for(let y=Y0+400;y<Y1-200;y+=600)if(riverOn(riverX(y)-80,y))out.push({x:riverX(y)-80,y,k:'nehir'});if(SEA()){const c=coastPt(HOME.x,HOME.y);out.push({x:c.x,y:c.y,k:'deniz'});}return out.filter(q=>land(q.x,q.y));}
+function fishSpots(){geoGen();if(GEOV===3){const o=[...c3Balik()];if(SEA()){const c=coastPt(HOME.x,HOME.y);if(c&&land(c.x,c.y))o.push({x:c.x,y:c.y,k:'deniz'});else if(c){const l=Math.hypot(HOME.x-c.x,HOME.y-c.y)||1;for(let d=0;d<900;d+=20){const x=c.x+(HOME.x-c.x)/l*d,y=c.y+(HOME.y-c.y)/l*d;if(landV(x,y)>.012){o.push({x,y,k:'deniz'});break;}}}}return o;}const out=LAKES.map(l=>({x:l.x,y:l.y+l.ry+26,k:'gol',l}));for(let x=X0+400;x<1440;x+=500)out.push({x,y:cy(x)-40,k:'cay'});for(let y=Y0+400;y<Y1-200;y+=600)if(riverOn(riverX(y)-80,y))out.push({x:riverX(y)-80,y,k:'nehir'});if(SEA()){const c=coastPt(HOME.x,HOME.y);out.push({x:c.x,y:c.y,k:'deniz'});}return out.filter(q=>land(q.x,q.y));}
 // yaka: nehrin doğusu (E), çayın kuzeyi (N) ya da güneyi (S)
-const zone=(x,y)=>riverOn(x,y)&&x>riverX(y)?'E':y>cy(Math.min(x,1440))?'S':'N';
+const zone=(x,y)=>GEOV===3?c3Zone(x,y):riverOn(x,y)&&x>riverX(y)?'E':y>cy(Math.min(x,1440))?'S':'N';
 let XING=[],XKEY='';
 function crossings(){const key=WORLD+'|'+X0+'|'+BRIDGES.map(b=>Math.round(b.x)+','+Math.round(b.y)).join(';')+'|'+S.roads.map(r=>r.a[0]+','+r.a[1]+','+r.b[0]+','+r.b[1]).join(';');if(key===XKEY)return XING;XKEY=key;XING=[];
  const scan=f=>{let last=null;for(const p of f){if(wetAt(p.x,p.y))continue;const z=zone(p.x,p.y);if(last&&last.z!==z)XING.push({a:last,b:{x:p.x,y:p.y,z}});last={x:p.x,y:p.y,z};}};
  for(const r of S.roads){const d=Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1]),n=Math.max(2,Math.ceil(d/8));scan(Array.from({length:n+1},(_,i)=>({x:r.a[0]+(r.b[0]-r.a[0])*i/n,y:r.a[1]+(r.b[1]-r.a[1])*i/n})));}
  for(const r of RPOS){if(!sameCont(r))continue;const[t0,t1]=roadRange(r);scan(Array.from({length:401},(_,i)=>roadAt(r,t0+(t1-t0)*i/400)));}
  // dünya haritasında nehir haritanın bir yerinde biter: çayın ucundan dolaşılır
- if(!riverOn(1480,cy(1440))){const y=cy(1440);XING.push({a:{x:1480,y:y-70,z:'N'},b:{x:1480,y:y+70,z:'S'}});}
+ if(GEOV!==3&&!riverOn(1480,cy(1440))){const y=cy(1440);XING.push({a:{x:1480,y:y-70,z:'N'},b:{x:1480,y:y+70,z:'S'}});}
  return XING;}
 // o bir yürüyen (x, y; köprüde w.xg tutulur), q hedef. Dönen: şimdi gidilecek nokta; yol yoksa null
-function waterRoute(o,q){
+function waterRoute(o,q){if(GEOV===3)return c3Sonra(o,q);
  if(o.xg){if(Math.hypot(o.xg.x-o.x,o.xg.y-o.y)>5)return o.xg;o.xg=null;}
  const za=zone(o.x,o.y),zb=zone(q.x,q.y);if(za===zb)return q;
  const X=crossings(),hop=(z,to)=>X.flatMap(c=>c.a.z===z&&c.b.z===to?[[c.a,c.b]]:c.b.z===z&&c.a.z===to?[[c.b,c.a]]:[]);
@@ -111,11 +111,11 @@ const REGEN={agac:[6,5],tas:[10,6],maden:[14,6],cevher:[20,8],bakir:[13,6],kalay
 // ---- orman ve açıklık: köyün çevresindeki korular ve kayalar gerçektir, bina kurulamaz; kesildikçe yer açılır, fidanlar haritanın başka yerlerinde biter ----
 const forBox=()=>({x1:HOME.x-1350,x2:HOME.x+1050,y1:HOME.y-1000,y2:HOME.y+950}),clrBox=()=>({x1:HOME.x-810,x2:HOME.x+520,y1:HOME.y-550,y2:HOME.y+510});
 const inB=(x,y,b)=>x>b.x1&&x<b.x2&&y>b.y1&&y<b.y2;
-const woody=(x,y)=>Math.sin(x/290)+Math.cos(y/330)+Math.sin((x+y)/470)>=MAPS[MAPK].gr; // haritanın koru deseni (zemin ağaçlarıyla aynı)
+const woody=(x,y)=>GEOV===3?c3Orman(x,y):Math.sin(x/290)+Math.cos(y/330)+Math.sin((x+y)/470)>=MAPS[MAPK].gr; // haritanın koru deseni (zemin ağaçlarıyla aynı)
 const rvClear=(x,y,r)=>cag()?((x-r.x)/640)**2+((y-r.y)/440)**2<1:((x-r.x)/430)**2+((y-r.y)/300)**2<1; // komşu köyün açıklığı
 function routePts(){const P=[];for(const r of RPOS)if(sameCont(r)&&Math.hypot(r.x-HOME.x,r.y-HOME.y)<9000)for(let i=0;i<=160;i++)P.push(roadAt(r,i/160));return P;}
 const resBox=r=>({x1:r.x1-70,x2:r.x2+70,y1:r.y1-55,y2:r.y2+55});
-function standOk(x,y,rp,ob){return !geoNear(x,y,90)&&x>X0+150&&x<X1-150&&y>Y0+180&&y<Y1-120&&land(x,y)&&!wetAt(x,y)&&!wetAt(x,y+35)&&!wetAt(x,y-35)&&!wetAt(x+55,y)&&!wetAt(x-55,y)&&!(x<1440&&Math.abs(y-cy(x))<90)
+function standOk(x,y,rp,ob){return !geoNear(x,y,90)&&!(GEOV===3&&(c3Yak(x,y,45)||c3Bat(x,y,20)))&&x>X0+150&&x<X1-150&&y>Y0+180&&y<Y1-120&&land(x,y)&&!wetAt(x,y)&&!wetAt(x,y+35)&&!wetAt(x,y-35)&&!wetAt(x+55,y)&&!wetAt(x-55,y)&&!(GEOV!==3&&x<1440&&Math.abs(y-cy(x))<90)
  &&!RPOS.some(r=>rvClear(x,y,r))&&!(S.cpos&&Math.hypot(x-S.cpos[0],y-S.cpos[1])<380)&&!(S.camp&&Math.hypot(x-S.camp.x,y-S.camp.y)<220)&&!rp.some(q=>Math.abs(x-q.x)<85&&Math.abs(y-q.y)<70)
  &&!ob.some(r=>inR(x,y,r))&&!(S.roads||[]).some(r=>r.a&&r.b&&segDist(x,y,r)<70)&&Math.hypot(x-HOME.x,y-HOME.y)>300;}
 function genForest(){const out=[],F=forBox(),C=clrBox(),rp=routePts(),ob=obstacles().map(resBox),R_=Math.random,have=S.res||[],far=(x,y,d)=>!have.some(q=>Math.hypot(q.x-x,q.y-y)<d)&&!out.some(q=>Math.hypot(q.x-x,q.y-y)<d);
@@ -153,8 +153,9 @@ function genRes(only,have){const out=[...(have||[])],base=out.length,R_=Math.ran
  const grove=(t,n,cnt,rad,amt)=>{for(let k=0;k<n;k++){let cx=0,cz=0,tries=0;do{const a=R_()*6.28,d=rad[0]+R_()*(rad[1]-rad[0]);cx=HOME.x+Math.cos(a)*d;cz=HOME.y+Math.sin(a)*d*.8;tries++;}while(!ok(cx,cz)&&tries<80);
   let placed=0;for(let j=0;j<cnt*8&&placed<cnt;j++){const x=cx+(R_()-.5)*230,y=cz+(R_()-.5)*150;if(ok(x,y)){out.push({t,x:Math.round(x),y:Math.round(y),a:amt,m:amt,g:0});placed++;}}}};
  const G=[['tas',2,4,[460,780],30],['maden',1,3,[520,860],40],['cevher',1,2,[620,940],20],['bakir',1,3,[520,880],36],['kalay',1,2,[560,920],32],['komur',1,3,[540,900],40],['altin',1,3,[640,980],30]];
+ const Y3=GEOV===3&&S.yr;if(Y3)for(const a of G){if(a[0]==='tas'){a[4]=Math.round(a[4]*(.8+Y3.mad/160));continue;}const z=Y3.mad/100;a[2]=z>.6?a[2]+1:z<.25?Math.max(1,a[2]-1):a[2];a[3]=[a[3][0]*(1.25-.3*z),a[3][1]*(1.4-.45*z)];a[4]=Math.round(a[4]*(.62+.75*z));}
  for(const a of G)if(!only||only.includes(a[0]))grove(...a);
- if(!only||only.includes('dag')){geoGen();const T=['maden','bakir','kalay','komur','altin','cevher'];MOUNTS.forEach((m,i)=>{if(i%2)return;const t=T[Math.abs(i/2+Math.floor(m.x/97))%T.length];let put=0;for(let k=0;k<16&&put<2;k++){const a=k*.4,x=m.x+Math.cos(a)*(m.r*1.15+60),y=m.y+Math.sin(a)*(m.r*.7+50);if(land(x,y)&&!wetAt(x,y)&&!onMount(x,y,25)&&!out.some(n=>Math.hypot(n.x-x,n.y-y)<60)){out.push({t,x:Math.round(x),y:Math.round(y),a:50,m:50,g:0,dag:1});put++;}}});}
+ if(GEOV===3&&(!only||only.includes('dag'))){for(const q of c3Kur().kay)if(Math.hypot(q.x-HOME.x,q.y-HOME.y)>330&&!RPOS.some(r=>Math.hypot(q.x-r.x,q.y-r.y)<330)&&!out.some(n=>Math.hypot(n.x-q.x,n.y-q.y)<60))out.push({t:q.t,x:q.x,y:q.y,a:q.a,m:q.a,g:0,dag:1});}else if(!only||only.includes('dag')){geoGen();const T=['maden','bakir','kalay','komur','altin','cevher'];MOUNTS.forEach((m,i)=>{if(i%2)return;const t=T[Math.abs(i/2+Math.floor(m.x/97))%T.length];let put=0;for(let k=0;k<16&&put<2;k++){const a=k*.4,x=m.x+Math.cos(a)*(m.r*1.15+60),y=m.y+Math.sin(a)*(m.r*.7+50);if(land(x,y)&&!wetAt(x,y)&&!onMount(x,y,25)&&!out.some(n=>Math.hypot(n.x-x,n.y-y)<60)){out.push({t,x:Math.round(x),y:Math.round(y),a:50,m:50,g:0,dag:1});put++;}}});}
  if(!only){S.res=out;out.push(...genForest());S.forest=1;}return have?out.slice(base):out;}
 // t türünden, p yakınındaki olgun kaynaklardan n birim al; alınanı döndür
 function takeRes(t,n,p,rad){let got=0;const L=S.res.filter(q=>q.t===t&&q.g===0&&q.a>0&&!(typeof korumada!=='undefined'&&korumada(q))&&(!p||Math.hypot(q.x-p.x,q.y-p.y)<rad)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
@@ -390,7 +391,9 @@ const MAPS={
  nehir:{n:tr('Nehir vadisi'),e:'🏞️',d:tr('Dengeli: nehir, çayır ve seyrek koru.'),tm:1,gr:.1,fm:1,rm:1,base:'#678b43',bc:null},
  orman:{n:tr('Sık orman'),e:'🌲',d:tr('Yoğun ağaçlık, az tarla alanı; saklanacak yer çok.'),tm:2.3,gr:-.7,fm:.55,rm:1,base:'#4f7a3a',bc:['90,140,60','56,96,40','110,120,64','70,112,48']},
  deniz:{n:tr('Kıyı ve takımada'),e:'🌊',d:tr('Tek denizli harita: geniş kıyı, adalar, liman, gemiler ve deniz savaşları.'),tm:1,gr:.15,fm:1,rm:1,base:'#6f9147',bc:null,sea:1},
- bozkir:{n:tr('Bozkır'),e:'🌾',d:tr('Açık ova: ağaç az, tarla alanı geniş, taşlık.'),tm:.18,gr:.7,fm:1.5,rm:1.8,base:'#9a9a55',bc:['170,160,84','140,140,70','186,170,96','126,132,64']}};
+ bozkir:{n:tr('Bozkır'),e:'🌾',d:tr('Açık ova: ağaç az, tarla alanı geniş, taşlık.'),tm:.18,gr:.7,fm:1.5,rm:1.8,base:'#9a9a55',bc:['170,160,84','140,140,70','186,170,96','126,132,64']},
+ // yalnız 3. sürüm haritalarda (js/cografya.js)
+ dag:{n:'',e:'',d:'',v3:1,tm:.9,gr:.2,fm:.7,rm:1.7,base:'#6d8446',bc:['128,140,86','92,112,62','150,140,96','104,122,66']},ova:{n:'',e:'',d:'',v3:1,tm:.55,gr:.4,fm:1.4,rm:.6,base:'#789a48',bc:['146,170,84','108,140,60','164,164,86','120,148,64']},karma:{n:'',e:'',d:'',v3:1,tm:1,gr:.1,fm:1,rm:1.1,base:'#698c45',bc:null}};
 const applyMap=(k,sd)=>{MAPK=MAPS[k]?k:'nehir';MSEED=sd||11;};
 let terrain=null,TD=null,NOPROPS=false; // NOPROPS: 3D zemini boyanırken ağaç ve kaya çizilmez (3D'de gerçek model olurlar)
 const TB=512,TSB=.3,tiles=new Map(),TILE_BUDGET=10e6;let tilePx=0;
@@ -399,10 +402,10 @@ const BC=['126,160,72','74,112,48','150,140,80','90,128,55'],FC=[['#c9a84e','#a8
 const yolda=(x,y)=>typeof yolUstu!=='undefined'&&!!S&&S.diff!==null&&(yolUstu(x,y)||!!S.gv&&S.gv.Y.some(q=>q.ag&&Math.abs(q.x-x)<q.ag+22&&Math.abs(q.y-y)<q.ag+12)||!!S.yl&&S.yl.L.some(q=>Math.abs(q.x-x)<560&&Math.abs(q.y-y)<440&&q.yer.some(p=>Math.abs(p[0]-x)<62&&Math.abs(p[1]-y)<56))); // kervan yolunun üstünde ağaç, kaya olmaz (js/yer.js)
 function genTerrain(){
  seed=MSEED;const MP=MAPS[MAPK],T={blobs:[],grass:[],peb:[],flo:[],fields:[],trees:[],rocks:[]};
- geoGen();const rx=()=>X0+R()*WW,ry=()=>Y0+R()*WH,wet=(x,y,m)=>Math.abs(x-riverX(y))<55+m||x<1440&&Math.abs(y-cy(x))<39+m||!!inLake(x,y,m)||!!onMount(x,y,m*.5);
+ geoGen();const rx=()=>X0+R()*WW,ry=()=>Y0+R()*WH,wet=(x,y,m)=>GEOV===3?c3Yak(x,y,m+7)||!!inLake(x,y,m)||!!onMount(x,y,m*.5)||c3Bat(x,y,m-12):Math.abs(x-riverX(y))<55+m||x<1440&&Math.abs(y-cy(x))<39+m||!!inLake(x,y,m)||!!onMount(x,y,m*.5);
  for(let i=0;i<6500;i++){const x=rx(),y=ry();T.blobs.push([x,y,40+R()*120,i%4]);}
  for(let i=0;i<90000;i++){const x=rx(),y=ry();T.grass.push([x,y,R()*4-2,-3-R()*5,i%2]);}
- for(let i=0;i<500;i++){const x=X0+R()*(1400-X0),y=cy(x)+(i%2?1:-1)*(34+R()*9);T.peb.push([x,y,3+R()*5,2+R()*3,i%3?'#9a958a':'#7d7563']);}
+ for(let i=0;i<500&&GEOV!==3;i++){const x=X0+R()*(1400-X0),y=cy(x)+(i%2?1:-1)*(34+R()*9);T.peb.push([x,y,3+R()*5,2+R()*3,i%3?'#9a958a':'#7d7563']);}
  for(let i=0;i<13000;i++){const x=rx(),y=ry();if(wet(x,y,8))continue;T.flo.push([x,y,1.8+R()*2.8,1.2+R()*2,i%9?'#7d7563':['#f2e86d','#fff','#d96b9a'][i%3]]);}
  const roads=[];for(const r of RPOS)if(sameCont(r)&&Math.hypot(r.x-HOME.x,r.y-HOME.y)<9000)for(let i=0;i<=160;i++)roads.push(roadAt(r,i/160));
  // sahipsiz tarla yok: köy dışındaki boş araziler koru ve kayalıktır (kayalıklar ağaçların arasında küme küme)
@@ -413,8 +416,8 @@ function genTerrain(){
  const trees=[];
  for(let i=0;i<(WORLD?60000:26000)*Math.max(1,MP.tm)&&trees.length<(WORLD?12000:8000)*MP.tm;i++){const x=rx(),y=ry();if(!land(x,y))continue;
   if(inB(x,y,forBox()))continue; // köyün çevresindeki korular gerçek (S.res), zemine çizilmez
-  if(Math.sin(x/290)+Math.cos(y/330)+Math.sin((x+y)/470)<MP.gr&&R()>.04)continue; // korular ve çayırlar
-  if(wet(x,y,40)||x<1440&&y>cy(x)&&y<cy(x)+120)continue;
+  if(!woody(x,y)&&R()>.04)continue; // korular ve çayırlar
+  if(wet(x,y,40)||GEOV!==3&&x<1440&&y>cy(x)&&y<cy(x)+120)continue;
   if(RPOS.some(r=>rvClear(x,y,r))||fields.some(f=>x>f[0]-20&&x<f[0]+f[2]+20&&y>f[1]-10&&y<f[1]+f[3]+40))continue;
   if(roads.some(p=>Math.abs(x-p.x)<60&&Math.abs(y-p.y)<80))continue;
   trees.push([x,y,i]);}
@@ -433,7 +436,7 @@ function paintTerrain(rc){
  for(const k of pick('blobs')){const[x,y,r,c]=T.blobs[k],q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+BCm[c]+',.45)');q.addColorStop(1,'rgba('+BCm[c]+',0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
  const gl=pick('grass');g.lineWidth=1.5;g.lineCap='round';
  for(const p of[0,1]){g.strokeStyle=p?'#8fb357aa':'#41662eaa';g.beginPath();for(const k of gl){const t=T.grass[k];if(t[4]!==p)continue;g.moveTo(t[0],t[1]);g.lineTo(t[0]+t[2],t[1]+t[3]);}g.stroke();}
- if(NOPROPS){natWater(rc);}else{
+ if(NOPROPS||GEOV===3){natWater(rc);}else{
  const river=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();for(let y=Y0-40;y<=Y1+40;y+=30)y<Y0?g.moveTo(riverX(y),y):g.lineTo(riverX(y),y);g.stroke();};
  if(!WORLD||!SEA()){river(108,'#a89668');river(84,'#3f7f8f');river(52,'#35708a');river(3,'#a9d8e033');}else{g.save();g.beginPath();g.rect(X0+4000,-2200,9000,6000);g.clip();river(108,'#a89668');river(84,'#3f7f8f');river(52,'#35708a');g.restore();}
  creek(78,'#a89668');creek(60,'#4a93a0');creek(34,'#3a7d92');
@@ -450,8 +453,8 @@ function paintTerrain(rc){
   const top={x:q.x,y:q.y-q.h},L={x:q.x-q.r,y:q.y+q.r*.3},Rr={x:q.x+q.r,y:q.y+q.r*.3},M={x:q.x+q.r*.1,y:q.y+q.r*.35};
   poly([[L.x,L.y],[top.x,top.y],[M.x,M.y]],'#9a9078');poly([[M.x,M.y],[top.x,top.y],[Rr.x,Rr.y]],'#6f6652');
   if(q.h>200){const s=.3;poly([[top.x+(L.x-top.x)*s,top.y+(L.y-top.y)*s],[top.x,top.y],[top.x+(M.x-top.x)*s,top.y+(M.y-top.y)*s]],'#f4f6f8');poly([[top.x+(M.x-top.x)*s,top.y+(M.y-top.y)*s],[top.x,top.y],[top.x+(Rr.x-top.x)*s,top.y+(Rr.y-top.y)*s]],'#cfd8de');}}
- for(const k of pick('peb')){const[x,y,a,b,c]=T.peb[k];if(NOPROPS&&Math.abs(x-riverX(y))<75)continue;oval(x,y,a,b,c);}
- {const sp=[];if(RPOS.length&&HOME.x<1e4)sp.push([spoke(HOME),520]);for(const r of RPOS)if(sameCont(r))sp.push([spoke(r),240]);
+ for(const k of pick('peb')){const[x,y,a,b,c]=T.peb[k];if(GEOV!==3&&NOPROPS&&Math.abs(x-riverX(y))<75)continue;oval(x,y,a,b,c);}
+ {const sp=[];if(RPOS.length&&HOME.x<9e4)sp.push([spoke(HOME),520]);for(const r of RPOS)if(sameCont(r))sp.push([spoke(r),240]);
   for(const[w,c]of[[42,'#8d7449'],[32,'#b0925f']])for(const[s,cut]of sp){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();let st=false;for(let i=0;i<=90;i++){const q=bez(s,i/90);if(!st&&Math.hypot(q.x-s.a.x,q.y-s.a.y)<cut)continue;st?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y);st=true;}g.stroke();}}
  bridge();
  for(const k of pick('flo')){const[x,y,a,b,c]=T.flo[k];oval(x,y,a,b,c);}
@@ -462,18 +465,18 @@ function paintTerrain(rc){
 }
 // 3B zemin: genişliği değişen, kıvrımlı kıyılı akarsu; kademeli kumsal ve deniz derinliği
 let SEAC=null,SEAK='';
-function natWater(rc){const vr=(t,p)=>1+.17*Math.sin(t*.0093+p)+.1*Math.sin(t*.0231+p*2.3)+.05*Math.sin(t*.061+p*3.1);
+function natWater(rc){if(GEOV===3)c3Boya(rc);const vr=(t,p)=>1+.17*Math.sin(t*.0093+p)+.1*Math.sin(t*.0231+p*2.3)+.05*Math.sin(t*.061+p*3.1);
  const band=(pt,t0,t1,w,col,p)=>{g.fillStyle=col;g.beginPath();for(let t=t0;t<=t1;t+=14){const q=pt(t,-w*vr(t,p));t===t0?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);}for(let t=t1;t>=t0;t-=14){const q=pt(t,w*vr(t,p+1.7));g.lineTo(q[0],q[1]);}g.closePath();g.fill();};
  const rv=(y,o)=>[riverX(y)+o,y],ck=(x,o)=>[x,cy(x)+o];let xe=1440;for(let x=300;x<1460;x+=14)if(x>=riverX(cy(x))){xe=x;break;}
  const wsea=WORLD&&SEA(),R_=(w,col)=>{if(wsea){g.save();g.beginPath();g.rect(X0+4000,-2200,9000,6000);g.clip();}band(rv,Y0-40,Y1+40,w,col,.6);if(wsea)g.restore();},C_=(w,col)=>band(ck,X0-42,xe,w,col,2.1);
- for(const[a,b,col]of[[72,56,'#7d8a4c66'],[62,47,'#a39567aa'],[55,41,'#b7a57c'],[49,35.5,'#94855c'],[45.5,32.5,'#6f7a62'],...Array.from({length:15},(_,i)=>{const t=i/14,m=(p,q)=>Math.round(p+(q-p)*Math.pow(t,.8));return[43-t*33,30.5-t*26,'rgb('+m(92,40)+','+m(150,96)+','+m(162,124)+')'];})]){C_(b,col);R_(a,col);}
- if(!SEA())return;const st=26,k=MSEED+'|'+X0+'|'+WW+'|'+HOME.x+','+HOME.y;if(SEAK!==k){SEAK=k;const nx=Math.min(700,Math.ceil(WW/st)),ny=Math.min(700,Math.ceil(WH/st)),c_=mk(nx,ny),x=c_.getContext('2d'),im=x.createImageData(nx,ny),L=[[-.45,20,66,96],[-.2,38,98,130],[-.07,58,140,158],[0,98,182,184],[.012,150,176,150],[.03,214,196,148],[.06,220,203,156]];
+ for(const[a,b,col]of[[72,56,'#7d8a4c66'],[62,47,'#a39567aa'],[55,41,'#b7a57c'],[49,35.5,'#94855c'],[45.5,32.5,'#6f7a62'],...Array.from({length:15},(_,i)=>{const t=i/14,m=(p,q)=>Math.round(p+(q-p)*Math.pow(t,.8));return[43-t*33,30.5-t*26,'rgb('+m(92,40)+','+m(150,96)+','+m(162,124)+')'];})]){if(GEOV===3)break;C_(b,col);R_(a,col);}
+ if(!SEA())return;const st=26,k=MAPK+C3P.sek+GEOV+'|'+MSEED+'|'+X0+'|'+WW+'|'+HOME.x+','+HOME.y;if(SEAK!==k){SEAK=k;const nx=Math.min(700,Math.ceil(WW/st)),ny=Math.min(700,Math.ceil(WH/st)),c_=mk(nx,ny),x=c_.getContext('2d'),im=x.createImageData(nx,ny),L=[[-.45,20,66,96],[-.2,38,98,130],[-.07,58,140,158],[0,98,182,184],[.012,150,176,150],[.03,214,196,148],[.06,220,203,156]];
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=X0+(i+.5)*WW/nx,Y=Y0+(j+.5)*WH/ny,v=landV(X,Y)+.012*Math.sin(X*.021+Y*.013)+.008*Math.sin(X*.05-Y*.04),o=(j*nx+i)*4;let q=0;while(q<L.length-2&&v>L[q+1][0])q++;const a=L[q],b=L[q+1],t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0])));for(let z=0;z<3;z++)im.data[o+z]=a[z+1]+(b[z+1]-a[z+1])*t;im.data[o+3]=v>.12?0:v>.06?255*(1-(v-.06)/.06):255;}
   x.putImageData(im,0,0);SEAC=c_;}
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(SEAC,X0,Y0,WW,WH);}
 // yolda yeni yapı yeri açılınca: 3D'de yalnız oradaki ağaç ve kayalar kalkar, bütün arazi yeniden kurulmaz (telefonda takılırdı)
 function araziKes(){terrain=null;tiles.clear();tilePx=0;if(!TD||!(window.R3&&R3.agacKes&&R3.active())){TD=null;return;}let n=0;for(const t of TD.trees)if(t[3]&&yolda(t[0],t[1])){t[3]=0;n++;}for(const t of TD.rocks)if(t[2]&&yolda(t[0],t[1])){t[2]=0;n++;}if(!R3.agacKes(n))TD=null;}
-function buildTerrain(){TGEN++;TD=genTerrain();const ts=WORLD?.1:TSB;terrain=mk(Math.round(WW*ts),Math.round(WH*ts));const old=g;g=terrain.getContext('2d');g.scale(ts,ts);g.translate(-X0,-Y0);paintTerrain(null);g=old;}
+function buildTerrain(){TGEN++;TD=genTerrain();const ts=WORLD||GEOV===3?.1:TSB;terrain=mk(Math.round(WW*ts),Math.round(WH*ts));const old=g;g=terrain.getContext('2d');g.scale(ts,ts);g.translate(-X0,-Y0);paintTerrain(null);g=old;}
 function renderTile(i,j,s){const x0=X0+i*TB-2,y0=Y0+j*TB-2,n=Math.ceil((TB+4)*s),c=mk(n,n),old=g;g=c.getContext('2d');g.scale(n/(TB+4),n/(TB+4));g.translate(-x0,-y0);paintTerrain([x0,y0,x0+TB+4,y0+TB+4]);g=old;
  const t={c,px:n*n};tiles.set(i+','+j+','+s,t);tilePx+=t.px;return t;}
 // Görünen zemin bir arka plan tuvaline çizilir (bütün grafik ayarlarında); kamera, zoom, ekran ya da karolar değişmedikçe her karede tek resim basılır.
@@ -503,10 +506,10 @@ const villageCache=new Map();
 // komşu köyler zamanla büyür: çağ ve geçen günlerle ev sayısı artar
 const RDEF=[[-70,-85],[75,-60],[-150,-15],[-85,15],[75,0],[150,50],[0,80],[-160,60],[140,-45],[-55,95],[-150,-95],[160,-110],[190,100],[-195,105]],RSPOT=new Map(),RMAX={orman:16,nehir:18,bozkir:20};
 // komşu köyün ev yerleri: önce karakterine göre düzen, sonra çevreye doğru; suya düşen yerler atlanır (en az eski 14 yer kalır)
-function rivalSpots(i){const r=RPOS[i],st=S.rv[i].strat,key=i+':'+st+':'+r.x+','+r.y+':'+MAPK;if(RSPOT.has(key))return RSPOT.get(key);
+function rivalSpots(i){const r=RPOS[i],st=S.rv[i].strat,key=i+':'+st+':'+r.x+','+r.y+':'+MAPK+GEOV+MSEED;if(RSPOT.has(key))return RSPOT.get(key);
  const base=RLAY[st]||RDEF,ext=[];for(let y=-140;y<=110;y+=50)for(let x=-185;x<=185;x+=62){if(Math.abs(x)<70&&Math.abs(y)<55)continue;if(base.some(([a,b])=>Math.hypot(a-x,b-y)<56))continue;ext.push([x,y]);}
  ext.sort((a,b)=>Math.hypot(a[0],a[1]*1.5)-Math.hypot(b[0],b[1]*1.5));
- const okP=([dx,dy])=>{const x=r.x+dx,y=r.y+dy;return land(x,y)&&!wetAt(x,y)&&!wetAt(x,y+25)&&!wetAt(x+30,y)&&!wetAt(x-30,y)&&!(x<1440&&Math.abs(y-cy(x))<60);},all=[...base,...ext],f=all.filter(okP);
+ const okP=([dx,dy])=>{const x=r.x+dx,y=r.y+dy;return land(x,y)&&!wetAt(x,y)&&!wetAt(x,y+25)&&!wetAt(x+30,y)&&!wetAt(x-30,y)&&!(GEOV===3&&(onMount(x,y,30)||c3Yak(x,y,22)))&&!(GEOV!==3&&x<1440&&Math.abs(y-cy(x))<60);},all=[...base,...ext],f=all.filter(okP);
  if(f.length<14)f.push(...all.filter(p=>!okP(p)).slice(0,14-f.length));if(RSPOT.size>60)RSPOT.clear();RSPOT.set(key,f);return f;}
 const rivalSize=i=>Math.min(RMAX[MAPK]||18,rivalSpots(i).length,Math.max(3,S.rv[i].ev));
 const rivalPop=i=>S.rv[i].pop;
@@ -687,10 +690,10 @@ function barrier(x,y){oval(x+4,y+10,30,7,'#0004');for(const s of [-20,0,20]){lin
 function dog(x,y,d){g.save();g.translate(x,y);g.scale(d,1);oval(3,9,13,3.5,'#0004');for(const a of [-8,-4,4,8])line(a,0,a,9,3,'#b08a55');oval(0,-2,12,7,'#d9b77e');oval(11,-8,6,5.5,'#d9b77e');oval(14,-6,4,3,'#3b2e22');poly([[7,-11],[9,-17],[12,-12]],'#3b2e22');line(-11,-4,-16,-11,3,'#d9b77e');g.restore();}
 // ---- köyün yeri: oyuncu seçer; zemin, yollar ve köprüler buna göre kurulur ----
 function setHome(x,y){HOME.x=x;HOME.y=y;VIEW.x=x;VIEW.y=y-65;calcBridges();terrain=null;TD=null;tiles.clear();tilePx=0;}
-const creekFar0=()=>HOME.x>1350||Math.abs(HOME.y-cy(Math.min(HOME.x,1340)))>700;
+const creekFar0=()=>GEOV===3||HOME.x>1350||Math.abs(HOME.y-cy(Math.min(HOME.x,1340)))>700;
 let FNK='',FNV=null;function fishNear(){const k=GEOK+'|'+HOME.x+','+HOME.y;if(k!==FNK){FNK=k;let b=null,bd=1e9;for(const q of fishSpots()){const d=Math.hypot(q.x-HOME.x,q.y-HOME.y);if(d<bd){bd=d;b=q;}}FNV=b&&bd<2600?b:null;}return FNV;}
 const creekFar=()=>creekFar0()&&!fishNear();
-function homeOk(x,y){if(GEOV===2){if(onMount(x,y,600))return tr('Dağ çok yakın: başka yer seç');if(inLake(x,y,330))return tr('Gölün içine ya da tam kıyısına köy kurulmaz: biraz geri çekil');}else if(geoNear(x,y,650))return tr('Göl ya da dağ çok yakın: başka yer seç');if(SEA()&&[[0,0],[700,0],[-700,0],[0,600],[0,-600]].some(([a,b])=>landV(x+a,y+b)<.06))return tr('Denize çok yakın: karada bir yer seç');if(x<X0+900||x>X1-700||y<Y0+700||y>Y1-600)return tr('Haritanın kenarına çok yakın');if(Math.abs(x-riverX(y))<420)return tr('Nehrin üstüne köy kurulmaz');if(menuStep==='n7'&&!SEA()){const c=carsiMerkez();if(c&&Math.hypot(x-c[0],y-c[1])<carsiUzak())return tr('Burası çarşı meydanı: köyler çevresine kurulur, biraz uzaklaş');}
+function homeOk(x,y){if(GEOV===3){const D=c3Deger(Math.round(x),Math.round(y));return D.d?'':D.E[0];}if(GEOV===2){if(onMount(x,y,600))return tr('Dağ çok yakın: başka yer seç');if(inLake(x,y,330))return tr('Gölün içine ya da tam kıyısına köy kurulmaz: biraz geri çekil');}else if(geoNear(x,y,650))return tr('Göl ya da dağ çok yakın: başka yer seç');if(SEA()&&[[0,0],[700,0],[-700,0],[0,600],[0,-600]].some(([a,b])=>landV(x+a,y+b)<.06))return tr('Denize çok yakın: karada bir yer seç');if(x<X0+900||x>X1-700||y<Y0+700||y>Y1-600)return tr('Haritanın kenarına çok yakın');if(Math.abs(x-riverX(y))<420)return tr('Nehrin üstüne köy kurulmaz');if(menuStep==='n7'&&!SEA()){const c=carsiMerkez();if(c&&Math.hypot(x-c[0],y-c[1])<carsiUzak())return tr('Burası çarşı meydanı: köyler çevresine kurulur, biraz uzaklaş');}
  if(x<1500&&Math.abs(y-cy(x))<260)return tr('Çayın üstüne köy kurulmaz');const k=RPOS.findIndex(r=>Math.hypot(x-r.x,y-r.y)<1000);if(k>=0)return tr('{0} köyüne çok yakın',rname(k));return'';}
 function homeNote(x,y){const n=[];if(!(x>1350||Math.abs(y-cy(Math.min(x,1340)))>700))n.push(tr('🐟 çaya yakın: balıkçılık var'));else n.push(tr('🪓 çaydan uzak: balıkçı yerine oduncu çalışır'));
  if(Math.abs(x-riverX(y))<900)n.push(tr('🌊 nehir kenarı'));return n.join(' · ');}
@@ -723,10 +726,10 @@ function drawTitle(){const W=VW,H=VH,t=time,nw=NG&&menuStep&&menuStep[0]==='n',K
  const s=Math.max(2,Math.min(5.5,H/78)),lx=L0+fw*.8,ly=H*.9-16*s;
  g.globalAlpha=.35;oval(lx,ly+16*s,16*s,4*s,'#ffcf6a');g.globalAlpha=1;leader(lx,ly,s,0,LK);}
 function startNew(){// 1 eklenti bu fonksiyonda birleşti
-const startNew$0=()=>{GEOV=2;MSZ=NG.msize||'orta';RCNT=+NG.rn||0;setWorld(NG.mode);applyMap(NG.map,NG.mseed);const D_=DIFF[NG.diff],H=NG.home||[750,790],SL=NG.slot||[1,2,3].find(k=>!slotRead(k))||0;pickStash=null;setHome(H[0],H[1]);const RP=genRivals();setRivals(RP);S=fresh();S.geo=2;S.eraDay=1;S.msize=NG.msize||'orta';S.map=NG.map||'nehir';S.mseed=NG.mseed||11;S.slot=SL;S.home=H;S.rpos=RP;S.rcnt=RCNT;S.cpos=carsiYeri();roadsReset();devNorm();{const dx=H[0]-750,dy=H[1]-790,mv=a=>[a[0]+dx,a[1]+dy];S.well=mv(S.well);S.oven=mv(S.oven);S.hall=mv(S.hall);S.m=mv(S.m);S.p=S.p.map(mv);}S.diff=NG.diff;S.food=D_.food;S.wood=D_.wood;S.gold=D_.gold+(NG.kok==='tuccar'?40:0);S.raid=D_.first;S.koy=NG.koy;S.mname=NG.mu;S.reg=NG.reg;S.kok=NG.kok;S.mode=NG.mode;S.look={...NG.look};if(NG.mode==='cag'){S.b[1]='ates';S.age[1]=0;}S.ulke=NG.ulke||tr('Anadolu');S.atk=kab()?pickAtk():null;applyMode();delete icons.muhtar;delete gimg.muhtar;
+const startNew$0=()=>{GEOV=NG.gv===3?3:2;c3Ayar(NG);MSZ=NG.msize||'orta';RCNT=+NG.rn||0;setWorld(NG.mode);applyMap(NG.map,NG.mseed);if(GEOV===3){if(!NG.home)NG.home=suggestHome();c3Tohumla(1);}const D_=DIFF[NG.diff],H=NG.home||[750,790],SL=NG.slot||[1,2,3].find(k=>!slotRead(k))||0;pickStash=null;setHome(H[0],H[1]);const RP=genRivals();setRivals(RP);S=fresh();S.geo=GEOV;if(GEOV===3){S.sek=C3P.sek;S.kay=C3P.kay;}S.eraDay=1;S.msize=NG.msize||'orta';S.map=NG.map||'nehir';S.mseed=NG.mseed||11;S.slot=SL;S.home=H;S.rpos=RP;S.rcnt=RCNT;S.cpos=carsiYeri();roadsReset();devNorm();{const dx=H[0]-750,dy=H[1]-790,mv=a=>[a[0]+dx,a[1]+dy];S.well=mv(S.well);S.oven=mv(S.oven);S.hall=mv(S.hall);S.m=mv(S.m);S.p=S.p.map(mv);}S.diff=NG.diff;S.food=D_.food;S.wood=D_.wood;S.gold=D_.gold+(NG.kok==='tuccar'?40:0);S.raid=D_.first;S.koy=NG.koy;S.mname=NG.mu;S.reg=NG.reg;S.kok=NG.kok;S.mode=NG.mode;S.look={...NG.look};if(NG.mode==='cag'){S.b[1]='ates';S.age[1]=0;}S.ulke=NG.ulke||tr('Anadolu');S.atk=kab()?pickAtk():null;applyMode();delete icons.muhtar;delete gimg.muhtar;
  S.news=cag()?tr('🔥 {0} klanı bir mağaranın önünde, ateşin başında toplandı. Şef {1}, önce av kampı ve toplayıcı çalılığı kur; yırtıcılar {2}. günde gelecek. Yolculuk uzun: mağaradan yıldızlara.',S.koy,S.mname,D_.first):kab()?tr('{0} boyunun obasına hoş geldin, {1}! {2} topraklarında on boy var; hepsini tek bayrak altında topla. İlk akın {3}. günde: önce bekçi kulübesi kur.',S.koy,lname(),S.ulke,D_.first):tr('{0} köyüne hoş geldin, {1}! {2}, {3}: {4} İlk baskın {5}. günde: önce bekçi kulübesi kur.',S.koy,lname(),S.ulke,BOLGE[S.reg].n,BOLGE[S.reg].d,D_.first);
  {const k=RPOS.map((r,i)=>[Math.hypot(r.x-HOME.x,r.y-HOME.y),i]).sort((a,b)=>a[0]-b[0])[0][1];S.news+=tr(' En yakın komşun {0}{1}.',rname(k),kab()?tr(' boyu'):'');}
- if(NG.fog!==false)fogInit();S.res=genRes();S.wild=genWild();S.camp=genCamp();S.tas=0;S.maden=0;S.cevher=0;S.bakir=0;S.komur=0;S.kalay=0;S.rv.forEach(v=>{v.guards=Math.max(2,S.guards);v.pop=Math.max(v.pop,Math.min(S.pop,8));});devNorm();resetView();resumed=true;menuStep=null;renderMenu();focus(VIEW,homeZ());save();render();sfx('win');goFull();};
+ if(NG.fog!==false)fogInit();c3Yerles();S.res=genRes();S.wild=genWild();S.camp=genCamp();c3Tohumla(0);S.tas=0;S.maden=0;S.cevher=0;S.bakir=0;S.komur=0;S.kalay=0;S.rv.forEach(v=>{v.guards=Math.max(2,S.guards);v.pop=Math.max(v.pop,Math.min(S.pop,8));});devNorm();resetView();resumed=true;menuStep=null;renderMenu();focus(VIEW,homeZ());save();render();sfx('win');goFull();};
 const startNew$1=()=>{const r=startNew$0(...arguments);if(S){devNorm();ttInit();}return r;};
 return startNew$1(...arguments);}
 function menuClick(d){

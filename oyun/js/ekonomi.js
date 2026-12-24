@@ -107,7 +107,7 @@ let saveT=0,saveDirty=false;const SAVE_DELAY=2500;
 function save(){if(!S)return;saveDirty=true;if(!saveT)saveT=setTimeout(saveFlush,SAVE_DELAY);}
 function saveCancel(){clearTimeout(saveT);saveT=0;saveDirty=false;}
 function saveFlush(){clearTimeout(saveT);saveT=0;if(!S)return;saveDirty=false;saveWrite();}
-function saveWrite(){if(window.CVKUR||S&&S.cevrim)return;/* ortak dünya tek kişilik kayda yazmaz */sync();if(S.diff!==null){S.savedAt=Date.now();S.dayT=dayT;}const js=JSON.stringify(S);try{localStorage.setItem(KEY,js)}catch(e){}modeSave(js);
+function saveWrite(){if(window.CVKUR||S&&S.cevrim||pickStash&&'S0'in pickStash)return;/* ortak dünya tek kişilik kayda yazmaz */sync();if(S.diff!==null){S.savedAt=Date.now();S.dayT=dayT;}const js=JSON.stringify(S);try{localStorage.setItem(KEY,js)}catch(e){}modeSave(js);
  if(S.diff!==null&&S.slot>0){try{localStorage.setItem('muhtarSlot'+S.slot,'{"t":'+S.savedAt+',"koy":'+JSON.stringify(S.koy||tr('Köy'))+',"day":'+S.day+',"S":'+js+'}');if(typeof yedekAl!=='undefined')yedekAl(js);}catch(e){if(typeof kayitHata!=='undefined')kayitHata(e);}}
  if(typeof cloudSave==='function')cloudSave(false);if(typeof mpPush==='function')mpPush(false);}
 // uygulama kapanınca, arka plana geçince ya da ekran kilitlenince o anki hâl kaydedilir
@@ -623,7 +623,7 @@ function drawRoads(){
  }
  // suyu geçen yollara köprü
  for(const r of S.roads){const d=roadLen(r);if(!d)continue;const n=Math.ceil(d/14),ux=(r.b[0]-r.a[0])/d,uy=(r.b[1]-r.a[1])/d,w=ROAD[r.t].w/2+5;
-  for(let i=0;i<=n;i++){const x=r.a[0]+ux*d*i/n,y=r.a[1]+uy*d*i/n;if(Math.abs(x-riverX(y))<52||x<1440&&Math.abs(y-cy(x))<38){line(x-uy*w,y+ux*w,x+uy*w,y-ux*w,11,'#a97f4a');line(x-uy*w,y+ux*w,x-uy*(w+1),y+ux*(w+1),7,'#4a3120');line(x+uy*w,y-ux*w,x+uy*(w+1),y-ux*(w+1),7,'#4a3120');}}}
+  for(let i=0;i<=n;i++){const x=r.a[0]+ux*d*i/n,y=r.a[1]+uy*d*i/n;if(GEOV===3?c3Yak(x,y,4):Math.abs(x-riverX(y))<52||x<1440&&Math.abs(y-cy(x))<38){line(x-uy*w,y+ux*w,x+uy*w,y-ux*w,11,'#a97f4a');line(x-uy*w,y+ux*w,x-uy*(w+1),y+ux*(w+1),7,'#4a3120');line(x+uy*w,y-ux*w,x+uy*(w+1),y-ux*(w+1),7,'#4a3120');}}}
 }
 // ---- köy işleri: herkesin bir görevi var ----
 const ROLES={kervan:[tr('Kervancı'),tr('kervanla yola çıkıyor'),'#8a5a2e'],ozan:[tr('Ozan'),tr('saz çalıp türkü söylüyor'),'#7a2230'],harita:[tr('Haritacı'),tr('köyü ölçüp planlıyor'),'#3f6e9c'],yazilim:[tr('Yazılımcı'),tr('bilgisayar başında'),'#2f3d5c'],astronot:[tr('Astronot'),tr('uzay eğitiminde'),'#eeeeec'],sifaci:[tr('Şifacı'),tr('köylüleri iyileştiriyor'),'#eeeeec'],zanaat:[tr('Zanaatkâr'),tr('tezgâhında çalışıyor'),'#8a6a4a'],katip:[tr('Kâtip'),tr('yazı yazıyor, ders veriyor'),'#5a4a7a'],tamirci:[tr('Teknisyen'),tr('araç onarıyor'),'#4a5a6a'],asevi:[tr('Aşçı'),tr('aşevinde yemek pişiriyor'),'#c9c0ae'],lokanta:[tr('Aşçı'),tr('lokantada yemek pişiriyor'),'#eeeeec'],av:[tr('Avcı köylü'),tr('av peşinde'),'#6d5a3a'],bakirocak:[tr('Bakırcı'),tr('bakır çıkarıyor'),'#8a5a3a'],kalayocak:[tr('Kalaycı'),tr('kalay çıkarıyor'),'#7f8488'],komurocak:[tr('Kömürcü'),tr('kömür çıkarıyor'),'#3a3a3e'],altinocak:[tr('Altıncı'),tr('altın arıyor'),'#9a7a2a'],tasocak:[tr('Taşçı'),tr('taş kırıyor'),'#7d7a72'],madenocak:[tr('Madenci'),tr('maden çıkarıyor'),'#5a4a3e'],cevherocak:[tr('Cevherci'),tr('değerli taş arıyor'),'#4a6a8a'],korucu:[tr('Bekçi'),tr('nöbet tutuyor'),'#5c7040'],atli:[tr('Süvari'),tr('at üstünde devriyede'),'#6b4a2a'],tarla:[tr('Çiftçi'),tr('tarlada çalışıyor'),'#a8503a'],bostan:[tr('Bostancı'),tr('sebze suluyor'),'#3f8468'],meyve:[tr('Bahçıvan'),tr('meyve topluyor'),'#b3872f'],ahir:[tr('Hayvan bakıcısı'),tr('hayvanları besliyor'),'#3f6e9c'],pazar:[tr('Pazarcı'),tr('tezgâhta satış yapıyor'),'#7a5290'],oduncu:[tr('Oduncu'),tr('odun kesiyor'),'#8a5a30'],topla:[tr('Odun toplayıcı'),tr('ormandan odun taşıyor'),'#6d6a45'],firin:[tr('Aşçı'),tr('tandırda yemek pişiriyor'),'#b08a9a'],degirmen:[tr('Değirmenci'),tr('un öğütüyor'),'#8d8676'],ekmek:[tr('Fırıncı'),tr('ekmek pişiriyor'),'#c9c0ae'],coban:[tr('Çoban'),tr('sürü güdüyor'),'#7a6a4a'],rencber:[tr('Rençber'),tr('toprağı çapalıyor'),'#a8503a'],baltaci:[tr('Oduncu baba'),tr('odun kesiyor'),'#8a5a30'],arici:[tr('Arıcı'),tr('bal topluyor'),'#c9a23a'],demirci:[tr('Demirci'),tr('demir dövüyor'),'#4f4a46'],davulcu:[tr('Davulcu'),tr('davul çalıyor'),'#a8323a'],kazici:[tr('Hendek kazıcı'),tr('hendek işinde'),'#8a6a4a'],mandira:[tr('Peynirci'),tr('peynir yapıyor'),'#4a7d9a'],citci:[tr('Çit ustası'),tr('çit işinde'),'#5a6a7a'],avci:[tr('Avcı'),tr('av kolluyor'),'#6d5a3a'],muhtar:[tr('Muhtar'),tr('köyü yönetiyor'),'#7a2230'],istek:[tr('Dertli köylü'),tr('muhtarı bekliyor'),'#b0703a'],balik:[tr('Balıkçı'),tr('çayda balık tutuyor'),'#4f6f8a'],su:[tr('Su taşıyıcı'),tr('kuyudan su taşıyor'),'#3d7d94']};
@@ -789,12 +789,12 @@ const GEO={ic:{dry:1.35,flood:.4,cold:1.2,snow:.25,sea:0,sumW:.75,t:tr('Yaz kura
  dogu:{dry:.8,flood:.6,cold:1.6,snow:.6,sea:0,sumW:1,t:tr('Kış çok sert: soğukta fazladan erzak ve odun gider, karda yollar kapanır. Yayla hayvancılığı güçlü.')},
  trakya:{dry:.9,flood:.8,cold:1,snow:.2,sea:.4,sumW:.9,t:tr('Geniş ovada buğday çok bereketli; orman az, odunu idareli kullan.')},
  guneydogu:{dry:1.5,flood:.3,cold:.7,snow:0,sea:0,sumW:.7,t:tr('Sıcak ve verimli; ama yaz kuraklığı en sert burada: sulamasız tarla kurur.')}};
-const geoR=()=>GEO[S.reg]||GEO.ic;
+const geoR=()=>c3Geo(GEO[S.reg]||GEO.ic);
 // harita türünün sürekli etkisi (üretim çarpanı, yapım süresi, av)
-const MAPMUL={nehir:{bugday:1.1,sebze:1.1,meyve:1.05,balik:1.1},orman:{odun:1.25,et:1.25,bal:1.15,bugday:.9,sebze:.95},deniz:{balik:1.3,meyve:1.05},bozkir:{sut:1.2,yumurta:1.15,et:1.1,odun:.8,bugday:1.05}};
-const MAPT={nehir:tr('Nehir vadisi: tarla ve bostan %10 fazla, balık bol; nehir taşımacılığı ticaret getirir.'),orman:tr('Sık orman: odun ve av %25 fazla, tarla biraz az; yapım biraz yavaş, yırtıcı çok.'),deniz:tr('Kıyı ve takımada: balık %30 fazla, liman ve deniz ticareti.'),bozkır:'',bozkir:tr('Bozkır: süt, yumurta ve et fazla (otlak); odun az; açık arazide yapım hızlı.')};
-const mapMul=k=>(MAPMUL[MAPK]||{})[k]||1;
-const buildGeo=()=>(MAPK==='orman'?1.12:MAPK==='bozkir'?.9:1)*(S&&S.reg==='kara'?1.08:S&&S.reg==='dogu'&&season()===3?1.15:1);
+const MAPMUL={nehir:{bugday:1.1,sebze:1.1,meyve:1.05,balik:1.1},orman:{odun:1.25,et:1.25,bal:1.15,bugday:.9,sebze:.95},deniz:{balik:1.3,meyve:1.05},bozkir:{sut:1.2,yumurta:1.15,et:1.1,odun:.8,bugday:1.05},dag:{sut:1.1,bal:1.1,bugday:.92,sebze:.95},ova:{bugday:1.12,sebze:1.05,odun:.92},karma:{}};
+const MAPT={dag:tr('Dağlık: maden ve doğal savunma; tarla az, yollar geçitlerden geçer.'),ova:tr('Geniş ova: buğday bereketli; doğal savunma zayıf.'),karma:tr('Karma coğrafya: her tür arazi bir arada.'),nehir:tr('Nehir vadisi: tarla ve bostan %10 fazla, balık bol; nehir taşımacılığı ticaret getirir.'),orman:tr('Sık orman: odun ve av %25 fazla, tarla biraz az; yapım biraz yavaş, yırtıcı çok.'),deniz:tr('Kıyı ve takımada: balık %30 fazla, liman ve deniz ticareti.'),bozkır:'',bozkir:tr('Bozkır: süt, yumurta ve et fazla (otlak); odun az; açık arazide yapım hızlı.')};
+const mapMul=k=>((MAPMUL[MAPK]||{})[k]||1)*c3Carp(k)*(GEOV===3&&SEA()&&k==='balik'?1.15:1);
+const buildGeo=()=>c3Insa()*(MAPK==='orman'?1.12:MAPK==='bozkir'?.9:1)*(S&&S.reg==='kara'?1.08:S&&S.reg==='dogu'&&season()===3?1.15:1);
 const dryNow=()=>S.wx==='kurak'||season()===1&&geoR().dry>=1.2&&S.wx==='gunes';
 const geoSnow=()=>['kar','tipi'].includes(S.wx)&&Math.random()<geoR().snow*2;
 function geoDay(msg){if(S.diff===null)return;const G=geoR(),sn=season();S.geoD??={flood:0,snow:0,sea:0,cold:0};
@@ -810,7 +810,7 @@ function geoDay(msg){if(S.diff===null)return;const G=geoR(),sn=season();S.geoD??
  // kar yolları kapar
  if(['kar','tipi'].includes(S.wx)&&G.snow>=.5&&Math.random()<.4){S.geoD.snow++;msg.push(tr('❄️ Kar yolları kapadı: bugün kervan ve elçi yürümüyor.'));}
  // deniz ticareti: kıyı bölgeleri ve kıyı haritası, çarşı/pazar varsa
- {const sea=G.sea+(MAPK==='deniz'?1:0)+(MAPK==='nehir'?.3:0);if(sea>0&&count('pazar')&&sn!==3){const g_=Math.round(sea*(1+count('pazar'))*(1+(S.ships||[]).length*.3));S.gold+=g_;S.geoD.sea+=g_;}}
+ {const sea=G.sea+(MAPK==='deniz'?1:0)+(GEOV!==3&&MAPK==='nehir'?.3:0);if(sea>0&&count('pazar')&&sn!==3){const g_=Math.round(sea*(1+count('pazar'))*(1+(S.ships||[]).length*.3));S.gold+=g_;S.geoD.sea+=g_;}}
  // yaz kuraklığı: sulamasız ve kuyusuz tarlalar kurur, hayvanlar susar
  if(sn===1&&S.wx==='kurak'&&G.dry>=1.2&&!rsHas('sulama')&&!count('kuyu')&&!count('cesme')&&Math.random()<.3)msg.push(tr('☀️ {0} yazı kavuruyor: kuyu kaz, sulama kanalı araştır; yoksa hasat yarıya iner.',BOLGE[S.reg].n));}
 function geoInfo(){const G=geoR(),D=S.geoD||{};return tr('<b>🗺 Bölge ve arazi:</b> {0} {1}: {2} {3} <small>Harita tohumu #{4}.</small>{5}',(BOLGE[S.reg]||BOLGE.ic).e,(BOLGE[S.reg]||BOLGE.ic).n,G.t,MAPT[MAPK]||'',MSEED,D.flood||D.sea||D.cold?tr('<br><small>Bu oyunda: {0}</small>',[D.flood?D.flood+' sel':'',D.sea?tr('deniz/nehir ticaretinden {0} altın',D.sea):'',D.cold?tr('kış soğuğuna {0} erzak',D.cold):''].filter(Boolean).join(' · ')):'');}
@@ -920,7 +920,7 @@ PROF.kasif=[1,[[1,tr('İzci')],[4,tr('Kâşif')],[8,tr('Araştırma gezgini')]],
 ROLES.kasif=[tr('Kâşif'),tr('keşfe çıkıyor'),'#6a7a3a'];ROLES.ocak=[tr('Madenci'),tr('damarı işliyor'),'#6f5a4a'];
 // ---- balık stoku: avlanan balık azalır, ilkbaharda çoğalır ----
 const fishMul=()=>{const s=S&&S.fstk;return s==null?1:Math.max(.25,Math.min(1.15,s/60));};
-function fishStockDay(msg){S.fstk??=80;const catchN=fishers()+(S.asg||[]).filter(a=>a.j==='f:balik').length+S.x.filter(e=>e.k==='balikci').length,cap=100+(MAPK==='deniz'?60:0)+LAKES.length*10;
+function fishStockDay(msg){S.fstk??=80;const catchN=fishers()+(S.asg||[]).filter(a=>a.j==='f:balik').length+S.x.filter(e=>e.k==='balikci').length,cap=100+(SEA()?60:0)+LAKES.length*10;
  const r=season()===0?.16:season()===3?.04:.09;S.fstk=Math.max(5,Math.min(cap,S.fstk+r*S.fstk*(1-S.fstk/cap)-catchN*.6));
  if(S.fstk<30&&Math.random()<.25)msg.push(tr('🐟 Sularda balık azaldı (stok %{0}): balıkçıları bir süre başka işe ver, ilkbaharda çoğalır.',Math.round(S.fstk)));}
 // ---- susuzluk: kurak günde kuyu, çeşme ya da sulama yoksa ahır hayvanları az verir; yaban sürüleri suya göçer ----
@@ -942,7 +942,7 @@ let CNK='',CNL=[];
 function canals(){const k=S.b.length+'|'+S.p.map(q=>q.join(',')).join(';')+'|'+rsHas('sulama')+rsHas('sebeke')+'|'+GEOK;if(k===CNK)return CNL;CNK=k;CNL=[];
  const src=[...S.b.map((b,i)=>b==='kuyu'||b==='cesme'?slot(i):null).filter(Boolean)];
  if(rsHas('sulama'))S.b.forEach((b,i)=>{if(!['tarla','bostan','meyve'].includes(b))return;const q=slot(i);let best=null,bd=1e9;const tryP=(x,y)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<bd&&zone(x,y)===zone(q.x,q.y)){bd=d;best={x,y};}};
-  if(q.x<1440)tryP(q.x,cy(q.x)+(q.y>cy(q.x)?40:-40));if(riverOn(q.x,q.y))tryP(riverX(q.y)+(q.x>riverX(q.y)?55:-55),q.y);for(const l of LAKES){const a=Math.atan2(q.y-l.y,q.x-l.x);tryP(l.x+Math.cos(a)*(l.rx+8),l.y+Math.sin(a)*(l.ry+8));}for(const w of src)tryP(w.x,w.y+20);
+  if(GEOV===3){const n=c3Sahil(q.x,q.y,1);if(n)tryP(n.x,n.y);}else if(q.x<1440)tryP(q.x,cy(q.x)+(q.y>cy(q.x)?40:-40));if(GEOV!==3&&riverOn(q.x,q.y))tryP(riverX(q.y)+(q.x>riverX(q.y)?55:-55),q.y);for(const l of LAKES){const a=Math.atan2(q.y-l.y,q.x-l.x);tryP(l.x+Math.cos(a)*(l.rx+8),l.y+Math.sin(a)*(l.ry+8));}for(const w of src)tryP(w.x,w.y+20);
   if(best&&bd<900)CNL.push({t:'k',a:best,b:{x:q.x,y:q.y}});});
  if(rsHas('sebeke')&&src.length)S.b.forEach((b,i)=>{if(b!=='ev'&&b!=='mezra')return;const q=slot(i);let w=null,bd=1e9;for(const s_ of src){const d=Math.hypot(s_.x-q.x,s_.y-q.y);if(d<bd){bd=d;w=s_;}}if(w&&bd<1200)CNL.push({t:'b',a:{x:w.x,y:w.y+10},b:{x:q.x,y:q.y+30}});});
  return CNL;}

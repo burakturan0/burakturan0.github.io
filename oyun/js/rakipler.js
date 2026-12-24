@@ -201,7 +201,7 @@ function tug(x,y){line(x,y,x,y-110,3.5,'#5d4127');oval(x,y-113,4.5,4.5,'#e8c455'
 
 // ---- komşu köyler oyuncu yerleştikten sonra kurulur: zayıflar yakına, güçlüler uzağa ----
 function setRivals(arr){RPOS.splice(0,RPOS.length,...arr.map(([x,y])=>({x,y})));calcBridges();terrain=null;TD=null;tiles.clear();tilePx=0;}
-function genRivals(){const Z=MSIZES[MSZ]||MSIZES.dunya;if(Z.R||!SEA())return ringRivals(Z);return genRivalsOld();}
+function genRivals(){if(GEOV===3)return c3Sirala();const Z=MSIZES[MSZ]||MSIZES.dunya;if(Z.R||!SEA())return ringRivals(Z);return genRivalsOld();}
 // komşular senin çevrene eşit açılarla dizilir; zayıflar biraz daha yakın, güçlüler biraz daha uzak
 function ringRivals(Z){const n=RIVALS.length,R=(WORLD?1.6:1)*(Z.R||2800),ok=(x,y,out)=>x>X0+500&&x<X1-500&&y>Y0+450&&y<Y1-450&&Math.hypot(x-HOME.x,y-HOME.y)>1100&&!(GEOV===2&&(inLake(x,y,420)||onMount(x,y,480)))&&Math.abs(x-riverX(y))>=380&&!(x<1500&&Math.abs(y-cy(x))<260)&&!out.some(r=>Math.hypot(x-r[0],y-r[1])<(WORLD?1400:850))&&(!SEA()||![[0,0],[400,0],[-400,0],[0,300],[0,-300]].some(([a,b])=>landV(x+a,y+b)<.05));
  let best=SEA()?[]:carsiHalka(n,ok)||[];for(let t=0;t<60&&best.length<n;t++){const a0=Math.random()*6.283,out=[];
@@ -216,8 +216,8 @@ function genRivalsOld(){let out=[],gap=1150;
  out.sort((a,b)=>Math.hypot(a[0]-HOME.x,a[1]-HOME.y)-Math.hypot(b[0]-HOME.x,b[1]-HOME.y));
  const ord=RIVALS.map((_,i)=>i).sort((a,b)=>RIVALS[a][1]-RIVALS[b][1]),res=[];ord.forEach((ri,k)=>res[ri]=out[k]||RPOS_DEF[ri%RPOS_DEF.length].map((v,j)=>v+(ri>=10?(j?900:1200)*(ri%5):0)));return res;}
 let pickStash=null;
-function enterPick(){if(pickStash)return;GEOV=2;applyMap(NG&&NG.map,NG&&NG.mseed);pickStash={h:[HOME.x,HOME.y],r:RPOS.map(r=>[r.x,r.y]),z:MSZ};MSZ=(NG&&NG.msize)||'orta';setWorld(NG&&NG.mode);setRivals([]);setHome(1e5,1e5);} // boş, el değmemiş harita
-function leavePick(){if(!pickStash)return;GEOV=(S&&S.geo)||1;MSZ=pickStash.z;setWorld(S&&S.mode);setHome(...pickStash.h);setRivals(pickStash.r);pickStash=null;}
+function enterPick(){if(pickStash)return;GEOV=NG&&NG.gv===3?3:2;c3Ayar(NG);applyMap(NG&&NG.map,NG&&NG.mseed);pickStash={h:[HOME.x,HOME.y],r:RPOS.map(r=>[r.x,r.y]),z:MSZ};MSZ=(NG&&NG.msize)||'orta';if(GEOV===3)RCNT=+NG.rn||0;setWorld(NG&&NG.mode);setHome(1e5,1e5);setRivals(GEOV===3?c3Kur().kom:[]);} // boş, el değmemiş harita
+function leavePick(){if(!pickStash)return;GEOV=(S&&S.geo)||1;c3Ayar(S||{});applyMap(S&&S.map,S&&S.mseed);RCNT=(S&&S.rcnt)||0;MSZ=pickStash.z;setWorld(S&&S.mode);setHome(...pickStash.h);setRivals(pickStash.r);pickStash=null;}
 
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 const fsCan=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
@@ -227,7 +227,7 @@ function goFull(force){try{const el=document.documentElement,lock=()=>{try{scree
  const r=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;if(r&&r.then)r.then(lock).catch(()=>{});else lock();}catch(e){}}
 function toggleFull(){if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}else goFull(true);}
 addEventListener('fullscreenchange',()=>{setTimeout(fit,60);render();});addEventListener('webkitfullscreenchange',()=>{setTimeout(fit,60);render();});
-function newGameDraft(){NG={fog:fogOn0,msize:'orta',map:'nehir',mseed:1+Math.floor(Math.random()*900000),mode:'cag',koy:pickR(CAGADI),mu:pickR(BEY_E),ulke:tr('Anadolu'),look:{...LOOK0,bas:'bork'},reg:'ic',kok:'ciftci',diff:'orta',home:null,slot:0};menuStep='n1';}
+function newGameDraft(){NG={fog:fogOn0,msize:'orta',map:'nehir',mseed:1+Math.floor(Math.random()*900000),mode:'cag',koy:pickR(CAGADI),mu:pickR(BEY_E),ulke:tr('Anadolu'),look:{...LOOK0,bas:'bork'},reg:'ic',kok:'ciftci',diff:'orta',home:null,slot:0,gv:/v3/.test(location.hash)?3:2,sek:'kita',kay:'dengeli'};menuStep='n1';}
 // biçim ya da cinsiyet değişince, oyuncunun yazmadığı (hazır) adlar yeni duruma uyar
 function fixNames(){if([...KOYADI,...OBAADI,...CAGADI].includes(NG.koy)&&!koyList(NG.mode).includes(NG.koy))NG.koy=pickR(koyList(NG.mode));const nl=nameList(NG.mode,NG.look.g);if(ALLN.includes(NG.mu)&&!nl.includes(NG.mu))NG.mu=pickR(nl);}
 function lookClick(v){const[k,x]=v.split(':'),L=NG.look;

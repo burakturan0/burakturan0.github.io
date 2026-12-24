@@ -7,8 +7,8 @@ const kvAd=k=>k==='ev'?tr('Ev'):k==='hall'?tr('Yönetim yapısı'):B[k]?B[k].n:(
 const kvAcik=()=>cag()&&typeof DON!=='undefined',kvLog=(v,t)=>{(v.log??=[]).unshift([S.day,t]);if(v.log.length>14)v.log.length=14;};
 // coğrafya: kıyı, dağ, orman ya da ova; üretimi ve hangi yapının kurulacağını etkiler
 const KVG=new Map();
-function kvGeo(i){const r=RPOS[i];if(!r)return'ova';const key=i+':'+r.x+','+r.y+':'+MAPK;let g_=KVG.get(key);if(g_)return g_;let su=0;for(let a=0;a<12;a++)for(const q of[420,700]){const x=r.x+Math.cos(a*.524)*q,y=r.y+Math.sin(a*.524)*q;if(wetAt(x,y)||!land(x,y))su++;}
- const dag=MOUNTS.some(m=>Math.hypot(m.x-r.x,m.y-r.y)<m.r+900);g_=su>=5?'kiyi':dag?'dag':MAPK==='orman'||((i*7+Math.round(r.x))%3===0)?'orman':'ova';if(KVG.size>90)KVG.clear();KVG.set(key,g_);return g_;}
+function kvGeo(i){const r=RPOS[i];if(!r)return'ova';const key=i+':'+r.x+','+r.y+':'+MAPK+(GEOV===3?C3P.sek+MSEED:'');let g_=KVG.get(key);if(g_)return g_;let su=0;for(let a=0;a<12;a++)for(const q of[420,700]){const x=r.x+Math.cos(a*.524)*q,y=r.y+Math.sin(a*.524)*q;if(wetAt(x,y)||!land(x,y))su++;}
+ const dag=MOUNTS.some(m=>!m.te&&Math.hypot(m.x-r.x,m.y-r.y)<m.r+(GEOV===3?760:900));g_=su>=5?'kiyi':dag?'dag':GEOV===3?(c3KomDeger(i).orm>55?'orman':'ova'):MAPK==='orman'||((i*7+Math.round(r.x))%3===0)?'orman':'ova';if(KVG.size>90)KVG.clear();KVG.set(key,g_);return g_;}
 const KVGN={kiyi:['🌊',tr('kıyı')],dag:['⛰️',tr('dağ eteği')],orman:['🌲',tr('orman')],ova:['🌾',tr('ova')]};
 const kvYer=i=>{const r=RPOS[i];return KV_YER.filter(([a,b])=>{const x=r.x+a,y=r.y+b;return land(x,y)&&!wetAt(x,y)&&!wetAt(x+50,y)&&!wetAt(x-50,y)&&!wetAt(x,y+40)&&Math.hypot(x-HOME.x,y-HOME.y)>620&&RPOS.every((q,j)=>j===i||Math.hypot(q.x-x,q.y-y)>380);});};
 const kvEvMax=i=>Math.min(RMAX[MAPK]||18,rivalSpots(i).length),kvKap=v=>4+(v.don>=8?1:0)+(v.don>=11?2:0)+(v.don>=14?2:0)+(v.don>=20?2:0),kvCap=v=>6+v.ev*kvKap(v),kvEm=v=>1+.12*(v.don-1);
