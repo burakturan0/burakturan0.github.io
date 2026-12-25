@@ -158,18 +158,25 @@ const startBattle$0=(kind,n,rival,o)=>{
  focus(!home?{x:at.x,y:at.y+40}:side?{x:mid+(side===1?120:-120),y:midY}:{x:mid,y:(top+bx.y2)/2},home?.55:.75);
   let helpN=0;for(const ai of (S.ally||[])){if(S.taken.includes(ai)||ai===rival||!S.rv[ai])continue;const k=Math.min(3,Math.ceil((S.rv[ai].guards||0)/4));for(let j=0;j<k;j++){const x=home?bx.x1+50+(helpN%6)*40:at.x-120+(helpN%6)*50,y=home?bx.y2-10-Math.floor(helpN/6)*30:at.y+330+Math.floor(helpN/6)*30,a=unit(0,j%2?'avci':'korucu',x,y);a.ally=ai;u.push(a);helpN++;}}
  for(const a of u)if(!dry(a.x,a.y)){const q=dryNear(a);a.x=q.x;a.y=q.y;}
+ /* düzen: düşman geldiği yönden sıralı girer; akında bizimkiler de sıraya geçer (elle yerleştirilen köy savunması yerinde kalır) */{const D=u.filter(a=>a.side===1),o=D.reduce((q,a)=>[q[0]+a.x/D.length,q[1]+a.y/D.length],[0,0]);if(D.length){const hx=home?(bx.x1+bx.x2)/2:at.x,hy=home?midY:at.y+250,L=Math.hypot(hx-o[0],hy-o[1])||1;savasDuzen(D,o[0],o[1],(hx-o[0])/L,(hy-o[1])/L);}if(!home)savasDuzen(u.filter(a=>!a.side&&a.ally===undefined),at.x,at.y+235,0,-1);}
  battle={kind,rival,u,flag:null,t:0,nara:0,used:false,shots:[],n};sfx('horn');if(helpN)say(tr('🤝 {0} müttefik askeri yardıma geldi',helpN));
 };
 const startBattle$1=(kind,n,rival,o)=>{const r=startBattle$0(kind,n,rival,o);const W=battle;if(!W||kind==='sea')return r;W.rep={rear:0,flank:0,charge:0,rout:0,rally:0,routE:0,notes:[]};
  if(kind==='raid'&&rival!=null){const c=supplyCost(rival);if(S.food>=c){S.food-=c;W.rep.notes.push(tr('🍞 {0} erzak sefere taşındı',c));}else{const had=S.food;S.food=0;for(const a of W.u)if(!a.side&&a.mor<999)a.mor-=20;W.rep.notes.push(tr('🍞 Erzak yetmedi ({0}/{1}): askerler aç, moral düştü',had,c));}
   if(season()===3){for(const a of W.u)if(!a.side&&a.mor<999){a.mor-=10;a.hp*=.9;}W.rep.notes.push(tr('❄️ Kış seferi askeri yıprattı'));}}
  if(kind==='def'&&count('sur'))for(const a of W.u)if(!a.side&&a.mor<999)a.mor=Math.min(100,a.mor+10);
+ /* akıncı uzun yoldan gelir: savaşa dinlenmiş girmez (sıralı saldırının getirdiği üstünlüğü dengeler) */if(kind==='def'){const y=70;for(const a of W.u)if(a.side&&a.speed>0){a.st=y;a.hp*=1-(100-y)*.0016;}}
  for(const a of W.u)a.mor0=a.mor;return r;};
 return startBattle$1(...arguments);}
 function nara(){// 1 eklenti bu fonksiyonda birleşti
 const nara$0=()=>{if(!battle||battle.used)return;battle.used=true;battle.nara=6;render();};
 const nara$1=()=>{if(battle&&!battle.used)for(const a of battle.u)if(!a.side&&a.hp>0&&a.mor<999){a.mor=Math.min(100,a.mor+25);a.flee=0;}return nara$0();};
 return nara$1(...arguments);}
+// düzen: önde piyade, arkada okçu, kanatlarda süvari, en geride önder. (x,y) hattın ortası, (dx,dy) düşmana bakan yön
+function savasDuzen(L,x,y,dx,dy,gen){const px=-dy,py=dx,p=[],o=[],s=[],m=[];for(const u of L)(u.type==='muhtar'||u.type==='reis'?m:u.type==='atli'||u.type==='kurt'?s:u.speed<=0||u.type==='ucak'||u.type==='dron'?[]:isRanged(u)?o:p).push(u);const g_=gen||9;
+ const koy=(A,ger,ar)=>A.forEach((u,i)=>{const k=i%g_,r=Math.floor(i/g_),n=Math.min(g_,A.length-r*g_),q=(k-(n-1)/2)*ar,z=ger+r*30;u.x=x-dx*z+px*q;u.y=y-dy*z*.75+py*q;});
+ koy(p,0,36);const ar=p.length?Math.ceil(p.length/g_)*30+26:0;koy(o,ar,38);const en=Math.min(g_,Math.max(p.length,o.length,1))*18+46;s.forEach((u,i)=>{const q=(i%2?1:-1)*(en+(i>>1)*34);u.x=x-dx*10+px*q;u.y=y-dy*10+py*q;});m.forEach((u,i)=>{const z=ar+(o.length?Math.ceil(o.length/g_)*30:0)+34;u.x=x-dx*z+px*(i-(m.length-1)/2)*44;u.y=y-dy*z*.75+py*(i-(m.length-1)/2)*44;});
+ for(const u of[...p,...o,...s,...m]){const b=dry(u.x,u.y)&&(typeof yerBos==='undefined'||yerBos(u.x,u.y))?null:typeof yerBul==='undefined'?dryNear(u):yerBul(u.x,u.y,0);if(b){u.x=b.x;u.y=b.y;}u.sx=u.x;u.sy=u.y;}}
 function step(dt){// 1 eklenti bu fonksiyonda birleşti
 const step$0=(dt)=>{
  const W=battle;W.t+=dt;W.nara-=dt;
@@ -189,8 +196,10 @@ const step$0=(dt)=>{
    if(a.ord){const f=Math.hypot(a.ord.x-a.x,a.ord.y-a.y);if(f>8){gx=a.ord.x;gy=a.ord.y;go=true;}else{a.post=a.ord;a.ord=null;go=false;}}
    else if(a.tgt){gx=t.x;gy=t.y;go=d>range;}
    else if(a.post){if(d<230+range&&!W.hold){gx=t.x;gy=t.y;go=d>range;}else{gx=a.post.x;gy=a.post.y;go=Math.hypot(gx-a.x,gy-a.y)>10;}}}
+  /* temas edilene dek hat bozulmaz: düşman piyadesi ve okçusu en yavaşının hızıyla yürür; emir almamış süvari kanattan dolanır */
+  let hz_=1;if(go&&W.kind!=='sea'&&d>range+150&&d>(a.side?W.dgl??380:300)&&!a.ord&&!a.tgt&&!a.flee){if(a.type==='atli'||a.type==='kurt'){if(!(a.side===0&&(W.flag||W.flags&&W.flags[CLS(a.type)]))){const L=d||1,s=a.kn??=((a.sx-t.x)*(t.y-a.y)-(a.sy-t.y)*(t.x-a.x)>0?1:-1);if(!a.kh||W.t-a.kh[2]>1.2)a.kh=[t.x-(t.y-a.y)/L*s*150,t.y+(t.x-a.x)/L*s*150,W.t];gx=a.kh[0];gy=a.kh[1];}}else if(a.side===1){const y_=W.yav??=Math.min(...W.u.filter(q=>q.side===1&&q.speed>0&&q.type!=='atli'&&q.type!=='kurt'&&q.type!=='reis').map(q=>q.speed));if(isFinite(y_)&&y_>0)hz_=Math.min(1,y_/a.speed);}}
   if(go&&a.speed>0&&W.kind!=='sea'&&a.type!=='dron'&&a.type!=='ucak'){let T=waterRoute(a,{x:gx,y:gy});if(T&&!a.xg)T=typeof yerGit!=='undefined'?yerGit(a,T):W.kind==='def'?detour(a,T):T;if(T){gx=T.x;gy=T.y;}}
-  if(go){const q=Math.hypot(gx-a.x,gy-a.y)||1;let v=(a.ord&&a.gv?Math.min(a.speed,a.gv):a.speed)*dt*(W.kind==='sea'||a.type==='dron'||a.type==='ucak'?1:hzYol(hzEgim(a.x,a.y,gx,gy)));
+  if(go){const q=Math.hypot(gx-a.x,gy-a.y)||1;let v=(a.ord&&a.gv?Math.min(a.speed,a.gv):a.speed)*hz_*dt*(W.kind==='sea'||a.type==='dron'||a.type==='ucak'?1:hzYol(hzEgim(a.x,a.y,gx,gy)));
    if(a.side===1&&W.kind==='def'&&(W.sur??=count('sur')>0))v*=.75;
    if(a.side===1&&W.kind==='def')for(const o of S.x){if(!(o.k in WALLS)||o.q<.3)continue;if(near(a.x,a.y+14,o,o.v?20:54,o.v?54:20)){v*=o.k==='hendek'?.28:.45;if(o.k==='cit'){a.hp-=7*dt*o.q;a.hit=Math.max(a.hit,.02*(Math.sin(time*20)>0));}break;}}
    if(W.kind==='sea'||a.type==='dron'||a.type==='ucak'){a.x+=(gx-a.x)/q*v;a.y+=(gy-a.y)/q*v;}else typeof yerAdim==='undefined'?stepDry(a,gx,gy,v):yerAdim(a,gx,gy,v,dt);}
