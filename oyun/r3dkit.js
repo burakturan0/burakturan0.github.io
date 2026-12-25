@@ -201,12 +201,18 @@ function humanParts(o){const key=JSON.stringify(o);let r=HC.get(key);if(r)return
  // giysi katmanları
  if(o.vest)B.add(cut(loft(TR.filter(r=>r[0]>20&&r[0]<33.4).map(r=>[r[0],r[1]*1.09,r[2]*1.13,0,r[4]||0]),20,{fold}),(x,y,z)=>!(z>0&&Math.abs(x)<1.15)&&Math.abs(y-27)<6.6),o.vest,o.fur?K.KURK:KU);
  if(o.sash)B.add(loft([[22.6,3.85,3.05],[23.4,3.95,3.15],[25,3.75,2.95],[25.5,3.55,2.75]],16,{fold:(y,a)=>.03*Math.sin(y*7+a)}),o.sash,KU);
- if(o.skirt)B.add(loft([[24.8,F?3.05:3.6,2.4],[22,4.1,3.25],[15,5.1,4.5],[8,5.9,5.4],[3.2,6.5,6]],20,{open:1,fold:(y,a)=>(24.8-y)/21*.09*Math.sin(a*8+.4)}),o.skirt,KU);
+ if(o.skirt&&o.etek)B.add(loft([[24.8,F?3.05:3.6,2.4],[22,4.05,3.2],[17,4.55,3.9],[11.5,4.9,4.4]],20,{open:1,fold:(y,a)=>(24.8-y)/21*.07*Math.sin(a*8+.4)}),o.skirt,KU);
+ else if(o.skirt)B.add(loft([[24.8,F?3.05:3.6,2.4],[22,4.1,3.25],[15,5.1,4.5],[8,5.9,5.4],[3.2,6.5,6]],20,{open:1,fold:(y,a)=>(24.8-y)/21*.09*Math.sin(a*8+.4)}),o.skirt,KU);
  if(o.apron)B.add(cut(loft([[27.5,3.6,2.95,0,.15],[24.8,3.2,2.65],[22,4.3,3.5],[15,5.3,4.75],[9.5,5.95,5.45]],24,{open:1}),(x,y,z)=>z>.5&&Math.abs(x)<3),o.apron,KU);
  if(o.coat)B.add(cut(loft([[25,3.9,2.95],[21.5,4.2,3.3],[14,4.8,3.9]],20,{open:1,fold}),(x,y,z)=>!(z>0&&Math.abs(x)<.7)),top,KU);
+ if(o.yaka)B.add(loft([[32.4,2.9,2.4],[33.6,2.2,1.95],[35,1.75,1.7]],16,{open:1}),o.yaka,o.serit?K.PARLAK:KU);
+ if(o.kravat)B.add(limb([0,32.6,2.2],[0,26,3.05],.42,.75,5,.4),o.kravat,KU);
+ if(o.serit){/* ışıklı şerit: gece parlar */const s_=TR.map(r=>[r[0],r[1]*1.045,r[2]*1.06,0,r[4]||0]);B.add(cut(loft(s_,24),(x,y,z)=>Math.abs(Math.abs(x)-2.1)<.42&&y>20.5&&y<32.4&&z>0),o.serit,K.CAM);B.add(loft([[23,3.7,2.95],[24.2,3.65,2.85]],18,{open:1}),o.serit2||o.serit,K.PARLAK);}
+ if(o.kulak){for(const s of[-1,1])HB.add(ball(.55,1,.9,s*3.05,hy,.1,null,9,7),o.kulak,K.PARLAK);HB.add(limb([3.05,hy-.3,.4],[1.5,hy-1.5,3.2],.16,.12,5),o.kulak,K.PARLAK);}
+ if(o.vizor)HB.add(cut(ball(HX*1.16,HY*.5,HZ*1.14,0,hy+.5,.3,null,18,8),(x,y,z)=>z>.8),o.vizor,K.CAM);
  if(o.pack)B.add(ball(2.6,3.2,1.8,0,27.5,-4),'#6f4a2c',KU);
  // bacak (kalça ve diz eklemi 0'da), kol (omuz ve dirsek 0'da)
- const w=o.baggy?1.32:1;TH.add(loft([[.8,1.7*w,1.9*w],[-1.5,2*w,2.1*w],[-6,1.72*w,1.85*w],[-9.6,1.35*w,1.5*w],[-10.4,.9,1]],10,{fold}),o.bare?sk:o.pants,o.bare?K.TEN:KU);
+ const w=o.baggy?1.32:o.bare&&!o.child?1.17:1;TH.add(loft([[.8,1.7*w,1.9*w],[-1.5,2*w,2.1*w],[-6,1.72*w,1.85*w],[-9.6,1.35*w,1.5*w],[-10.4,.9,1]],10,{fold}),o.bare?sk:o.pants,o.bare?K.TEN:KU);
  SH.add(loft([[.7,1.05*w,1.2*w],[-.6,1.36*w,1.5*w],[-3,1.42*w,1.55*w,0,-.15],[-7,1.05*w,1.12*w],[-8.4,o.baggy?1.25:.95,o.baggy?1.3:1]],10,o.bare?{}:{fold}),o.bare?sk:o.pants,o.bare?K.TEN:KU);
  SH.add(loft([[-10.6,1.2,2.5,0,1],[-10,1.38,2.75,0,1],[-9,1.18,1.95,0,.45],[-7.4,.98,1.15,0,0],[-6.6,o.boot?1.2:.9,o.boot?1.3:1]],12),o.shoe,K.KUMAS);
  const sl=o.sleeve||top;AR.add(loft([[.9,.6,.7],[.4,1.1,1.25],[-1,1.34,1.45],[-4.5,1.25,1.35],[-7.6,1.08,1.15],[-8.3,.7,.7]],10,o.roll2?{}:{fold}),o.roll2?sk:sl,o.roll2?K.TEN:KU);
