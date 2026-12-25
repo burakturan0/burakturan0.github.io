@@ -1421,7 +1421,7 @@ const cartTex=()=>texOf('kagni',()=>canvasDraw(140,90,()=>{g.translate(70,80);ve
 const HY=(x,y)=>KIT.U.uHk.value?c3Hz(x,y):0;KIT.U.hz=HY;let hzT=null;
 function hzKur(){const H=c3HKur(),U=KIT.U;if(!H){U.uHk.value=0;return;}if(!hzT||hzT.k!==H){if(hzT)hzT.t.dispose();const t=new T.DataTexture(H.F,H.nx,H.ny,T.RGBAFormat,T.FloatType);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;hzT={t,k:H};}U.uHt.value=hzT.t;U.uHo.value.set(X0,Y0,H.gx,H.gy);U.uHk.value=1;}
 // başka bir sahne çizilirken engebe kapanır
-const PUS=[1.6,4.2];
+const PUS=[1.6,4.2],KYK={h:0,x:0,y:0};
 const duzCiz=f=>{const k=KIT.U.uHk,o=k.value,v=KIT.U.uBv,vo=v.value;k.value=v.value=0;try{return f();}finally{k.value=o;v.value=vo;}};
 function proj(x,h,y){V.set(x,h+HY(x,y),y).project(camera);return{x:(V.x+1)/2*VW,y:(1-V.y)/2*VH,ok:V.z<1&&V.z>-1};}
 
@@ -2004,7 +2004,7 @@ function placingGhost(){if(battle)return;
 function pitchNow(){const t=Math.max(0,Math.min(1,(cam.z-.16)/(1.15-.16)));return Math.max(.38,Math.min(1.42,1.18-t*(.94-.28*t)+TILTS[tiltMode]+tilt));}
 function placeCam(){const PITCH=pitchNow(),D=VH/cam.z/(2*Math.tan(FOV/2*Math.PI/180)),h=D*Math.sin(PITCH),r=D*Math.cos(PITCH);
  const hc=HY(cam.x,cam.y);camera.position.set(cam.x+Math.sin(yaw)*r,h+hc,cam.y+Math.cos(yaw)*r);camera.lookAt(cam.x,hc,cam.y);camera.near=Math.max(4,D*.04);camera.far=D*4+9000;camera.aspect=VW/VH;camera.updateProjectionMatrix();
- {const c=camera.position,hk=HY(c.x,c.z);let y=hc||hk?hk+45:0;for(const m of MOUNTS){const d=Math.hypot(c.x-m.x,c.z-m.y);if(d<m.r*1.15)y=Math.max(y,hk+m.h*1.08*(1-d/(m.r*1.15))+40);}if(c.y<hk+190&&typeof YER!=='undefined')for(const e of YER.kat.values())if(Math.abs(e.x-c.x)<90&&Math.abs(e.y-c.z)<75)y=Math.max(y,hk+150);if(y>c.y){c.y=y;camera.lookAt(cam.x,hc,cam.y);}}
+ {const c=camera.position,hk=HY(c.x,c.z);let y=hc||hk?hk+45:0;for(const m of MOUNTS){const d=Math.hypot(c.x-m.x,c.z-m.y);if(d<m.r*1.15)y=Math.max(y,hk+m.h*1.08*(1-d/(m.r*1.15))+40);}if(c.y<hk+190&&typeof YER!=='undefined')for(const e of YER.kat.values()){const d=Math.hypot(Math.max(0,Math.abs(e.x-c.x)-90),Math.max(0,Math.abs(e.y-c.z)-75));if(d<150)y=Math.max(y,hk+150*(1-d/150));}/* yaklaştıkça yükselir *//* engelin üstüne sıçramaz, yumuşak yükselir ve iner; haritada uzağa atlayınca beklemez */const hd=Math.max(0,y-c.y),uz=Math.hypot(cam.x-KYK.x,cam.y-KYK.y)>420||frameNo<3;KYK.h+=(hd-KYK.h)*(uz?1:Math.min(1,(frameDt||.016)*(hd>KYK.h?9:3)));if(hd-KYK.h>35)KYK.h=hd-35;KYK.x=cam.x;KYK.y=cam.y;if(KYK.h>.5){c.y+=KYK.h;camera.lookAt(cam.x,hc,cam.y);}}
  // güneş saate göre doğudan batıya döner; gece ay ışığı karşıdan, alçaktan
 
  const sh=D>2600,ext=Math.min(1600,Math.pow(1.07,Math.floor(Math.log(D*.9)/Math.log(1.07)))),hr=hour(),el=sunEl(hr),day=el>-.05,az=day?Math.PI*((hr-SUNUP)/(SUNDN-SUNUP)):Math.PI*.35,e2=Math.max(.18,Math.abs(el));
