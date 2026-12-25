@@ -20,7 +20,7 @@ const yer3=()=>!!(R3.active&&R3.active()&&YER.kat.size);
 function yerKutular(b){const L=[];if(yer3()){for(const e of YER.kat.values())if(e.x>b.x1-260&&e.x<b.x2+260&&e.y>b.y1-260&&e.y<b.y2+260)for(const q of e.r)L.push([e.x+q[0],e.y+q[1],e.x+q[2],e.y+q[3]]);}
  else for(const r of obstacles())if(r.b)L.push([r.x1,r.y1,r.x2,r.y2]);return L;}
 // köyün ya da komşu köyün ızgarası: 0 boş, 1 duvar, 2 su/dağ, 3 duvara bitişik (geçilir ama tercih edilmez), 4 kıyı şeridi (geçilir, durulmaz)
-function yerIz(x,y){const kr=frameNoY()+'|'+time+'|'+YER.v;if(YER.kr!==kr){YER.kr=kr;YER.bu=[];}for(const I of YER.bu)if(x>I.b.x1&&x<I.b.x2&&y>I.b.y1&&y<I.b.y2)return I;const I=yerIz0(x,y);if(I){I.id==='h'?YER.bu.unshift(I):YER.bu.push(I);}return I;}
+function yerIz(x,y){const kr=frameNoY();if(YER.kr!==kr||YER.kt!==time||YER.kv!==YER.v){YER.kr=kr;YER.kt=time;YER.kv=YER.v;YER.bu=[];}for(const I of YER.bu)if(x>I.b.x1&&x<I.b.x2&&y>I.b.y1&&y<I.b.y2)return I;const I=yerIz0(x,y);if(I){I.id==='h'?YER.bu.unshift(I):YER.bu.push(I);}return I;}
 // ağaç gövdeleri ve kayalar da engeldir (köyün korusu S.res değiştikçe yenilenir)
 function yerDogal(b,f){const ic=(x,y)=>x>b.x1-60&&x<b.x2+60&&y>b.y1-60&&y<b.y2+60,OF=window.SOFF||[[0,0]];
  if(TD){for(const t of TD.trees)if(t[3]!==0&&ic(t[0],t[1]))f(t[0],t[1],(t[2]===1?6:14)*(t[3]||1));for(const t of TD.rocks)if(t[2]&&ic(t[0],t[1]))f(t[0],t[1],t[2]*.95);}

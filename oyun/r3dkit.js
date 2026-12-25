@@ -107,6 +107,14 @@ vec3 engebe(vec2 p){if(uHk<.5)return vec3(0.);ivec2 N=textureSize(uHt,0);vec2 g=
   float n=.5+.28*sin(vFogW.x*.0043+uPs.w*.11+1.9*sin(vFogW.z*.0031-uPs.w*.07))+.22*sin(vFogW.z*.0074-uPs.w*.09+1.4*sin(vFogW.x*.0057));float f2=1.-exp(-uPs.y*L*or*(.35+1.3*n));fk=mix(mix(fogColor,vec3(dot(fogColor,vec3(.3,.5,.2))),.55),uPc,pow(max(dot(rd,uPg),0.),5.)*.75);fogFactor=1.-(1.-fogFactor)*(1.-f2);}
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fk,fogFactor);
 #endif`;
+ /* telefonda aynı sis köşelerde hesaplanır: görüntü aynı, piksel yükü çok daha az */if(matchMedia('(pointer:coarse)').matches){const g_=C_.fog_fragment.match(/if\(uPs\.y>0\.\)\{([\s\S]*?)fk=mix\(/)[1];
+  C_.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vSis;uniform vec4 uPs;uniform vec3 uPg;\n#endif';
+  C_.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vSis=vec2(0.);if(uPs.y>0.){vec3 vFogW=cameraPosition+mvPosition.xyz*mat3(viewMatrix);'+g_+'vSis=vec2(f2,pow(max(dot(rd,uPg),0.),5.)*.75);}\n#endif';
+  C_.fog_pars_fragment=C_.fog_pars_fragment.replace('varying vec3 vFogW;uniform vec4 uPs;uniform vec3 uPc,uPg;','varying vec2 vSis;uniform vec3 uPc;');
+  C_.fog_fragment=`#ifdef USE_FOG
+ float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);vec3 fk=mix(mix(fogColor,vec3(dot(fogColor,vec3(.3,.5,.2))),.55*step(.0001,vSis.x)),uPc,vSis.y);fogFactor=1.-(1.-fogFactor)*(1.-clamp(vSis.x,0.,1.));
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,fk,fogFactor);
+#endif`;}
  U.uPg=U.uGun;
  T.Material.prototype.onBeforeCompile=function(s){s.uniforms.uPs=U.uPs;s.uniforms.uPc=U.uPc;s.uniforms.uPg=U.uPg;s.uniforms.uHt=U.uHt;s.uniforms.uHk=U.uHk;s.uniforms.uHo=U.uHo;};
  // görüş dışı eleme de kalkmış yere göre yapılır
@@ -115,13 +123,14 @@ function patch(m,bac){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.unifor
  s.vertexShader=VHEAD+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+VBODY);
  s.fragmentShader=FHEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+FCOL).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+gN);')
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.08,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gM;')
-  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(int(vK+.5)==13){totalEmissiveRadiance+=vec3(1.,.62,.24)*uNight*1.5;}\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(3.4,1.75,.7)*vAt;\n{int ki=int(vK+.5);vec3 vd=normalize(vViewPosition),sg=normalize((viewMatrix*vec4(uGun,0.)).xyz);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),3.5),w=ki==14||ki==12?.5:ki==8||ki==16?.34:ki==9||ki==15||ki==13?.6:ki==17?.0:.1;/* bakışa eğik kenarda gökyüzü rengi */totalEmissiveRadiance+=uGok*fr*w*(.35+diffuseColor.rgb)*gO*uInce;\n if(ki==14){/* ten: ışık-gölge sınırında kızıl geçirgenlik */float tn=dot(normal,sg);totalEmissiveRadiance+=diffuseColor.rgb*uGunR*vec3(.42,.09,.045)*smoothstep(-.5,.05,tn)*smoothstep(.6,.1,tn)*uInce;}}')
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(int(vK+.5)==13){totalEmissiveRadiance+=vec3(1.,.62,.24)*uNight*1.5;}\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(3.4,1.75,.7)*vAt;\nif(uInce>.5){int ki=int(vK+.5);vec3 vd=normalize(vViewPosition),sg=normalize((viewMatrix*vec4(uGun,0.)).xyz);float fr=pow(1.-clamp(dot(vd,normal),0.,1.),3.5),w=ki==14||ki==12?.5:ki==8||ki==16?.34:ki==9||ki==15||ki==13?.6:ki==17?.0:.1;/* bakışa eğik kenarda gökyüzü rengi */totalEmissiveRadiance+=uGok*fr*w*(.35+diffuseColor.rgb)*gO*uInce;\n if(ki==14){/* ten: ışık-gölge sınırında kızıl geçirgenlik */float tn=dot(normal,sg);totalEmissiveRadiance+=diffuseColor.rgb*uGunR*vec3(.42,.09,.045)*smoothstep(-.5,.05,tn)*smoothstep(.6,.1,tn)*uInce;}}')
   .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=gO;reflectedLight.indirectSpecular*=gO*gO;reflectedLight.directDiffuse*=mix(1.,gO,.35);');};
  m.customProgramCacheKey=()=>'muhtar-kit';return m;}
 const Std=(o)=>LOW?new T.MeshLambertMaterial(o):new T.MeshStandardMaterial({roughness:.9,...o});
 const VC=patch(Std({vertexColors:true}));
 // tek parça çizilen insan: aynı malzeme, iskeletli; ayrı nesne olması gölgelendirici değiş tokuşunu önler
 /* çevre ışığı gün boyunca VC'de ayarlanır; kardeş malzemeler onu izler */const esle=m=>Object.defineProperty(m,'envMapIntensity',{get:()=>VC.envMapIntensity??1,set(){},configurable:true,enumerable:true});
+/* örneklenen ağaç ve taşlar ayrı kardeş malzeme: tek malzeme iki çeşit nesnede kullanılınca program her karede yeniden seçiliyordu */const VCI=esle(patch(Std({vertexColors:true})));
 const VCS=esle(patch(Std({vertexColors:true}))),VCSD=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
 // yürüyen hayvanın kendi bacak ayarı (x adım açısı, y genlik); program aynıdır
 const bacMat=()=>{const u={value:new T.Vector2(0,0)};return{m:esle(patch(Std({vertexColors:true}),u)),u};};
@@ -148,7 +157,7 @@ LEAF.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='uniform flo
  float gu=.55+.45*sin(uT*.7-dot(b.xz,uWind)*.004);
  float w=sin(uT*(1.3+st)+b.x*.013+b.z*.017+h*.03)*.6+sin(uT*(3.1+st*2.)+position.x*.35+position.z*.27+b.x)*.4;transformed.xz+=(uWind*gu*1.5+vec2(w,w*.6)*(.5+st*.8))*min(h,70.)*.02;vUp=normal.y;}`);
  s.fragmentShader='precision highp sampler2DArray;uniform vec4 uAt[5];uniform sampler2DArray uA;uniform float uSnow,uT,uInce;uniform vec3 uGun,uGunR;varying float vUp;varying vec4 vLf;varying vec2 vWl;\n'+GNAT+s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
- {/* güneş yaprağın arkasındayken ışık içinden süzülür */vec3 sg=normalize((viewMatrix*vec4(uGun,0.)).xyz),vd=normalize(vViewPosition);float ar=pow(clamp(dot(vd,-normalize(sg+normal*.3)),0.,1.),3.),ic=clamp(.35-dot(normal,sg)*.65,0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.2,.42)*uGunR*(ar*.55+ic*.2)*uInce;}`).replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0')).replace('#include <color_fragment>',`#include <color_fragment>
+ if(uInce>.5){/* güneş yaprağın arkasındayken ışık içinden süzülür */vec3 sg=normalize((viewMatrix*vec4(uGun,0.)).xyz),vd=normalize(vViewPosition);float ar=pow(clamp(dot(vd,-normalize(sg+normal*.3)),0.,1.),3.),ic=clamp(.35-dot(normal,sg)*.65,0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.05,1.2,.42)*uGunR*(ar*.55+ic*.2)*uInce;}`).replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - ?1\.0/,'1.0')).replace('#include <color_fragment>',`#include <color_fragment>
  {bool gen=vMapUv.x<.5&&vMapUv.y>.5,ot=vMapUv.y<.5;vec3 c=diffuseColor.rgb*5.2;if(gen){if(vLf.w>uLeaf)discard;c=mix(c,c*vec3(1.35,1.25,.8),uBlo*.6);if(vLf.z>.7&&vLf.w<.7)c=mix(c,dot(c,vec3(.4))*mix(vec3(2.6,2.3,2.35),vec3(2.7,1.5,1.85),step(.85,vLf.z))+.1,uBlo*.9);c=guz(c,vLf.z,vLf.w);c=mix(c,dot(c,vec3(.34))*vec3(1.5,1.3,.62),uDry*.55);}
  if(ot)c=mix(c,dot(c,vec3(.36))*vec3(2.15,1.6,.72),uDry);
  if(!ot&&uBurn.w>.01&&distance(vLf.xy,uBurn.xy)<uBurn.z){if(vLf.w>1.-uBurn.w*.75)discard;c*=1.-.93*uBurn.w;}
@@ -368,5 +377,5 @@ function precip(N){const g=new T.InstancedBufferGeometry();g.setAttribute('posit
  #include <colorspace_fragment>
  }`});
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6;o.userData.u=u;return o;}
-return{kopukMat,floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,VCS,VCSD,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
+return{kopukMat,floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,VCI,VCS,VCSD,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
 };

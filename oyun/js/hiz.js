@@ -1,6 +1,6 @@
 // Muhtar: Mağaradan Yıldızlara — modül: hız testi. Telefonda parçaları sırayla kapatıp kare hızını ölçer, en akıcı ayarı uygular.
 // Sonuç yalnız ekranda gösterilir. Seçilen ayar: muhtarHA={g,e,p,iki} (cihazda, oyun kaydında değil)
-const SURUM='1.40.0',HT={acik:0,s:'',R:[],uy:0};
+const SURUM='1.40.1',HT={acik:0,s:'',R:[],uy:0};
 const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,t:0},a||{});};
 try{const a=JSON.parse(localStorage.getItem('muhtarHA'));if(a)haUygula(a);}catch(e){}
 // [ad, ayar, 2B mi, ses kapalı mı, oyun döngüsü kapalı mı]
@@ -27,6 +27,7 @@ htEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('
 const KALS=['oto','sinema','yuksek','denge'],KALN={oto:()=>tr('✨ Grafik: Otomatik'),sinema:()=>tr('🎬 Grafik: Sinematik'),yuksek:()=>tr('💎 Grafik: Yüksek'),denge:()=>tr('⚖️ Grafik: Dengeli'),hizli:()=>tr('🔋 Grafik: Hızlı')};
 let kalS='oto';try{const v=localStorage.getItem('muhtarKal');if(KALS.includes(v))kalS=v;}catch(e){}
 const kalAd=()=>gfxLow?'hizli':kalS,kalUy=()=>{if(R3.sabit)R3.sabit(gfxLow||kalS==='oto'?null:kalS==='yuksek'||kalS==='sinema'?0:2);if(R3.sinema)R3.sinema(!gfxLow&&kalS==='sinema');};kalUy();
+R3.agir=()=>{if(kalS!=='sinema')return;kalS='oto';try{localStorage.setItem('muhtarKal',kalS);}catch(e){}if(R3.resetQ&&R3.ok)R3.resetQ();kalUy();say(tr('🎬 Sinematik bu telefona ağır geldi, Otomatik grafiğe geçildi.'));};
 {const m=menuHtml;menuHtml=function(){return m.apply(this,arguments).replace(/(data-m="gfx"[^>]*>)[^<]*/,(x,a)=>a+KALN[kalAd()]());};
  const c=menuClick;menuClick=function(d){if(!d||d.m!=='gfx')return c.apply(this,arguments);const i=gfxLow?4:KALS.indexOf(kalS),y=(i+1)%5;if((y===4)!==gfxLow){c.apply(this,arguments);}if(y<4){kalS=KALS[y];try{localStorage.setItem('muhtarKal',kalS);}catch(e){}if(y===0&&R3.resetQ&&R3.ok)R3.resetQ();}kalUy();renderMenu();};}
 // ---------- Gölge düğmesi: Otomatik → Yüksek → Orta → Yalnız temas ----------
