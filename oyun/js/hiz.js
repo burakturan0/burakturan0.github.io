@@ -1,6 +1,6 @@
 // Muhtar: Mağaradan Yıldızlara — modül: hız testi. Telefonda parçaları sırayla kapatıp kare hızını ölçer, en akıcı ayarı uygular.
 // Sonuç yalnız ekranda gösterilir. Seçilen ayar: muhtarHA={g,e,p,iki} (cihazda, oyun kaydında değil)
-const SURUM='1.39.0',HT={acik:0,s:'',R:[],uy:0};
+const SURUM='1.40.0',HT={acik:0,s:'',R:[],uy:0};
 const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,t:0},a||{});};
 try{const a=JSON.parse(localStorage.getItem('muhtarHA'));if(a)haUygula(a);}catch(e){}
 // [ad, ayar, 2B mi, ses kapalı mı, oyun döngüsü kapalı mı]
@@ -24,11 +24,11 @@ htEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('
 {let n=0,b=null,bitti=0;setInterval(()=>{const kv=S&&S.diff!==null&&!menuStep&&!battle&&!HT.acik&&!document.hidden&&!modalUp&&S.dec===null&&!S.cevrim&&!IC;if(b&&(!kv||HT.acik)){b.remove();b=null;}if(!kv||bitti||typeof FPS_CAP==='function'&&FPS_CAP()===30){n=0;return;}n=rafD>28.5?n+1:0;if(n>=5&&!b){b=document.createElement('button');b.id='htb';b.innerHTML='🐢 '+tr('Oyun yavaş mı? Hız testini başlat');b.onclick=e=>{e.stopPropagation();bitti=1;b.remove();b=null;hizTesti();};$('app').appendChild(b);setTimeout(()=>{if(b){b.remove();b=null;bitti=1;}},25000);}},2000);}
 // ---------- Grafik düğmesi: Otomatik → Yüksek → Dengeli → Hızlı ----------
 // Hızlı, eski 'Hızlı grafik' ayarının kendisidir (muhtarGfx=1); ötekiler muhtarKal ile saklanır
-const KALS=['oto','yuksek','denge'],KALN={oto:()=>tr('✨ Grafik: Otomatik'),yuksek:()=>tr('💎 Grafik: Yüksek'),denge:()=>tr('⚖️ Grafik: Dengeli'),hizli:()=>tr('🔋 Grafik: Hızlı')};
+const KALS=['oto','sinema','yuksek','denge'],KALN={oto:()=>tr('✨ Grafik: Otomatik'),sinema:()=>tr('🎬 Grafik: Sinematik'),yuksek:()=>tr('💎 Grafik: Yüksek'),denge:()=>tr('⚖️ Grafik: Dengeli'),hizli:()=>tr('🔋 Grafik: Hızlı')};
 let kalS='oto';try{const v=localStorage.getItem('muhtarKal');if(KALS.includes(v))kalS=v;}catch(e){}
-const kalAd=()=>gfxLow?'hizli':kalS,kalUy=()=>{if(R3.sabit)R3.sabit(gfxLow||kalS==='oto'?null:kalS==='yuksek'?0:2);};kalUy();
+const kalAd=()=>gfxLow?'hizli':kalS,kalUy=()=>{if(R3.sabit)R3.sabit(gfxLow||kalS==='oto'?null:kalS==='yuksek'||kalS==='sinema'?0:2);if(R3.sinema)R3.sinema(!gfxLow&&kalS==='sinema');};kalUy();
 {const m=menuHtml;menuHtml=function(){return m.apply(this,arguments).replace(/(data-m="gfx"[^>]*>)[^<]*/,(x,a)=>a+KALN[kalAd()]());};
- const c=menuClick;menuClick=function(d){if(!d||d.m!=='gfx')return c.apply(this,arguments);const i=gfxLow?3:KALS.indexOf(kalS),y=(i+1)%4;if((y===3)!==gfxLow){c.apply(this,arguments);}if(y<3){kalS=KALS[y];try{localStorage.setItem('muhtarKal',kalS);}catch(e){}if(y===0&&R3.resetQ&&R3.ok)R3.resetQ();}kalUy();renderMenu();};}
+ const c=menuClick;menuClick=function(d){if(!d||d.m!=='gfx')return c.apply(this,arguments);const i=gfxLow?4:KALS.indexOf(kalS),y=(i+1)%5;if((y===4)!==gfxLow){c.apply(this,arguments);}if(y<4){kalS=KALS[y];try{localStorage.setItem('muhtarKal',kalS);}catch(e){}if(y===0&&R3.resetQ&&R3.ok)R3.resetQ();}kalUy();renderMenu();};}
 // ---------- Gölge düğmesi: Otomatik → Yüksek → Orta → Yalnız temas ----------
 const GLGN={oto:()=>tr('🌗 Gölge: Otomatik'),2:()=>tr('🌗 Gölge: Yüksek'),1:()=>tr('🌗 Gölge: Orta'),0:()=>tr('🌗 Gölge: Hafif')};
 {const m=menuHtml;menuHtml=function(){const h=m.apply(this,arguments);return menuStep==='ayar'&&R3.golge?h.replace(/(<button class="mbtn alt" data-m="gfx"[^>]*>[^<]*<\/button>)/,'$1<button class="mbtn alt" data-m="golge">'+GLGN[R3.golge()]()+'</button>'):h;};
