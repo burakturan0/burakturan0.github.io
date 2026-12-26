@@ -1,7 +1,7 @@
 // MUHTAR gerçekçi 3B model kiti: bütün biçimler, dokular ve malzemeler burada kodla üretilir (hazır model ya da resim kullanılmaz).
 // Birim: insan boyu ~42. Her köşe: konum, normal, renk, mk (malzeme türü), sw (yürüyen hayvan bacağı).
 window.MuhtarKit=function(T,LOW){
-const K={DUZ:0,SIVA:1,TAS:2,TAHTA:3,KUTUK:4,KIREMIT:5,SAZ:6,TUGLA:7,KUMAS:8,METAL:9,KAYA:10,TOPRAK:11,KURK:12,CAM:13,TEN:14,PARLAK:15,KECE:16,UZAK:17,UZAKC:18,YAPRAK:20,GIYSI:21,SAC:22};
+const K={DUZ:0,SIVA:1,TAS:2,TAHTA:3,KUTUK:4,KIREMIT:5,SAZ:6,TUGLA:7,KUMAS:8,METAL:9,KAYA:10,TOPRAK:11,KURK:12,CAM:13,TEN:14,PARLAK:15,KECE:16,UZAK:17,UZAKC:18,YAPRAK:20,GIYSI:21,SAC:22,BUZ:23};
 // yeni insan ve hayvan modelleri: onaylandı, açık (0 yapılırsa eski modellere döner)
 const YENI={insan:1,at:1};
 const U={uBl:{value:[0,1,2].map(()=>new T.Vector4(0,0,1,1))},uBw:{value:new T.Vector3()},uBs:{value:new T.Vector3()},uGun:{value:new T.Vector3(0,1,0)},uGunR:{value:new T.Vector3(1,1,1)},uGok:{value:new T.Vector3(0,0,0)},uPs:{value:new T.Vector4(0,0,38,0)},uPc:{value:new T.Color()},uInce:{value:1},uYan:{value:null},uYm:{value:new T.Matrix4()},uYv:{value:new T.Vector2(0,0)},uBi:{value:(()=>{const t=new T.DataTexture(new Uint8Array([128,128,0,0]),1,1);t.needsUpdate=true;return t;})()},uBo:{value:new T.Vector4(0,0,1,1)},uBv:{value:0},uYt:{value:0},uHt:{value:null},uHk:{value:0},uHo:{value:new T.Vector4(0,0,1,1)},uAt:{value:[0,1,2,3,4].map(()=>new T.Vector4(0,0,0,1))},uUz:{value:1},uT:{value:0},uSnow:{value:0},uWet:{value:0},uNight:{value:0},uA:{value:null},uAut:{value:0},uLeaf:{value:1},uBlo:{value:0},uDry:{value:0},uCrk:{value:0},uIce:{value:0},uMud:{value:0},uCl:{value:0},uWind:{value:new T.Vector2(.6,.3)},uBurn:{value:new T.Vector4(0,0,1,0)},uReg:{value:new T.Vector3(1,1,1)}};
@@ -96,9 +96,9 @@ const FCOL=`
  diffuseColor.rgb*=mix(.5,1.,bulut(uA,vWq.xz,uT));
  if(ki==10)diffuseColor.rgb*=vec3(.74,.69,.62);
  if(ki>=1&&ki<=7&&ki!=5&&ki!=6){float dt=(1.-smoothstep(0.,15.,vOp.y+(gT.b-.5)*12.));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.43,.34),dt*.6);}
- vec2 nn=(gT.rg-.5)*2.*P.z;gN=normalMatrix*(tu*nn.x+tv*nn.y);gM=uQ[ki].x;gR=(P.x<.5?1.:gT.a)*uQ[ki].y;if(ki==13||ki==14||ki==15)gR=uQ[ki].y;
+ vec2 nn=(gT.rg-.5)*2.*P.z;gN=normalMatrix*(tu*nn.x+tv*nn.y);gM=uQ[ki].x;gR=(P.x<.5?1.:gT.a)*uQ[ki].y;if(ki==13||ki==14||ki==15)gR=uQ[ki].y;if(ki==23)gR=.16;
  float wt=uWet*(ki==8||ki==21||ki==22||ki==12||ki==14?.25:.7);diffuseColor.rgb*=1.-.35*wt;gR=mix(gR,.22,wt*.7);
- float sn=bolS(vWq.xz,uSnow)*smoothstep(.42,.72,vUp+(gT.b-.5)*.35)*(ki==14||ki==12||ki==22?.0:ki==8||ki==21?.5:1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.67,.74)*(.8+.4*gT.b),sn*.94);gR=mix(gR,.8,sn);gN*=1.-.7*sn;}
+ float sn=bolS(vWq.xz,uSnow)*smoothstep(.42,.72,vUp+(gT.b-.5)*.35)*(ki==14||ki==12||ki==22||ki==23?.0:ki==8||ki==21?.5:1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.67,.74)*(.8+.4*gT.b),sn*.94);gR=mix(gR,.8,sn);gN*=1.-.7*sn;}
 `;
 const BAC0={value:new T.Vector4(0,0,0,0)};
 // ENGEBE: her malzemenin köşesi dünyadaki yerinin zemin yüksekliği kadar kalkar (tablo: c3HKur, js/cografya.js). uHk=0 iken (eski harita, başlık, iç mekân) hiçbir şey değişmez.
@@ -411,6 +411,8 @@ const TURY={
  25:{k:6.8,W:13.5,C:14.5,B:15,bt:6,tk:.3,w:4,lr:.8,n:[20,16],nr:[3.6,3,3,2.6],b:{l:7,a:12,r:2.9,m:1.6},ku:'minik',kq:'samur',don:[{c:'#5a4130',a:'#b59a7c'},{c:'#4d3728',a:'#a88d70'}],g:'#46321f',p:1,burunC:1},
  39:{k:18.5,W:27,C:22.5,B:24.5,bt:12,tk:.8,w:6.2,lr:.85,n:[20.5,23.5],nr:[8,5.4,4.4,3.4],b:{l:14.5,a:28,r:4.2,m:1.55},ku:'dik',bo:'dis',kq:'ince',don:[{c:'#4a3c31'},{c:'#574637'},{c:'#3b3029'}],g:'#2a221c',yele:'kil',domuz:1},
  40:{k:17,W:25,C:25,B:25.5,bt:10.5,tk:.4,w:7.6,lr:.85,n:[20.5,22.5],nr:[7.6,5.2,5,3.8],b:{l:11.5,a:24,r:4.3,m:2},ku:'sark',kq:'burgu',don:[{c:'#dba595'},{c:'#cf9686',l:'#4a3a36',ds:'leke'},{c:'#5a4a44'}],g:'#b98a7c',domuz:1}};
+// bölge türleri: ceylan, çöl tilkisi, kutup tilkisi
+TURY[43]={...TURY[21],k:19,lr:.66,don:[{c:'#cf9f62',a:'#f6ecda'},{c:'#c4935a',a:'#f1e4cd'}],arka:'#fbf4e6',burun:'#5a3a22'};TURY[44]={...TURY[20],k:8.4,ku:'esek',don:[{c:'#e0bf8a',a:'#f7ecd8'},{c:'#d6b27a',a:'#f3e6cf'}]};TURY[45]={...TURY[20],k:10,don:[{c:'#f1f3f5',a:'#ffffff'},{c:'#e6eaee',a:'#fbfcfd'}],g:'#cfd5da',yun:0};
 const tutamY=(P,x,y,z,l,w,c,dx,dz)=>P.add(loft([[y+w*1.2,.15*w,.1*w,x,z*.92],[y,w,w*.4,x,z],[y-l*.5,w*.85,w*.42,x+(dx||0)*.5,z+(dz||0)*.6],[y-l,.08,.08,x+(dx||0),z+(dz||0)]],5),c,K.SAC);
 function dortY(t,v){const q=TURY[t];v=((v|0)%q.don.length+q.don.length)%q.don.length;const key='d'+t+':'+v;let g=AC.get(key);if(g)return g;const D=q.don[v],P=Parts(),H=Parts(),F=K.KURK,c=hex(D.c),alt=D.a?hex(D.a):lerp3(c,[.75,.62,.48],.16),l2=hex(D.l||D.c),dk=lerp3(c,[.015,.01,.008],.38),yz=D.y?hex(D.y):c,gy=hex(q.g||D.c),Y=q.W,by=Y*.863,bx=12.7,PR=K.PARLAK,sd=t*3.1+v*7;
  const ds=(x,y,z,k)=>{if(D.ds==='leke'){return n3(x*.11+sd,y*.11,z*.11+(z>0?5:0),4)>.52?l2:k;}if(D.ds==='benek'){const n=n3(x*.42+sd,y*.42,z*.42+(z>0?9:0),6);return y>q.bt+3&&n>.6?lerp3(k,l2,sm(.6,.66,n)):k;}if(D.ds==='cizgi')return lerp3(k,l2,.7*sm(.45,.8,Math.sin(x*1.35+Math.sin(y*.5)*1.2))*sm(q.bt+2,q.bt+6,y));return k;};

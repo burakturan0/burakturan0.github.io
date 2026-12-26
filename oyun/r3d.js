@@ -1779,7 +1779,7 @@ function syncWorld(){live.length=0;const hide=menuStep==='n7',sn=season();
   o.position.set(c.x,0,c.y);dondCiz(o,c.r);o.userData.anchor={x:c.x,y:c.y-8};const wk=o.userData.wk;if(wk){wk.userData.legs[0].rotation.x=Math.sin(time*6)*.3;wk.rotation.y=-.6;}});
  // varlıklar: hayvanlar, bekçiler, araçlar, duvarlar, ağaçlar
  // yaban hayatı ve haydut kampı
- const DGV=typeof dogaVar!=='undefined'&&dogaVar();if(DGV&&!hide&&!battle)dogaCiz({use,KIT,KK,T,VC});
+ const DGV=typeof dogaVar!=='undefined'&&dogaVar();if(DGV&&!hide&&!battle)dogaCiz({use,KIT,KK,T,VC,camelModel});
  if(!hide&&!battle){for(const w of DGV?[]:S.wild||[]){if(Math.abs(w.x-cam.x)>2600||Math.abs(w.y-cam.y)>2000)continue;const n=Math.max(0,Math.min(yabCok(w),Math.floor(w.n))),tp=yabM(w);for(let k=0;k<n;k++){const o=use('wl:'+w.id+':'+k+':'+tp,()=>{const m=animalModel(tp,w.id+k);if(w.t==='geyik')m.scale.setScalar(k%3?.82:.95);return m;});hayvan(o,'wl:'+w.id+':'+k,w.x,w.y,w.t==='kurt'?150:120,{kac:w.t==='geyik'?h=>kacGor(h,150):null,hiz:w.t==='kurt'&&nightNow()?1.7:1});}}
   // köyün çevresindeki çayırda tavşanlar
   if(!DGV&&cam.z>.3&&season()!==3)for(let k=0;k<7;k++){const a=k*.9+S.mseed%7,x=HOME.x+Math.cos(a)*(430+k%3*130),y=HOME.y+Math.sin(a)*(330+k%2*120);if(Math.abs(x-cam.x)>VW/cam.z*.6+200||Math.abs(y-cam.y)>VH/cam.z*.8+260||!dry(x,y))continue;const o=use('wl:tav'+k,()=>{const m=animalModel(11);m.scale.setScalar(.95+k%3*.12);return m;});hayvan(o,'tav'+k,x,y,90,{kac:h=>kacGor(h,75)});}hayTemiz();

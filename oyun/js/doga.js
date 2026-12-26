@@ -10,13 +10,13 @@ kirpi|Kirpi|🦔|m|h o v|bocek solucan salyangoz|6|.022|1|5|n|u|45|14|1|y
 fare|Tarla faresi|🐁|m|v h o|ot bocek|40|.06|0 1 2|2|n||45|42|1|y
 porsuk|Porsuk|🦡|m|o v|solucan bocek fare|4|.016|0|12|n|u|80|24|1|y
 vasak|Vaşak|🐈|m|o d|tavsan karaca dagkecisi fare|2|.013|0|14|n||140|58|1|y
-dagkecisi|Dağ keçisi|🐐|m|d|ot|10|.02|0|14|g||150|50|1|y
+dagkecisi|Dağ keçisi|🐐|m|d t|ot|10|.02|0|14|g||150|50|1|y
 yarasa|Yarasa|🦇|m|d o|kelebek bocek|24|.02|1|18|n|u|0|70|.5|u
 samuru|Su samuru|🦦|m|g n|alabalik sazan yengec|3|.016|0|10|a||110|40|1|y
 kartal|Kartal|🦅|k|d g|tavsan dagkecisi alabalik sazan yilan|2|.012|0|25|g||170|95|1.7|u
 sahin|Şahin|🦅|k|v h o|fare yilan kertenkele tavsan|3|.015|0|16|g||130|85|1.15|u
 atmaca|Atmaca|🦅|k|o|serce guvercin|3|.016|0|11|g||110|95|.9|u
-akbaba|Akbaba|🦅|k|d|les|3|.01|0|30|g||150|70|1.9|u
+akbaba|Akbaba|🦅|k|d c|les|3|.01|0|30|g||150|70|1.9|u
 baykus|Baykuş|🦉|k|o h|fare bocek serce|4|.016|0|14|n||80|60|1.1|u
 karga|Karga|🐦‍⬛|k|h v o|bocek solucan les ot|14|.02|0|12|g||70|66|.95|u
 guvercin|Güvercin|🕊️|k|h o|ot|16|.03|0 1|7|g||55|72|.75|u
@@ -24,10 +24,10 @@ serce|Serçe|🐦|k|h v o|bocek ot|34|.045|0 1|4|g||45|62|.45|u
 leylek|Leylek|🦢|k|h g n|kurbaga cekirge yilan|5|.02|0|22|g|g|110|60|1.6|u
 yordek|Yaban ördeği|🦆|k|g n|ot salyangoz|12|.028|0|9|a|g|100|22|.8|w
 ykaz|Yaban kazı|🪿|k|g|ot|8|.02|0|18|a|g|120|20|.95|w
-yilan|Yılan|🐍|s|v o h|fare kurbaga kertenkele|5|.016|1|14|g|u|70|20|1|y
-kertenkele|Kertenkele|🦎|s|h v d|bocek orumcek|16|.03|1|6|g|u|38|46|1|y
-kaplumbaga|Kaplumbağa|🐢|s|v h|ot|5|.01|1|60|g|u|30|5|1|y
-kurbaga|Kurbağa|🐸|i|g n h|bocek kelebek|26|.05|0|7|a|u|42|40|1|h
+yilan|Yılan|🐍|s|v o h c b|fare kurbaga kertenkele|5|.016|1|14|g|u|70|20|1|y
+kertenkele|Kertenkele|🦎|s|h v d c|bocek orumcek|16|.03|1|6|g|u|38|46|1|y
+kaplumbaga|Kaplumbağa|🐢|s|v h b|ot|5|.01|1|60|g|u|30|5|1|y
+kurbaga|Kurbağa|🐸|i|g n h b|bocek kelebek|26|.05|0|7|a|u|42|40|1|h
 semender|Semender|🦎|i|o n|bocek solucan|8|.02|0|12|n|u|35|10|.7|y
 alabalik|Alabalık|🐟|b|n|bocek|22|.03|2|7|a||0|30|.8|b
 sazan|Sazan|🐟|b|g|ot|26|.028|0 1|18|a||0|22|1.1|b
@@ -41,18 +41,27 @@ yengec|Yengeç|🦀|o|s n|les midye|18|.03|1|5|a||40|16|1|y
 ahtapot|Ahtapot|🐙|o|s|yengec midye|4|.02|1|3|n||0|16|1.2|b
 midye|Midye|🦪|o|s|ot|60|.03|1|10|a||0|0|1|d
 ari|Yaban arısı|🐝|o|h v o|ot|30|.05|0 1|1|g|u|0|38|1|c
-kelebek|Kelebek|🦋|o|v h o|ot|30|.05|0 1|1|g|u|0|26|1|c
-bocek|Kın kanatlılar|🪲|o|o v h d n|ot les|80|.06|0 1|1|a|u|0|8|1|s
+kelebek|Kelebek|🦋|o|v h o b|ot|30|.05|0 1|1|g|u|0|26|1|c
+bocek|Kın kanatlılar|🪲|o|o v h d n c b|ot les|80|.06|0 1|1|a|u|0|8|1|s
 cekirge|Çekirge|🦗|o|v h|ot|40|.06|1|1|g|u|25|60|1|h
 orumcek|Örümcek|🕷️|o|o h d|bocek kelebek ari|22|.035|1|2|a|u|0|0|1|d
 karinca|Karınca|🐜|o|h o v|bocek les|70|.04|1|3|g|u|0|9|1|s
 solucan|Solucan|🪱|o|h v o|les ot|80|.04|0 2|4|n|u|0|2|1|s
-salyangoz|Salyangoz|🐌|o|h o g|ot|30|.035|0|5|n|u|0|2|1|s`.split('\n').map(s=>s.split('|'));
+salyangoz|Salyangoz|🐌|o|h o g|ot|30|.035|0|5|n|u|0|2|1|s
+deve|Yaban devesi|🐪|m|c|ot|7|.012|0|30|a||110|56|1|y
+ceylan|Ceylan|🦌|m|c|ot|14|.024|0|12|a||170|88|1|y
+coltilki|Çöl tilkisi|🦊|m|c|kertenkele bocek yilan|5|.02|0|9|a||95|54|.9|y
+manda|Yaban mandası|🐃|m|b|ot|9|.014|0|22|a||90|40|1|y
+flamingo|Flamingo|🦩|k|b|ot|22|.022|0|25|a|g|120|52|1.5|u
+balikcil|Balıkçıl|🐦|k|b|kurbaga yilan|6|.02|0|15|a||110|58|1.5|u
+ren|Ren geyiği|🦌|m|t|ot|14|.018|0|15|a||140|72|1|y
+kutuptilki|Kutup tilkisi|🦊|m|t|ot les|5|.02|0|9|a||95|54|.95|y
+karbaykus|Kar baykuşu|🦉|k|t|les ot|4|.014|0|14|a||100|60|1.2|u`.split('\n').map(s=>s.split('|'));
 const DGT={};for(const a of DGR)DGT[a[0]]={k:a[0],ad:a[1],e:a[2],sn:a[3],al:a[4].split(' '),bs:a[5].split(' '),kp:+a[6],r:+a[7],ur:a[8].split(' ').map(Number),om:+a[9],et:a[10],kis:a[11],krk:+a[12],hz:+a[13],boy:+a[14],hr:a[15]};
 // sürüler (nüfusu S.wild'da)
 const DGS={geyik:{e:'🦌',bs:['ot'],krk:150,hz:60,boy:1,hr:'y',et:'g',t:14},domuz:{e:'🐗',bs:['ot'],krk:90,hz:40,boy:.6,hr:'y',et:'n',t:3},kurt:{e:'🐺',bs:['geyik','karaca','tavsan','domuz'],krk:0,hz:64,boy:1,hr:'y',et:'a',t:12},ayi:{e:'🐻',bs:['alabalik','sazan','ot'],krk:0,hz:44,boy:1,hr:'y',et:'g',kis:'u',t:13}};
-const DGN={};{const t=[tr('Tilki'),tr('Karaca'),tr('Tavşan'),tr('Sincap'),tr('Kirpi'),tr('Tarla faresi'),tr('Porsuk'),tr('Vaşak'),tr('Dağ keçisi'),tr('Yarasa'),tr('Su samuru'),tr('Kartal'),tr('Şahin'),tr('Atmaca'),tr('Akbaba'),tr('Baykuş'),tr('Karga'),tr('Güvercin'),tr('Serçe'),tr('Leylek'),tr('Yaban ördeği'),tr('Yaban kazı'),tr('Yılan'),tr('Kertenkele'),tr('Kaplumbağa'),tr('Kurbağa'),tr('Semender'),tr('Alabalık'),tr('Sazan'),tr('Turna balığı'),tr('Levrek'),tr('Hamsi'),tr('Palamut'),tr('Köpek balığı'),tr('Yunus'),tr('Yengeç'),tr('Ahtapot'),tr('Midye'),tr('Yaban arısı'),tr('Kelebek'),tr('Kın kanatlılar'),tr('Çekirge'),tr('Örümcek'),tr('Karınca'),tr('Solucan'),tr('Salyangoz')];DGR.forEach((a,i)=>DGN[a[0]]=t[i]);Object.assign(DGN,{geyik:tr('Geyik'),domuz:tr('Yaban domuzu'),kurt:tr('Kurt'),ayi:tr('Ayı'),ot:tr('bitki'),les:tr('leş')});}
-const DGY={o:['🌲',tr('Orman')],v:['🌾',tr('Ova')],d:['⛰️',tr('Dağ')],g:['🏞️',tr('Göl')],n:['💧',tr('Dere boyu')],s:['🌊',tr('Deniz')],h:['🏡',tr('Köy çevresi')]};
+const DGN={};{const t=[tr('Tilki'),tr('Karaca'),tr('Tavşan'),tr('Sincap'),tr('Kirpi'),tr('Tarla faresi'),tr('Porsuk'),tr('Vaşak'),tr('Dağ keçisi'),tr('Yarasa'),tr('Su samuru'),tr('Kartal'),tr('Şahin'),tr('Atmaca'),tr('Akbaba'),tr('Baykuş'),tr('Karga'),tr('Güvercin'),tr('Serçe'),tr('Leylek'),tr('Yaban ördeği'),tr('Yaban kazı'),tr('Yılan'),tr('Kertenkele'),tr('Kaplumbağa'),tr('Kurbağa'),tr('Semender'),tr('Alabalık'),tr('Sazan'),tr('Turna balığı'),tr('Levrek'),tr('Hamsi'),tr('Palamut'),tr('Köpek balığı'),tr('Yunus'),tr('Yengeç'),tr('Ahtapot'),tr('Midye'),tr('Yaban arısı'),tr('Kelebek'),tr('Kın kanatlılar'),tr('Çekirge'),tr('Örümcek'),tr('Karınca'),tr('Solucan'),tr('Salyangoz'),tr('Yaban devesi'),tr('Ceylan'),tr('Çöl tilkisi'),tr('Yaban mandası'),tr('Flamingo'),tr('Balıkçıl'),tr('Ren geyiği'),tr('Kutup tilkisi'),tr('Kar baykuşu')];DGR.forEach((a,i)=>DGN[a[0]]=t[i]);Object.assign(DGN,{geyik:tr('Geyik'),domuz:tr('Yaban domuzu'),kurt:tr('Kurt'),ayi:tr('Ayı'),ot:tr('bitki'),les:tr('leş')});}
+const DGY={o:['🌲',tr('Orman')],v:['🌾',tr('Ova')],d:['⛰️',tr('Dağ')],g:['🏞️',tr('Göl')],n:['💧',tr('Dere boyu')],s:['🌊',tr('Deniz')],h:['🏡',tr('Köy çevresi')],c:['🏜️',tr('Çöl')],b:['🌿',tr('Bataklık')],t:['❄️',tr('Karlı bölge')]};
 const dogaVar=()=>!!(S&&S.diff!==null&&!S.cevrim&&S.doga&&S.doga.y.length);
 const dgF=v=>Math.round(v*1000)/1000,dgP=(y,k)=>{const p=S.doga.p[y.i];return p&&p[k];},dgKap=(y,k)=>DGT[k].kp*(y.k==='h'&&'tilki tavsan'.includes(k)?.45:1);
 // ---- yöreler: haritanın gerçek ormanı, gölü, dağı, deresi ----
@@ -64,7 +73,9 @@ function dogaKur(){if(!S||S.diff===null||S.cevrim||S.doga)return;geoGen();const 
  for(const m of yk(MOUNTS,20)){if(Y.filter(z=>z.k==='d').length>=2)break;if(Y.filter(z=>z.k==='d').every(q=>Math.hypot(q.x-m.x,q.y-m.y)>900))ek('d',m.x,m.y,m.r+330);}
  if(GEOV===3){const q=c3En(HOME.x,HOME.y)||C3.R.map(r=>r.P[r.P.length>>1])[0];if(q)ek('n',Math.round(q.x),Math.round(q.y),420);}else{const x=Math.max(X0+400,Math.min(1200,HOME.x));ek('n',x,cy(x),420);}if(SEA()){const c=coastPt(HOME.x,HOME.y);if(c)ek('s',c.x,c.y,560);}
  const P={};for(const y of Y){const L=P[y.i]={};for(const k in DGT)if(DGT[k].al.includes(y.k)){const n=dgKap(y,k)*(.55+Math.random()*.25);L[k]=[dgF(n),0,0,dgF(n)];}y.o0=dgAgac(y);}
- S.doga={v:1,y:Y,p:P,yas:0,st:[0,0],ol:[],sg:S.day};}
+ S.doga={v:1,y:Y,p:P,yas:0,st:[0,0],ol:[],sg:S.day};dogaBolge();}
+// iklim bölgeleri de birer yöredir (js/bolge.js); bölgeli oyunda bir kez eklenir, eski yöreler ve sayıları değişmez
+const DGBOL={col:'c',bat:'b',kar:'t'};function dogaBolge(){const D_=S&&S.doga;if(!D_||D_.bl||typeof bolKur==='undefined'||!S.bol||S.cevrim||menuStep)return;const L=bolKur();if(!L.length)return;D_.bl=1;for(const b of L){const k=DGBOL[b.t],y={i:Math.max(...D_.y.map(q=>q.i))+1,k,x:Math.round(b.x),y:Math.round(b.y),r:Math.round(Math.min(b.rx,b.ry)*.82),ot:.85,su:1,le:.4,o0:0},p=D_.p[y.i]={};D_.y.push(y);for(const z in DGT)if(DGT[z].al.includes(k)){const n=dgKap(y,z)*(.6+Math.random()*.25);p[z]=[dgF(n),0,0,dgF(n)];}}}
 function dgAgac(y){let n=0;for(const q of S.res||[])if(q.t==='agac'&&q.g<=0&&Math.hypot(q.x-y.x,q.y-y.y)<y.r+150)n+=q.a;return Math.round(n);}
 // ormanın ayakta kalan payı (kesilince yaşam alanı daralır)
 const dgOrman=y=>y.o0>25?Math.max(.08,Math.min(1.15,dgAgac(y)/y.o0)):1;
@@ -131,7 +142,7 @@ function dgYuru(a,tx,ty,hz,dt){const T=yerGit(a,{x:tx,y:ty}),x0=a.x,y0=a.y;yerAd
 function dgHedef(a,R_){for(let i=0;i<8;i++){const b=Math.random()*6.283,r=(.3+.7*Math.random())*R_,x=a.hx+Math.cos(b)*r,y=a.hy+Math.sin(b)*r*.8;if(yerBos(x,y)){a.tx=x;a.ty=y;return true;}}a.tx=a.x;a.ty=a.y;return false;}
 // açlık oyun gününe bağlıdır: bir avcı günde bir kez kadar avlanır; kurtta sürünün açlığıdır (S.wild.h)
 const dgAcik=(a,dt)=>{if(a.k==='kurt'){if((a.wt=(a.wt||0)-dt)<=0){a.wt=2;const w=S.wild.find(q=>q.id===a.sr);if(w)a.ac=Math.max(a.ac<=5?a.ac+1:0,w.h||0);}}else a.ac=Math.min(100,a.ac+dt*70/DAYLEN*Math.max(1,typeof spdX==='function'?spdX():1));};
-const dgKiyi=a=>{let b=null,bd=700;for(const q of fishSpots()){const d=Math.hypot(q.x-a.x,q.y-a.y);if(d<bd&&zone(q.x,q.y)===zone(a.x,a.y)){bd=d;b=q;}}if(b&&b.l){const l=b.l,an=Math.atan2(a.y-l.y,a.x-l.x);b=yerBul(l.x+Math.cos(an)*(l.rx*1.1+18),l.y+Math.sin(an)*(l.ry*1.1+18),0);}return b;};
+const dgKiyi=a=>{const vh=typeof vahaYak!=='undefined'&&vahaYak(a.x,a.y,900);if(vh){const an=Math.atan2(a.y-vh.y,a.x-vh.x);return yerBul(vh.x+Math.cos(an)*(vh.r*1.12+14),vh.y+Math.sin(an)*(vh.r*1.12+14),0);}let b=null,bd=700;for(const q of fishSpots()){const d=Math.hypot(q.x-a.x,q.y-a.y);if(d<bd&&zone(q.x,q.y)===zone(a.x,a.y)){bd=d;b=q;}}if(b&&b.l){const l=b.l,an=Math.atan2(a.y-l.y,a.x-l.x);b=yerBul(l.x+Math.cos(an)*(l.rx*1.1+18),l.y+Math.sin(an)*(l.ry*1.1+18),0);}return b;};
 // av başarıyla biter ya da av kaçar: ikisi de sayılır
 function dgYakala(a,av,sans){const kz=Math.random()<sans;S.doga.st[kz?0:1]++;if(kz){const b=dgT(av.k);DG.les.push({x:av.x,y:av.y,t:b.sn==='o'||b.sn==='b'?0:45});dgOldu(av,a.k);a.s='yed';a.t=5+Math.random()*5;a.ac=0;a.av=null;if(a.sr){const w=S.wild.find(q=>q.id===a.sr);if(w)w.h=Math.max(0,(w.h||0)-(av.k==='geyik'||av.k==='karaca'||av.k==='domuz'?45:25));for(const q of DG.L)if(q.sr===a.sr&&q!==a){q.s='yed';q.t=5+Math.random()*4;q.ac=5;q.av=null;q.tx=av.x+(Math.random()-.5)*36;q.ty=av.y+(Math.random()-.5)*26;}}}else{a.s='yat';a.t=5+Math.random()*4;a.yo=.15;a.ac=Math.max(35,a.ac-15);a.av=null;av.yo=1;av.kc=4;}return kz;}
 function dgKara(a,t,dt){const N=time+a.f,hp=t.hr==='h';a.v=0;if(!dgEtkin(t)&&!a.sr){a.s='uyu';return;}if(a.s==='uyu')a.s='bak',a.t=1;
@@ -161,7 +172,7 @@ function dgKara(a,t,dt){const N=time+a.f,hp=t.hr==='h';a.v=0;if(!dgEtkin(t)&&!a.
  if(a.s==='ye'&&t.bs[0]==='ot')a.ac=Math.max(0,a.ac-dt*5);
  if(a.t<=0){const r=Math.random();if(a.yv){const e=dgAra(a,[a.k],400);if(e){a.tx=e.x+(Math.random()-.5)*34;a.ty=e.y+(Math.random()-.5)*26;a.s='gez';a.t=8;return;}}/* yavru annesini izler */if(r<.22){a.s='yat';a.t=5+Math.random()*9;}else if(r<.42){a.s='bak';a.t=1.5+Math.random()*2.5;}else{if(a.sr){const w=S.wild.find(q=>q.id===a.sr);if(w){a.hx=w.x;a.hy=w.y;}}dgHedef(a,a.sr?a.k==='kurt'?190:130:t.krk>80?210:t.hz<8?50:110);a.s='gez';a.t=14;}}}
 // kuşlar: süzülür, konar, dalarak avlanır
-function dgKus(a,t,dt){dgAcik(a,dt);a.t-=dt;const yr=t.krk>=110||a.k==='baykus'||a.k==='atmaca'||a.k==='akbaba',yk=a.k==='yarasa'?46:yr?a.k==='baykus'?62:a.k==='leylek'?85:150:a.k==='serce'?44:78,ET=t.bs.filter(b=>DGT[b]&&!'ot les'.includes(b)&&DGT[b].hr!=='s'&&DGT[b].hr!=='d'&&DGT[b].hr!=='c'),gt_=dgEtkin(t);
+function dgKus(a,t,dt){dgAcik(a,dt);a.t-=dt;const yr=t.krk>=110||a.k==='baykus'||a.k==='atmaca'||a.k==='akbaba',yk=a.k==='yarasa'?46:yr?a.k==='baykus'||a.k==='karbaykus'?62:a.k==='flamingo'||a.k==='balikcil'?70:a.k==='leylek'?85:150:a.k==='serce'?44:78,ET=t.bs.filter(b=>DGT[b]&&!'ot les'.includes(b)&&DGT[b].hr!=='s'&&DGT[b].hr!=='d'&&DGT[b].hr!=='c'),gt_=dgEtkin(t);
  if(a.s==='dal'){const p=a.av;if(!p||p.bit||!DG.L.includes(p)){a.s='uc';a.av=null;a.t=5;return;}const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy),v=t.hz*(1.7+(1-Math.min(1,d/300)))*dt,hz=p.z||0;if(d>1){a.x+=dx/d*Math.min(d,v);a.y+=dy/d*Math.min(d,v);dgDon(a,dx,dy,dt,9);}a.z+=(hz+(d>60?d*.55:4)-a.z)*Math.min(1,dt*3.2);if(d<11&&a.z<hz+16){const b=dgYakala(a,p,p.s==='kos'?.42:.6);if(b&&!wetAt(a.x,a.y)&&yerGec(a.x,a.y)){a.s='kon';a.t=6;a.z=0;}else{a.s='uc';a.t=6;}/* suda yakalayan avıyla havalanır */}if(a.t<=0){a.s='uc';a.t=6;a.av=null;S.doga.st[1]++;}return;}
  if(a.s==='yed'){a.s='kon';a.t=6;}if(a.s==='yat'){a.s='uc';a.t=6;}
  if(a.s==='kon'){a.z=Math.max(0,a.z-dt*60);if(!wetAt(a.x,a.y)&&yerGec(a.x,a.y)){a.zp=0;a.ac=Math.max(0,a.ac-dt*(t.bs.includes('ot')?6:t.bs[0]==='bocek'?5:2));let k=0;for(const w of walkers)if(!w.sleep&&Math.hypot(w.x-a.x,w.y-a.y)<t.krk*.7){k=1;break;}if(!k)for(const q of DG.L)if(dgT(q.k).bs.includes(a.k)&&Math.hypot(q.x-a.x,q.y-a.y)<60&&q.z<70){k=1;break;}if(k||a.t<=0){a.s='uc';a.t=6+Math.random()*10;a.h+=1.5;}else if(a.z<=0&&Math.random()<dt*1.4){const q=a.h,x=a.x+Math.cos(q)*5,y=a.y-Math.sin(q)*5;if(yerGec(x,y)){a.x=x;a.y=y;}if(Math.random()<.4)a.h+=(Math.random()-.5)*1.6;a.zp=1;}return;}a.s='uc';a.t=5;}
@@ -169,7 +180,7 @@ function dgKus(a,t,dt){dgAcik(a,dt);a.t-=dt;const yr=t.krk>=110||a.k==='baykus'|
  const u=a.les&&a.les.t>0?a.les:null;if(a.k==='akbaba'||a.k==='karga'){if(!u){a.les=DG.les.find(l=>l.t>8&&Math.hypot(l.x-a.x,l.y-a.y)<900)||null;}}const mx=u?u.x:a.hx,my=u?u.y:a.hy,R_=u?50:yr?170:95,w=Math.atan2(a.y-my,a.x-mx),d=Math.hypot(a.x-mx,a.y-my),yn=w+Math.PI/2*(a.id%2?1:-1)+(d>R_?.9:d<R_*.6?-.7:0)*(a.id%2?1:-1)+Math.sin(time*.7+a.f)*.25;dgDon(a,Math.cos(yn),Math.sin(yn),dt,1.8);const hz=t.hz*(yr?.75:.85);a.x+=Math.cos(a.h)*hz*dt;a.y-=Math.sin(a.h)*hz*dt;a.z+=(yk+Math.sin(time*.5+a.f)*9-a.z)*Math.min(1,dt*.9);
  if(ET.length&&a.ac>48&&gt_&&dgAkis()&&(a.ar=(a.ar||0)-dt)<=0){a.ar=1.4;const p=dgAra(a,ET,380);if(p&&!(p.yv&&0)){a.av=p;a.s='dal';a.t=7;return;}}
  if(u&&d<60&&a.z>4){a.z-=dt*70;if(a.z<6){a.s='kon';a.t=7;a.ac=0;}return;}
- if(a.t<=0){const inn=a.k!=='yarasa'&&(!yr||a.k==='leylek'||a.k==='baykus');if(inn&&!wetAt(a.x,a.y)&&yerBos(a.x,a.y)){a.s='kon';a.t=4+Math.random()*8;}else{a.t=2;const y=S.doga.y.find(q=>q.i===a.yr);if(y&&Math.random()<.4){const b=Math.random()*6.28;a.hx=y.x+Math.cos(b)*y.r*.6;a.hy=y.y+Math.sin(b)*y.r*.5;}}}}
+ if(a.t<=0){const inn=a.k!=='yarasa'&&(!yr||'leylek baykus flamingo balikcil karbaykus'.includes(a.k));if(inn&&!wetAt(a.x,a.y)&&yerBos(a.x,a.y)){a.s='kon';a.t=4+Math.random()*8;}else{a.t=2;const y=S.doga.y.find(q=>q.i===a.yr);if(y&&Math.random()<.4){const b=Math.random()*6.28;a.hx=y.x+Math.cos(b)*y.r*.6;a.hy=y.y+Math.sin(b)*y.r*.5;}}}}
 // balıklar ve su kuşları
 function dgBalik(a,t,dt){a.t-=dt;dgAcik(a,dt);a.v=0;const ET=t.bs.filter(b=>DGT[b]&&(DGT[b].hr==='b'||b==='kurbaga'&&0));if(t.hr==='w'){for(const w of walkers)if(!w.sleep&&Math.hypot(w.x-a.x,w.y-a.y)<t.krk*.8){a.kc=1.5;a.h=Math.atan2(-(a.y-w.y),a.x-w.x);break;}}
  let hz=t.hz*(.45+.35*Math.max(0,Math.sin(time*.8+a.f)));if(a.av){const p=a.av;if(p.bit||!DG.L.includes(p)||a.t<=0){a.av=null;a.t=2;a.ac-=20;S.doga.st[1]++;}else{const dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);dgDon(a,dx,dy,dt,5);hz=t.hz*1.9;p.kc=.6;if(d<9)dgYakala(a,p,.5),a.s='yuz';}}
@@ -179,7 +190,7 @@ function dgBocek(a,t,dt){const N=time+a.f;if(t.hr==='c'){if((a.t-=dt)<=0){a.t=3+
  if((a.t-=dt)<=0){a.t=4+Math.random()*5;const b=Math.random()*6.28;a.tx=a.x+Math.cos(b)*40;a.ty=a.y+Math.sin(b)*40;}const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d>2&&t.hz){const x=a.x+dx/d*t.hz*dt,y=a.y+dy/d*t.hz*dt;if(yerGec(x,y)){a.x=x;a.y=y;a.v=t.hz;dgDon(a,dx,dy,dt,4);}else a.t=0;}}
 // kurbağa, örümcek, kertenkele yakındaki böceği yakalar
 function dgBocekci(a,t,dt){if(a.ac<40||!dgAkis()||(a.br=(a.br||0)-dt)>0)return;a.br=.6;const L=t.bs.filter(b=>DGT[b]&&(DGT[b].hr==='c'||DGT[b].hr==='s'));if(!L.length)return;const p=dgAra(a,L,a.k==='orumcek'?34:30);if(p){const kz=Math.random()<.5;S.doga.st[kz?0:1]++;if(kz){dgOldu(p,a.k);a.ac=0;a.dil=.25;}else a.ac-=8;}}
-let dgKare_=-1;function dogaKare(){const n=Math.floor(time*1000);if(n===dgKare_||!dogaVar()||battle||menuStep)return;dgKare_=n;const dt=Math.min(.06,frameDt||.016);DG.t-=dt;if(DG.sk!==S.slot+'|'+S.mseed+'|'+S.koy){DG.sk=S.slot+'|'+S.mseed+'|'+S.koy;DG.L=[];DG.les=[];DG.t=0;}if(DG.t<=0){DG.t=.35;dgDoldur();}
+let dgKare_=-1;function dogaKare(){const n=Math.floor(time*1000);if(n===dgKare_||!dogaVar()||battle||menuStep)return;dgKare_=n;const dt=Math.min(.06,frameDt||.016);DG.t-=dt;if(DG.sk!==S.slot+'|'+S.mseed+'|'+S.koy){DG.sk=S.slot+'|'+S.mseed+'|'+S.koy;DG.L=[];DG.les=[];DG.t=0;}if(DG.t<=0){DG.t=.35;if(!S.doga.bl)dogaBolge();dgDoldur();}
  for(const l of DG.les)l.t-=dt;if(DG.les.length)DG.les=DG.les.filter(l=>l.t>0);
  for(const a of DG.L){if(a.bit)continue;const t=dgT(a.k);a.o=Math.min(1,a.o+dt*1.6);if(t.hr==='u')dgKus(a,t,dt);else if(t.hr==='b'||t.hr==='w')dgBalik(a,t,dt);else if(t.hr==='c'||t.hr==='s')dgBocek(a,t,dt);else if(t.hr==='d')a.ac=Math.min(100,a.ac+dt);else dgKara(a,t,dt);if(!a.bit&&(a.k==='kurbaga'||a.k==='orumcek'||a.k==='kertenkele'||a.k==='kirpi'||a.k==='semender'))dgBocekci(a,t,dt);if(a.dil>0)a.dil-=dt;}
  DG.L=DG.L.filter(a=>!a.bit);}
@@ -188,12 +199,13 @@ function doga2B(list){dogaKare();for(const a of DG.L){if(Math.abs(a.x-cam.x)>VW/
 // ================= 3B modeller: hepsi kodla üretilir, aynı türün gövdesi paylaşılır =================
 const DGM=new Map();
 function dgModel(R,k,yv,av,tur){const{KIT,KK,T,VC}=R,B=KIT.ball,L=KIT.limb,F=KK.KURK,D=KK.PARLAK,TN=KK.TEN,w=(x,h)=>[x>0?.01:3.1416,h],ag=(ad,fn)=>{let g_=DGM.get(ad);if(!g_){const P=KIT.Parts();fn(P);g_=P.geo();g_.userData={shared:1};DGM.set(ad,g_);}const m=new T.Mesh(g_,VC);m.castShadow=m.receiveShadow=true;return m;},gr=new T.Group(),u=gr.userData,koy=m=>(gr.add(m),m);
- const quad={tilki:20,karaca:21,dagkecisi:22,vasak:23,porsuk:24,samuru:25,geyik:14,domuz:39,kurt:12,ayi:13}[k]??undefined,cs=tur??quad;
+ const quad={tilki:20,karaca:21,dagkecisi:22,vasak:23,porsuk:24,samuru:25,geyik:14,domuz:39,kurt:12,ayi:13,ceylan:43,coltilki:44,kutuptilki:45,ren:37,manda:3}[k]??undefined,cs=tur??quad;
  if(quad!==undefined||k==='tavsan'){const m=KIT.animal(k==='tavsan'?11:cs,av);gr.add(m);u.ic=m;u.bas=m.userData.bas;u.yat=m.userData.yat||0;u.ot=m.userData.ot||1;m.scale.setScalar(k==='tavsan'?.8:cs===30?1.5:.92);}
+ else if(k==='deve'&&R.camelModel){const m=R.camelModel(0);gr.add(m);}
  else if(k==='yordek'||k==='ykaz'){const m=KIT.animal(k==='yordek'?10:9);gr.add(m);u.ic=m;m.scale.setScalar(.8);m.position.y=-2.6;}
- else if(dgT(k).hr==='u'){const[c1,c2,ga,kr,ek]={kartal:['#4a3020','#e9dfc8','#e0a52e',1.25,1],sahin:['#7a5636','#d8c19a','#d9a43a',1.1],atmaca:['#6d7480','#c9b8a4','#d9a43a',1],akbaba:['#3d3028','#d9cbb4','#8a8274',1.4],baykus:['#8a6a44','#e6d3ac','#5a4a34',1.05,2],karga:['#1d1d22','#26262c','#1a1a1c',1],guvercin:['#8d97a5','#5f7d72','#c98a86',.95],serce:['#8a6238','#d5c3a4','#4a3a2c',.8],leylek:['#f3f1ea','#f3f1ea','#c9402a',1.2,3],yarasa:['#33272a','#33272a','#33272a',1.15,4]}[k];
+ else if(dgT(k).hr==='u'){const[c1,c2,ga,kr,ek]={kartal:['#4a3020','#e9dfc8','#e0a52e',1.25,1],sahin:['#7a5636','#d8c19a','#d9a43a',1.1],atmaca:['#6d7480','#c9b8a4','#d9a43a',1],akbaba:['#3d3028','#d9cbb4','#8a8274',1.4],baykus:['#8a6a44','#e6d3ac','#5a4a34',1.05,2],karga:['#1d1d22','#26262c','#1a1a1c',1],guvercin:['#8d97a5','#5f7d72','#c98a86',.95],serce:['#8a6238','#d5c3a4','#4a3a2c',.8],leylek:['#f3f1ea','#f3f1ea','#c9402a',1.2,3],yarasa:['#33272a','#33272a','#33272a',1.15,4],flamingo:['#f3a9a4','#f8cdc6','#d9566e',1.1,3],balikcil:['#8b96a4','#e6eaec','#d9a43a',1.15,3],karbaykus:['#f3f4f5','#e4e8ec','#3a3a3e',1.05,2]}[k];
   koy(ag('kg'+k,P=>{P.add(B(5,2,1.9,0,2.6,0,null,12,8),(x,y)=>y<2?KIT.hex(c2):KIT.hex(c1),F).add(B(ek===2?2.1:1.6,ek===2?2.1:1.5,ek===2?2.1:1.4,4.9,ek===3?6:3.9,0,null,10,8),c2,F).add(L([6.2,ek===3?6:3.8,0],[ek===3?11.5:8,ek===3?5.4:3.2,0],.5,.12,6),ga,D);if(ek===3)P.add(L([3.6,3.2,0],[5,6,0],1,.8,7),c1,F);if(ek!==4)P.add(L([-4,2.8,0],[-8.4,2.7,0],1.3,1.7,6,.3),c1,F);for(const s of[-1,1]){P.add(B(.32,.32,.2,5.7,(ek===3?6.3:4.3),s*(ek===2?1.3:1.05)),ek===2?'#e8b020':'#0c0806',D);if(ek===4)P.add(L([4.8,4.8,s*.8],[4.6,7,s*1.2],.6,.15,5),c1,F);else P.add(L([.2,1.4,s*.9],[.4,ek===3?-5:-1.6,s*.9],.3,.2,5),ek===3?'#c9402a':'#c98a3a',TN);}}));
-  u.kan=[];for(const s of[-1,1]){const q=ag('kk'+k+s,P=>{const uc=k==='leylek'?'#1c1c1e':k==='kartal'||k==='akbaba'?'#2a1c14':c1;for(const[z,l,x,c]of[[3.4,4.6,.2,c1],[8,4,-.4,c1],[12.4*kr,2.8,-1.4,uc]])P.add(B(l*.72,.42,3.4*kr*.8,x,0,s*z*(kr*.9),null,8,5),c,F);if(['kartal','akbaba','leylek','sahin'].includes(k))for(let i=0;i<4;i++)P.add(L([-1.4+i*.9,0,s*13*kr],[-2.6+i*1.5,0,s*(17.4-Math.abs(i-1.5))*kr],.42,.14,4,.3),uc,F);});q.position.set(.6,3.3,0);q.userData.s=s;gr.add(q);u.kan.push(q);}gr.scale.setScalar(dgT(k).boy*1.05);}
+  u.kan=[];for(const s of[-1,1]){const q=ag('kk'+k+s,P=>{const uc=k==='leylek'||k==='flamingo'||k==='balikcil'?'#1c1c1e':k==='kartal'||k==='akbaba'?'#2a1c14':c1;for(const[z,l,x,c]of[[3.4,4.6,.2,c1],[8,4,-.4,c1],[12.4*kr,2.8,-1.4,uc]])P.add(B(l*.72,.42,3.4*kr*.8,x,0,s*z*(kr*.9),null,8,5),c,F);if(['kartal','akbaba','leylek','sahin'].includes(k))for(let i=0;i<4;i++)P.add(L([-1.4+i*.9,0,s*13*kr],[-2.6+i*1.5,0,s*(17.4-Math.abs(i-1.5))*kr],.42,.14,4,.3),uc,F);});q.position.set(.6,3.3,0);q.userData.s=s;gr.add(q);u.kan.push(q);}gr.scale.setScalar(dgT(k).boy*1.05);}
  else if(dgT(k).hr==='b'&&k!=='ahtapot'){const[c1,c2]={alabalik:['#6f7a52','#d8c9a0'],sazan:['#7a6434','#d6b56a'],turna:['#4f6238','#c9cc9a'],levrek:['#6b7a80','#d9dfdf'],hamsi:['#3f6478','#dfe8ea'],palamut:['#2f4a62','#cfd9de'],kopekbaligi:['#4d5a64','#c9d1d4'],yunus:['#46586a','#cdd6da']}[k],bz=k==='turna'?1.5:1;koy(ag('bl'+k,P=>{P.add(B(6*bz,2.2,1.4,0,0,0,x=>1-.25*Math.max(0,-x),14,9),(x,y)=>KIT.lerp3(KIT.hex(c1),KIT.hex(c2),KIT.sm(.2,-1.4,y)),D).add(L([-4.8*bz,0,0],[-8.6*bz,2.4,0],.7,.4,6,.3),c1,D).add(L([-4.8*bz,0,0],[-8.6*bz,-2.2,0],.7,.4,6,.3),c1,D).add(L([.6,1.8,0],[-1.6,k==='kopekbaligi'||k==='yunus'?5:3.2,0],.9,.15,6,.25),c1,D);for(const s of[-1,1])P.add(L([1.6,-.8,s*1],[-.6,-1.8,s*3.4],.5,.15,5,.35),c1,D).add(B(.3,.3,.18,4.2*bz,.5,s*.85),'#101010',D);}));u.balik=1;gr.scale.set(dgT(k).boy,dgT(k).boy*.55,dgT(k).boy);}
  else if(k==='ahtapot'){koy(ag('aht',P=>{P.add(B(4,4.4,3.6,-3,3.4,0),'#a8543e',TN);for(let i=0;i<8;i++){const a=i*.785;P.add(L([Math.cos(a)*2,1.4,Math.sin(a)*2],[Math.cos(a)*8,.4,Math.sin(a)*8],.9,.2,5),'#9a4a36',TN);}for(const s of[-1,1])P.add(B(.6,.6,.4,.2,4,s*1.8),'#f0e6c0',D);}));}
  else if(k==='sincap')koy(ag('snc',P=>{P.add(B(3,2.1,1.6,0,2.6,0),'#a5562a',F).add(B(1.5,1.4,1.2,3,4.3,0),'#a5562a',F).add(L([-2.6,2.6,0],[-4.6,6.4,0],1.1,1.7,8),'#8f4822',F).add(L([-4.6,6.4,0],[-3.2,8.4,0],1.7,.9,8),'#8f4822',F).add(B(1.6,1,1.2,.6,1.7,0),'#eadfc8',F);for(const s of[-1,1])P.add(B(.22,.25,.15,3.8,4.7,s*.95),'#0c0806',D).add(L([2.6,5.4,s*.7],[2.3,6.6,s*.9],.35,.1,5),'#8f4822',F).add(L([1.6,1.6,s*1],[2.2,.3,s*1],.5,.35,5),'#8f4822',F,w(s,2)).add(L([-1.2,1.6,s*1.1],[-.8,.3,s*1.2],.7,.4,5),'#8f4822',F,w(-s,2));}));

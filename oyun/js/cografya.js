@@ -86,7 +86,7 @@ function c3YakT(T,x,y,m){const L=c3Kova(T,x,y,m>65);if(!L)return false;for(const
 const c3Yak=(x,y,m)=>c3YakT(c3Kur(),x,y,Math.min(m,750));
 // en yakın nehir noktası: {d kıyıya uzaklık,x,y,w,ux,uy}
 function c3En(x,y){const L=c3Kova(c3Kur(),x,y,1);if(!L)return null;let b=null,bd=1e9;for(const s of L){const dx=s[2]-s[0],dy=s[3]-s[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-s[0])*dx+(y-s[1])*dy)/l)),px=s[0]+dx*t,py=s[1]+dy*t,w=s[4]+(s[5]-s[4])*t,d=Math.hypot(x-px,y-py)-w;if(d<bd){bd=d;const q=Math.sqrt(l);b={d,x:px,y:py,w,ux:dx/q,uy:dy/q};}}return b;}
-const c3Su=(x,y)=>c3Yak(x,y,0)||C3P.sek!=='kita'&&c3Kara(x,y)<=0||!!inLake(x,y);
+const c3Su=(x,y)=>c3Yak(x,y,0)||C3P.sek!=='kita'&&c3Kara(x,y)<=0||!!inLake(x,y)||vahaSu(x,y);
 const c3Yuk=(x,y,T)=>{T=T||c3Kur();const i=Math.max(0,Math.min(T.w-1,Math.floor((x-X0)/T.c))),j=Math.max(0,Math.min(T.h-1,Math.floor((y-Y0)/T.c)));return T.E[j*T.w+i];};
 const c3Egim=(x,y)=>{const d=C3.c;return Math.hypot(c3Yuk(x+d,y)-c3Yuk(x-d,y),c3Yuk(x,y+d)-c3Yuk(x,y-d));};
 const c3Bat=(x,y,m)=>c3Kur().bat.some(b=>((x-b.x)/(b.rx+(m||0)))**2+((y-b.y)/(b.ry+(m||0)))**2<1);
@@ -207,7 +207,7 @@ function c3HTaban(){const T=c3Kur();if(C3HB&&C3HB.k===T.k)return C3HB;const[A,ra
  if(!den)for(let i=0;i<D.length;i++)D[i]-=mn;return C3HB={k:T.k,D,nx,ny,gx,gy};}
 function c3HOrnek(H,x,y,k){const a=Math.max(0,Math.min(H.nx-1.0001,(x-X0)/H.gx)),b=Math.max(0,Math.min(H.ny-1.0001,(y-Y0)/H.gy)),i=a|0,j=b|0,u=a-i,v=b-j,o=j*H.nx+i,D=H.D;/* zemin ağının üçgenleriyle birebir */return u+v<1?D[o]+(D[o+1]-D[o])*u+(D[o+H.nx]-D[o])*v:D[o+H.nx+1]+(D[o+H.nx]-D[o+H.nx+1])*(1-u)+(D[o+1]-D[o+H.nx+1])*(1-v);}
 function c3HKur(){if(GEOV!==3){C3H=null;return null;}const B=c3HTaban(),T=C3,ort=S&&S.cevrim,yer=[...(ort?[[HOME.x,HOME.y,480,1100],...RPOS.map(r=>[r.x,r.y,480,1100])].sort((a,b)=>a[0]-b[0]||a[1]-b[1])/* ortak dünyada bütün köyler aynı kuralla: herkes aynı engebeyi görür */:[[HOME.x,HOME.y,540,1250],...RPOS.map(r=>[r.x,r.y,360,900])]),...(S&&S.cpos?[[S.cpos[0],S.cpos[1],380,900]]:[[T.cars[0],T.cars[1],380,900]]),...(S&&S.yl?S.yl.L.map(q=>[q.x,q.y,240,640]):[])].filter(q=>isFinite(q[0])&&q[0]>=X0&&q[0]<=X1),bl=bolKur().length?1:0,k=B.k+'|'+bl+'|'+yer.map(q=>q.join()).join(';');if(C3H&&C3H.key===k)return C3H;
- const H={key:k,nx:B.nx,ny:B.ny,gx:B.gx,gy:B.gy,D:Float32Array.from(B.D)},D=H.D,{nx,ny,gx,gy}=H;if(bl)for(let o=0;o<nx*ny;o++)D[o]+=bolKum(X0+o%nx*gx,Y0+(o/nx|0)*gy);
+ const H={key:k,nx:B.nx,ny:B.ny,gx:B.gx,gy:B.gy,D:Float32Array.from(B.D)},D=H.D,{nx,ny,gx,gy}=H;if(bl)for(let o=0;o<nx*ny;o++)D[o]+=bolKum(X0+o%nx*gx,Y0+(o/nx|0)*gy);if(bl)bolDuz(H);
  // (x,y) çevresinde kutu içindeki düğümler
  const kutu=(x0,y0,x1,y1,f)=>{for(let j=Math.max(0,Math.ceil((y0-Y0)/gy)),J=Math.min(ny-1,Math.floor((y1-Y0)/gy));j<=J;j++)for(let i=Math.max(0,Math.ceil((x0-X0)/gx)),I=Math.min(nx-1,Math.floor((x1-X0)/gx));i<=I;i++)f(j*nx+i,X0+i*gx,Y0+j*gy);};
  // su düğümleri sabittir (Fx): deniz 0, göl tek düzey, nehir yatağı su yüzü. Kara bunlara göre biçimlenir, hiçbir adım suyu değiştiremez
@@ -245,6 +245,7 @@ function c3HKur(){if(GEOV!==3){C3H=null;return null;}const B=c3HTaban(),T=C3,ort
  const Al=new Float32Array(NN).fill(-1e9),Us=new Float32Array(NN).fill(1e9),es=.25;for(let o=0;o<NN;o++)if(Fx[o]===Fx[o])Al[o]=Us[o]=Fx[o];
  for(let p=0;p<2;p++){const b=(o,q,m)=>{if(Al[q]-m>Al[o])Al[o]=Al[q]-m;if(Us[q]+m<Us[o])Us[o]=Us[q]+m;},cp=Math.hypot(gx,gy)*es,X=gx*es,Y=gy*es;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i;if(i)b(o,o-1,X);if(j){b(o,o-nx,Y);if(i)b(o,o-nx-1,cp);if(i<nx-1)b(o,o-nx+1,cp);}}for(let j=ny-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const o=j*nx+i;if(i<nx-1)b(o,o+1,X);if(j<ny-1){b(o,o+nx,Y);if(i)b(o,o+nx-1,cp);if(i<nx-1)b(o,o+nx+1,cp);}}}
  duzle(0,Ws);sinirla(.25);for(let o=0;o<NN;o++)if(Fx[o]!==Fx[o]&&D[o]<Al[o])D[o]=Math.min(Al[o],Math.max(D[o],Us[o]));
+ if(bl)bolDuz2(H,Al,Us);/* yumuşatma vahayı ve buz gölünü eğmesin */
  let mn=1e9,mx=-1e9;for(const z of D){if(z<mn)mn=z;if(z>mx)mx=z;}H.mn=mn;H.mx=mx;
  // doku: yükseklik ve iki yönlü eğim
  const F=H.F=new Float32Array(nx*ny*4);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const o=j*nx+i,a=Math.max(0,i-1),b=Math.min(nx-1,i+1),c=Math.max(0,j-1),d=Math.min(ny-1,j+1);F[o*4]=D[o];F[o*4+1]=(D[j*nx+b]-D[j*nx+a])/((b-a)*gx);F[o*4+2]=(D[d*nx+i]-D[c*nx+i])/((d-c)*gy);}
