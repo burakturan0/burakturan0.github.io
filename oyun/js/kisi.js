@@ -39,11 +39,11 @@ function ksTehlike(dt,akar){KS.isr=Math.max(0,(KS.isr||0)-dt);if(!akar||KS.isr||
 function ksBayil(){const o=S.oy;o.can=45;o.ac=Math.max(o.ac,35);o.su=Math.max(o.su,35);o.c={odun:0,tas:0,et:0};const b=yerBul(HOME.x+30,HOME.y+110,6);KS.x=b.x;KS.y=b.y;KS.h=KS.vh=KS.hiz=0;KS.is=null;say(tr('😵 Bayıldın. Köylüler seni bulup köye getirdi; çantandakiler yolda kaldı.'));}
 // ---- etkileşim: yakındaki işler, en yakını önce ----
 const ksBaslat=(t,s,poz,f,x)=>{KS.is={t:0,s,poz,f,...x};KS.hiz*=.3;};
-const ksAl=(k,n)=>{const c=S.oy.c,v=Math.min(n,ksKap()-ksCanta());if(v<=0){say(tr('🎒 Çantan dolu: köyde ambarın yanında bırak'));return 0;}c[k]=(c[k]|0)+v;puffs.push({x:KS.x,y:KS.y,t:1.4,s:'+'+v+' '+{odun:'🪵',tas:'🪨',et:'🍖',deri:'🟫',lif:'🌾'}[k]});sfx('place');return v;};
+let ksAl=(k,n)=>{const c=S.oy.c,v=Math.min(n,ksKap()-ksCanta());if(v<=0){say(tr('🎒 Çantan dolu: köyde ambarın yanında bırak'));return 0;}c[k]=(c[k]|0)+v;puffs.push({x:KS.x,y:KS.y,t:1.4,s:'+'+v+' '+{odun:'🪵',tas:'🪨',et:'🍖',deri:'🟫',lif:'🌾'}[k]});sfx('place');return v;};
 // avlanabilen küçük ve bölge hayvanları: et miktarı
 const KSAV={tavsan:1,karaca:3,dagkecisi:3,ceylan:4,deve:9,manda:11,ren:7};
 function ksEt(){const L=[],X=KS.x,Y=KS.y,o=S.oy,ek=(d,id,ic,ad,f)=>L.push({d,id,ic,ad,f}),yon=(x,y)=>{KS.hd=Math.atan2(x-X,y-Y);};if(!KS.on||KS.is)return KS.et=[];
- /* insanlar */let w=null,wd=46;for(const q of walkers){if(q.sleep||!q.j||q.id==='m')continue;const d=Math.hypot(q.x-X,q.y-Y);if(d<wd){wd=d;w=q;}}if(w)ek(wd,'konus','💬',tr('Konuş'),()=>{yon(w.x,w.y);ksKonus(w);});
+ /* insanlar */let w=null,wd=46;for(const q of walkers){if(q.sleep||q.yol||!q.j||q.id==='m')continue;const d=Math.hypot(q.x-X,q.y-Y);if(d<wd){wd=d;w=q;}}if(w)ek(wd,'konus','💬',tr('Konuş'),()=>{yon(w.x,w.y);ksKonus(w);});
  /* koru, taş ve maden damarları */let r=null,rd=62;for(const q of S.res||[]){if(q.g>0||q.g===-1||q.a<1)continue;const d=Math.hypot(q.x-X,q.y-Y);if(d<rd){rd=d;r=q;}}
  if(r){const ag=r.t==='agac',ts=r.t==='tas';if(ag||ts)ek(rd*.8,'topla',ag?'🪓':'⛏️',ag?tr('Odun kes'):tr('Taş kır'),()=>{yon(r.x,r.y);ksBaslat('is',3.4,ag?'kes':'kazma',()=>{const n=ksAl(ag?'odun':'tas',Math.min(2,Math.floor(r.a)));r.a=Math.max(0,r.a-n);o.en=Math.max(0,o.en-4);},{alet:ag?'axe':'hammer'});});}
  else if(TD&&!KS.su){let t=null,td=30;for(const q of TD.trees){if(q[3]===0)continue;const d=Math.hypot(q[0]-X,q[1]-Y);if(d<td){td=d;t=q;}}if(t)ek(td+8,'dal','🌿',tr('Dal topla'),()=>{yon(t[0],t[1]);ksBaslat('is',2.6,'topla',()=>{ksAl('odun',1);o.en=Math.max(0,o.en-2);});});}

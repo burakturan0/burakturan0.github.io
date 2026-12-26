@@ -386,6 +386,7 @@ function updateFolk(dt){
  const DN_=dondVarMi();walkers=jobs.map((j,i)=>{
   let w=old.get(j.id);
   if(!w){const q=j.at&&j.at.sp?{x:j.at.sp[0],y:j.at.sp[1]}:j.r==='istek'?{x:j.at.x-150,y:j.at.y+110}:j.at||(S.b.length?slot(i%S.b.length):VIEW);if(j.at&&j.at.sp)delete j.at.sp;w={id:j.id,x:q.x,y:q.y+(j.at?0:55),p:j.at?j.n*3.7%30:rand(0,30),f:j.at?0:(j.v!==undefined?j.v%2:i%2),side:1};}
+  if(typeof yldTik!=='undefined'&&yldTik(w,j,dt,gdt*NS))return w;/* oyuncunun yoldaşı: js/yoldas.js */
   let q=plan(w,j,bx);const made=MAKES[j.r];
   // gece: nöbetteki bekçi devriyede, nöbet dışındaki ordu evinde uyur
   let gSleep=false;w.watch=false;if(j.at&&j.at.yr>S.day&&!battle&&typeof yaraYeri!=='undefined'){q=yaraYeri(j.at);gSleep=nightNow();}else if(j.at&&isGuard(j.r)&&!battle&&nightNow()){const wi=WATCH.get(j.id);if(wi!==undefined){q={...patrolPt(wi,WATCH.size,bx),work:false};w.watch=true;}
