@@ -400,7 +400,7 @@ function updateFolk(dt){
     const ate=a.ate===S.day;
     if(PH==='aksam'&&!ate){let e=null,bd=1e9;for(const o of E){const d_=Math.hypot(o.x-w.x,o.y-w.y)+(zone(o.x,o.y+48)!==zone(w.x,w.y)?2500:0);if(d_<bd){bd=d_;e=o;}}
      q=e?{x:e.x+((j.v%5)-2)*18,y:e.y+48+(j.v%2)*10,work:false}:{x:door.x,y:door.y,work:false};eatR=S.food>0?(e?EATS[e.k][0]:16):0;}
-    else{q={x:door.x,y:door.y,work:false};atHome=PH!=='aksam';}}}
+    else{q={x:door.x,y:door.y,work:false};atHome=PH!=='aksam';/* yemekten sonra köyün bir bölümü yatana kadar ateş başında oturur */if(PH==='aksam'&&hour()<20.4&&j.v%5<3){const e=E.find(o=>o.k==='ates'&&Math.hypot(o.x-w.x,o.y-w.y)<900&&zone(o.x,o.y+48)===zone(w.x,w.y));if(e){const h_=(j.v*37%11)/10*Math.PI*1.3-.45;q={x:e.x+Math.cos(h_)*(54+j.v%3*7),y:e.y+Math.sin(h_)*(44+j.v%3*6)+6,work:false};}}}}}
   // eve ya da yemeğe giden yol suyla kesikse (köprü yok) olduğu yerde yer ve uyur; ev uykusu kadar dinlendirmez
   let camp=false;if(a&&!battle&&PH!=='is'&&PH!=='ogle'&&zone(w.x,w.y)!==zone(q.x,q.y)&&!waterRoute({x:w.x,y:w.y},q)){q={x:w.x,y:w.y,work:false};camp=true;if(eatR)eatR=10;}
   if(a)w.haul=w.haul&&PH==='is';

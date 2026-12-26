@@ -78,7 +78,7 @@ const VBODY=`
  vIn=vec3(instanceMatrix[3].xz,fract(sin(dot(floor(instanceMatrix[3].xz),vec2(12.99,78.23)))*4375.85));
  #endif
  vK=mk;vUp=normalize(mat3(modelMatrix)*oN).y;
- vAt=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){vec3 d=vec3(uAt[i].x,16.,uAt[i].y)-vWq;float m=length(d)/uAt[i].w;if(m<1.)vAt+=uAt[i].z*(1.-m)*(1.-m)*(.45+.55*max(0.,dot(normalize(mat3(modelMatrix)*oN),d/max(1.,length(d)))));}\n`;
+ vAt=0.;for(int i=0;i<5;i++)if(uAt[i].z>.01){vec3 d=vec3(uAt[i].x,16.,uAt[i].y)-vWq;float m=length(d)/uAt[i].w;if(m<1.)vAt+=uAt[i].z*(1.-m)*(1.-m)*(.45+.55*max(0.,dot(normalize(mat3(modelMatrix)*oN),d/max(1.,length(d)))));}vAt=min(vAt,.34);/* ateşin dibinde renkler patlamasın */\n`;
 const FHEAD=`precision highp sampler2DArray;uniform highp mat3 normalMatrix;varying vec3 vWq;varying vec3 vIn;uniform float uT;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;varying float vAt;varying vec2 vAo;uniform float uInce;uniform vec3 uGun,uGunR,uGok;float gO;uniform sampler2DArray uA;uniform vec4 uP[24];uniform vec3 uQ[24];uniform float uSnow,uWet,uNight;vec4 gT;vec3 gN;float gR,gM;\n`+GNAT;
 const FCOL=`
  {int ki=int(vK+.5);vec4 P=uP[ki];vec3 on=normalize(vOn),an=abs(on);vec2 q;vec3 tu,tv;
