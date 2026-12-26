@@ -1800,7 +1800,7 @@ function syncWorld(){live.length=0;const hide=menuStep==='n7',sn=season();
   if(e.k==='kule'){const o=use('x:'+e.id+':kule'+kulK(),()=>towerModel());o.position.set(e.x,0,e.y);dondCiz(o,e.r);}
   else if(e.k==='barikat'){const o=use('x:'+e.id+':bar'+kulK(),()=>barModel());o.position.set(e.x,0,e.y);dondCiz(o,e.r);}
   else if(e.k==='kangal'){const o=use('x:'+e.id+':dog',()=>{const m=animalModel(7);return m;});hayvan(o,'x:'+e.id,e.x,e.y,60);}}
- if(!hide&&R3.kisiCiz)R3.kisiCiz({use,figure,silahM,kalM,hayM,askerM,AE,halKoy,vehModel,shipModel,addLive,Grup:T.Group});
+ if(!hide&&R3.kisiCiz)R3.kisiCiz({use,figure,silahM,kalM,hayM,askerM,AE,halKoy,vehModel,shipModel,addLive,Grup:T.Group,flame,cyl,cone,kd,KK,finish,rockG:i=>{const m=new T.Mesh(KIT.rockGeo(i%5),VC);m.castShadow=m.receiveShadow=true;return m;}});
  // köylüler
  if(!battle&&!hide&&frameNo%12===0)esBul();
  if(!battle&&!hide)for(const w of walkers){if(w.id==='m'&&R3.kisi&&R3.kisi.on)continue;/* lider oyuncunun kendisidir */w.gir=Math.max(0,Math.min(1,(w.gir??(w.sleep?1:0))+(w.sleep?1:-1)*(frameDt||.016)*1.5));if(w.sleep&&w.gir>=1)continue;/* eve kapıdan girer, kapıdan çıkar */const r=w.j.r,m=r==='muhtar';

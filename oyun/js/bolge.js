@@ -53,7 +53,7 @@ function bolArazi(D){if(!bolKur().length)return;{const V_=bolVL().map(b=>b.v),ac
  for(const b of bolKur())if(b.t==='col')for(let i=0;i<26;i++){const a=i*2.4,q=Math.sqrt((i+.5)/26)*.85,x=b.x+Math.cos(a)*b.rx*q+c3h(i,1,3)*90,y=b.y+Math.sin(a)*b.ry*q+c3h(i,2,3)*90;if(!wetAt(x,y)&&!(b.v&&vahaD(b.v,x,y)<1.5)&&!onMount(x,y,30)&&land(x,y)&&!yolda(x,y))D.rocks.push([x,y,9+c3h(i,3,3)*20,1]);}}
 // kişi kipi: bölgenin etkisi
 const BOLE={col:{hiz:.86,su:2.4,ac:1,en:1.1},bat:{hiz:.64,su:.8,ac:1,en:1.4},kar:{hiz:.8,su:1,ac:1.9,en:1.5}};
-const bolEtki=(x,y)=>{const t=bolT(x,y,.45);return t?{t,...BOLE[t]}:null;};
+let bolEtki=(x,y)=>{const t=bolT(x,y,.45);return t?{t,...BOLE[t]}:null;};
 let BOLO=[];/* bölge süslerinin engelleri [x,y,yarıçap] */
 // ---- 3B süs: r3d.js zemini kurarken çağırır. Ekran dışındaki bölge çizilmez, zayıf cihazda azalır ----
 function bol3(grp,inst,VC_,az,KIT,T){BOLO=[];const Kk=KIT.K,D=new T.Object3D(),C_=new T.Color(),ek=(ge,mt,L,f,go)=>{if(!L.length)return;const m=inst(ge,mt,L.length,1);m.castShadow=!!go;m.receiveShadow=true;L.forEach((p,i)=>{f(p,i);D.updateMatrix();m.setMatrixAt(i,D.matrix);});m.frustumCulled=true;m.computeBoundingSphere();const s=m.boundingSphere;s.radius+=160;return m;},
