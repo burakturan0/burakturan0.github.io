@@ -1249,7 +1249,7 @@ function durus(u){const P=u.poz,a=u.arms,e=u.el,k=u.kn,l=u.legs,t=time+u.ph*3,z=
 function tutus(u){const a=u.arms,e=u.el,n=u.tn=(u.tn||0)+((u.hedef||u.atk>0?1:0)-(u.tn||0))*Math.min(1,(frameDt||.016)*7),t=time+u.ph,g_=u.atk>0?u.atk/.28:0,z=Math.sin(t*1.9)*.02;
  if(u.tut==='tufek'){a[1].rotation.set(-.45-.75*n+g_*.12+z,0,-.3+.1*n);e[1].rotation.x=-1.75+1.35*n;a[0].rotation.set(-.8-.5*n+g_*.1+z,0,.5);e[0].rotation.x=-1.15+.95*n;}
  else if(u.tut==='yay'){a[0].rotation.set(-.25-1.25*n+z,0,.12);e[0].rotation.x=-.1;a[1].rotation.set(-.2-1.2*n,0,.1-.25*n);e[1].rotation.x=-.2-1.75*n*(1-g_*.8);u.tb.rotation.y=-.35*n;}
- else if(u.kalk){a[0].rotation.x=-.55-.35*n+z;a[0].rotation.z=.12;e[0].rotation.x=-.55;}}
+ else if(u.kalk){if(u.siper){a[0].rotation.x=-1.35;a[0].rotation.z=.5;e[0].rotation.x=-.75;return;}a[0].rotation.x=-.55-.35*n+z;a[0].rotation.z=.12;e[0].rotation.x=-.55;}}
 // yürüyüş: adım, gerçekten alınan yola bağlıdır (ayak kaymaz); hız arttıkça adım uzar, gövde öne eğilir. Duruş ve hareket arasında yumuşak geçilir.
 const sm01=(v)=>v<0?0:v>1?1:v*v*(3-2*v);
 function yuruyus(u,f){f=f||u.kok;if(!f){u.gv=u.yw=0;u.fz=0;return 0;}const m=f.matrixWorld.elements,x=m[12],z=m[14],dt=Math.max(.008,frameDt||.016),d=u.gx===undefined?0:Math.hypot(x-u.gx,z-u.gz);u.gx=x;u.gz=z;const olc=Math.max(.4,Math.hypot(m[4],m[5],m[6])),v=d>70?0:d/dt/olc;u.gv=(u.gv||0)+(v-(u.gv||0))*Math.min(1,dt*9);
@@ -1786,7 +1786,7 @@ function syncWorld(){live.length=0;const hide=menuStep==='n7',sn=season();
 
  if(!hide)for(const e of S.x){
   if(e.k in WALLS){const o=use('x:'+e.id+':'+e.v+':'+(e.q>=1?1:0),()=>wallModel(e.k,e.q));if(o){o.position.set(e.x,0,e.y);o.rotation.y=e.v?Math.PI/2:0;}continue;}
-  if(e.k in ANIMALS){const o=use('x:'+e.id+':'+e.k,()=>hayM(e.k,e.id));if(e.k==='ordek'){const q=time*.4+e.id,d=Math.cos(q)>0?1:-1;o.position.set(e.x+Math.sin(q)*26,2+Math.sin(time*2+e.id)*.6,e.y);o.rotation.y=d>0?0:Math.PI;}else hayvan(o,'x:'+e.id,e.x,e.y,e.k==='tavuk'||e.k==='tavsan'?22:30);continue;}
+  if(e.k in ANIMALS){const ka_=R3.kisiAt?R3.kisiAt(e):null;if(ka_===0)continue;/* oyuncu biniyor */const o=use('x:'+e.id+':'+e.k,()=>hayM(e.k,e.id));if(e.k==='ordek'){const q=time*.4+e.id,d=Math.cos(q)>0?1:-1;o.position.set(e.x+Math.sin(q)*26,2+Math.sin(time*2+e.id)*.6,e.y);o.rotation.y=d>0?0:Math.PI;}else hayvan(o,'x:'+e.id,ka_?ka_.x:e.x,ka_?ka_.y:e.y,ka_?9:e.k==='tavuk'||e.k==='tavsan'?22:30);continue;}
   if(VEH[e.k]){if(battle)continue;const r=ridePos(e),o=use('x:'+e.id+':'+e.k+':'+kab(),()=>vehModel(e.k)||billboard(iconTex(e.k),110,86));let st=VST.get(e.id);if(!st){st={x:r.x,y:r.y,h:(r.d||1)<0?Math.PI:0,dist:0};VST.set(e.id,st);}
    const dx=r.x-st.x,dy=r.y-st.y,dd=Math.hypot(dx,dy);if(dd>.2&&dd<80){st.h=Math.atan2(dy,dx);st.dist+=dd;}st.x=r.x;st.y=r.y;const fly=VEH[e.k].mode==='hava';
    o.position.set(r.x,fly?70+Math.sin(time*3+e.id)*6:0,r.y+6);if(!o.isSprite){o.rotation.y=-st.h;o.userData.dist=st.dist;addLive(o);walkExtra(o,dd>.2);}o.userData.anchor={x:e.x,y:e.y};continue;}
@@ -1795,7 +1795,7 @@ function syncWorld(){live.length=0;const hide=menuStep==='n7',sn=season();
   if(e.k==='kule'){const o=use('x:'+e.id+':kule'+kulK(),()=>towerModel());o.position.set(e.x,0,e.y);dondCiz(o,e.r);}
   else if(e.k==='barikat'){const o=use('x:'+e.id+':bar'+kulK(),()=>barModel());o.position.set(e.x,0,e.y);dondCiz(o,e.r);}
   else if(e.k==='kangal'){const o=use('x:'+e.id+':dog',()=>{const m=animalModel(7);return m;});hayvan(o,'x:'+e.id,e.x,e.y,60);}}
- if(!hide&&R3.kisiCiz)R3.kisiCiz({use,figure});
+ if(!hide&&R3.kisiCiz)R3.kisiCiz({use,figure,silahM,kalM,hayM,askerM,AE});
  // köylüler
  if(!battle&&!hide&&frameNo%12===0)esBul();
  if(!battle&&!hide)for(const w of walkers){w.gir=Math.max(0,Math.min(1,(w.gir??(w.sleep?1:0))+(w.sleep?1:-1)*(frameDt||.016)*1.5));if(w.sleep&&w.gir>=1)continue;/* eve kapıdan girer, kapıdan çıkar */const r=w.j.r,m=r==='muhtar';
@@ -2153,6 +2153,7 @@ function overlay(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.heigh
  if(battle){for(const a of battle.u){if(a.hp<=0)continue;const p=proj(a.x,a.type==='kule'?100:a.type==='atli'?92:a.type in SHIPS||a.type==='korsan'?120:68,a.y);if(!p.ok)continue;rect(p.x-16,p.y,32,5,'#000a',2);rect(p.x-15,p.y+1,30*a.hp/a.max,3,a.side?'#ff6a55':'#8ee05a');if(a.type==='muhtar'){const q=proj(a.x,0,a.y);text(leaderT(),q.x,q.y+18,14,'#ffe9a8');}}
   
   /* başlık ve ipucu ilk saniyelerde görünür, sonra sahne açık kalır */const bz_=performance.now()-(battle.bz_??=performance.now());if(bz_<5000)text(battle.isle!=null?tr('🏝 {0} seferi',ISLES[battle.isle][0]):battle.kind==='pvp'?tr('⚔️ {0} köyüne akın',battle.pvp.nm):battle.kind==='sea'?tr('Deniz savaşı!'):battle.kind==='raid'?rname(battle.rival)+(kab()?tr(' akını'):tr(' seferi')):battle.kind==='meydan'?battle.kmp?tr('Kampı savun!'):tr('Meydan savaşı!'):kab()?tr('Obanı savun!'):tr('Köyünü savun!'),VW/2,78,16);if(bz_<9000)text((battle.kind==='sea'?tr('Toplanacak yere dokun'):tr('Birliğe dokun ya da ⬚ ile kutu çiz, sonra yere dokun')),VW/2,VH-58,13,'#ffe9a8');}
+ if(kp&&R3.kisiCan)R3.kisiCan(proj,rect);
  for(const q of puffs){q.t-=frameDt;const p=proj(q.x,40+(1.4-q.t)*30,q.y);if(p.ok)text(q.s,p.x,p.y,14,'#fff6c8');}while(puffs.length&&puffs[0].t<=0)puffs.shift();
  // hava: ekran üstünde kar, yaprak, yağmur, dolu
  const W=VW,H=VH;
