@@ -3,7 +3,7 @@
 Object.assign(KS,{at:0,atY:null,D:[],kmp:null,vc:0,vt:0,vb:null,sil:0,blk:0,teh:0,kiz:0});
 const ksZn=k=>{if(!cag())return 12;const d=S.don||1,q=S.znc&&S.znc[k];return q>=0?Math.max(d-3,Math.min(d,ZNC[k][4][q].d)):Math.max(1,d-3);};let ksTufek=()=>ksZn('silah')>=9;
 let ksGucu=()=>{const s=ksZn('silah');return(ksTufek()?20:13)+s*1.15;};const ksZirh=()=>Math.min(.5,ksZn('zirh')*.03);
-const ksAkar=()=>!!(S.spd&&S.dec===null&&!modalUp&&!S.over);
+const ksAkar=()=>battle?!menuStep&&!modalUp:!!(S.spd&&S.dec===null&&!modalUp&&!S.over);
 // ---- binek ----
 const ksAtYer=e=>KS.atY&&KS.atY.id===e.id?KS.atY:R3.hayYer&&R3.hayYer('x:'+e.id)||e;
 R3.kisiAt=e=>!KS.on||e.k!=='at'?null:KS.at===e.id?0:KS.atY&&KS.atY.id===e.id?KS.atY:null;// 0: binili, çizme · nesne: bırakıldığı yer
@@ -29,7 +29,7 @@ function ksDusman(dt){const U=[],bar=ksBaris();for(const q of KS.D){if(q.can<=0)
 // oyuncu yara alır: siper ve zırh azaltır
 function ksYara(v,q){const o=S.oy,on=q?Math.cos(Math.atan2(q.x-KS.x,q.y-KS.y)-KS.hd):1;let c=1-ksZirh();if(KS.blk&&on>.1&&o.en>3){c*=.2;o.en=Math.max(0,o.en-7);puffs.push({x:KS.x,y:KS.y,t:1,s:'🛡️'});}else{KS.kir=.5;buzz(60);}o.can-=v*c;KS.sil=7;sfx('hit');return v*c;}
 // ---- saldırı ----
-const ksHedef=()=>{const T_=[],R=atErim()||(ksTufek()?270:KS.at?52:42);for(const q of KS.D)if(q.can>0)T_.push([Math.hypot(q.x-KS.x,q.y-KS.y),q,0]);if(typeof DG!=='undefined')for(const a of DG.L)if(!a.bit&&a.z<30&&(a.sr||KSAV[a.k]>1))T_.push([Math.hypot(a.x-KS.x,a.y-KS.y)-6,a,1]);
+let ksHedef=()=>{const T_=[],R=atErim()||(ksTufek()?270:KS.at?52:42);for(const q of KS.D)if(q.can>0)T_.push([Math.hypot(q.x-KS.x,q.y-KS.y),q,0]);if(typeof DG!=='undefined')for(const a of DG.L)if(!a.bit&&a.z<30&&(a.sr||KSAV[a.k]>1))T_.push([Math.hypot(a.x-KS.x,a.y-KS.y)-6,a,1]);
  let b=null,bs=1e9;for(const[d,q,h]of T_){if(d>R)continue;let f=Math.atan2(q.x-KS.x,q.y-KS.y)-KS.hd;f=Math.abs(Math.atan2(Math.sin(f),Math.cos(f)));if(f>1.9&&d>30)continue;const s=d+f*(ksTufek()?60:14)+(h&&!WILDPRED.includes(q.k)?40:0);if(s<bs){bs=s;b={q,h,d};}}return b;};
 function ksVur(){const o=S.oy;if(!KS.on||KS.vc>0||KS.su||!ksAkar())return false;if(o.en<4){say(tr('⚡ Çok yoruldun: biraz soluklan'));return false;}KS.is=null;KS.sil=7;KS.blk=0;const t=ksTufek();KS.vc=t?1.15:.62;KS.vt=.28;o.en=Math.max(0,o.en-(t?1.5:4));const b=ksHedef();if(b)KS.hd=Math.atan2(b.q.x-KS.x,b.q.y-KS.y);KS.vb={t:t?.04:.13,b};if(t)puffs.push({x:KS.x+Math.sin(KS.hd)*20,y:KS.y+Math.cos(KS.hd)*20,t:.9,s:'💨'});return true;}
 function ksIsabet(b){b=b&&(b.h?!b.q.bit:b.q.can>0)?b:ksHedef();if(!b)return;const q=b.q,d=Math.hypot(q.x-KS.x,q.y-KS.y);if(d>(atErim()?atErim()+16:ksTufek()?300:KS.at?66:56))return;if(ksTufek()&&Math.random()>.97-d/900)return void puffs.push({x:q.x,y:q.y,t:1,s:tr('ıska')});
@@ -61,7 +61,7 @@ function ksTarla(i){const k=S.b[i],o=S.oy,T_=o.tr??={},an=ksTrA(i),yas=S.age[i]|
  const z=ksZip;ksZip=function(){if(KS.at){if(!KS.h&&!KS.su&&KS.hiz>40){KS.vh=165;KS.h=.1;}return;}return z.apply(this,arguments);};
  const t=ksTik;ksTik=function(dt){const r=t.apply(this,arguments);if(!KS.on)return r;try{ksEylem(dt);}catch(e){hataYaz(e,'eylem');}return r;};}
 function ksEylem(dt){KS.vc=Math.max(0,KS.vc-dt);KS.vt=Math.max(0,KS.vt-dt);KS.kir=Math.max(0,(KS.kir||0)-dt);KS.sil=Math.max(0,KS.sil-dt);if(!ksAkar())return;if(KS.vb&&(KS.vb.t-=dt)<=0){const b=KS.vb.b;KS.vb=null;ksIsabet(b);}
- if(KS.at&&!S.x.some(e=>e.id===KS.at))KS.at=0;if((KS.kn=(KS.kn||0)+dt)>.18){KS.kn=0;ksKamp();}const n=ksDusman(dt);let y=0;if(typeof DG!=='undefined')for(const a of DG.L)if(a.sr&&!a.bit&&(WILDPRED.includes(a.k)||a.kc!==undefined)&&Math.hypot(a.x-KS.x,a.y-KS.y)<190){y=1;break;}
+ if(KS.at&&!S.x.some(e=>e.id===KS.at))KS.at=0;if((KS.kn=(KS.kn||0)+dt)>.18){KS.kn=0;if(!battle)ksKamp();}const n=battle?1:ksDusman(dt);let y=0;if(!battle&&typeof DG!=='undefined')for(const a of DG.L)if(a.sr&&!a.bit&&(WILDPRED.includes(a.k)||a.kc!==undefined)&&Math.hypot(a.x-KS.x,a.y-KS.y)<190){y=1;break;}
  KS.teh=n?1:0;KS.gor=n||y||KS.sil||KS.D.some(q=>q.can>0&&q.d<330)?1:0;if(KS.teh)KS.sil=Math.max(KS.sil,2);if(KS.blk&&(S.oy.en<=3||KS.su))KS.blk=0;if(KS.blk){KS.hiz=Math.min(KS.hiz,34);S.oy.en=Math.max(0,S.oy.en-dt*1.5);}
  const e=$('ksd');if(e){const v=(KS.gor?1:0)+(ksTufek()?2:0);if(e.dataset.v!==String(v)){e.dataset.v=v;e.hidden=!KS.gor;e.firstChild.textContent=ksTufek()?'🎯':'⚔️';}e.lastChild.classList.toggle('on',!!KS.blk);const k=$('ksk');k.style.opacity=KS.kir>0?KS.kir*1.1:S.oy.can<25?.28:0;}}
 // ---- çizim ----

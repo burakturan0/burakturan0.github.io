@@ -2,7 +2,7 @@
 // Uygarlık kipiyle aynı dünyayı ve aynı kaydı kullanır. Kayda yalnız S.oy eklenir {x,y,can,ac,su,en,c:{odun,tas,et}}; eski kayıtlarda yoksa ilk girişte kurulur.
 const KS=R3.kisi={on:0,x:0,y:0,h:0,vh:0,yaw:0,pit:.3,uz:96,uzG:96,hd:0,hiz:0,jx:0,jy:0,kos:0,T:new Set(),is:null,et:[],slm:null,su:0,tir:0,bak:0},KSMAX=20;
 const ksDn=()=>S.mode==="cag"?S.don||1:level();
-const ksUygun=()=>!!(R3.active&&R3.active()&&S&&S.diff!==null&&!S.cevrim&&!battle&&!menuStep&&!S.over);
+const ksUygun=()=>!!(R3.active&&R3.active()&&S&&S.diff!==null&&!S.cevrim&&(!battle||!!KS.sv)&&!menuStep&&!S.over);
 const ksCanta=()=>{const c=S.oy.c;return c.odun+c.tas+c.et+(c.deri|0)+(c.lif|0)+(c.pis|0);};
 function ksKur(){const o=S.oy;if(o&&isFinite(o.x+o.y)&&o.c)return o;const b=yerBul(HOME.x+30,HOME.y+110,6);return S.oy={x:Math.round(b.x),y:Math.round(b.y),can:100,ac:90,su:90,en:100,c:{odun:0,tas:0,et:0}};}
 function ksAc(){if(KS.on||!ksUygun())return false;const o=ksKur();let b=yerBul(o.x,o.y,6);if(zone(b.x,b.y)!==zone(HOME.x,HOME.y+90)&&Math.hypot(b.x-HOME.x,b.y-HOME.y)>6000)b=yerBul(HOME.x+30,HOME.y+110,6);
@@ -18,8 +18,8 @@ function ksGec(x,y){if(x<X0+60||x>X1-60||y<Y0+60||y>Y1-60||onMount(x,y))return f
 const ksUzak=(x,y)=>{let m=0;for(const e of KSE){const d=Math.hypot(e[0]-x,e[1]-y);if(d<e[2]+4&&(!m||d<m))m=d+.001;}return m;};
 const ksDuvar=(x,y)=>{const I=yerIz(x,y),o=I?yerHuc(I,x,y):-1;return o>=0&&I.g[o]===1;};
 function ksYuru(dx,dy,v,dt){const n=Math.max(1,Math.ceil(v*dt/6)),a=v*dt/n;let y_=0;/* üstüne yapı kurulduysa ya da ağaç bittiyse en yakın boşluğa çıkar */if(ksDuvar(KS.x,KS.y)){const b=yerBul(KS.x,KS.y,2);if(!ksDuvar(b.x,b.y)){KS.x=b.x;KS.y=b.y;}}for(let i=0;i<n;i++){const ic=!ksGec(KS.x,KS.y),en=ic?ksUzak(KS.x,KS.y):0;let ok=false;for(const[p,q]of[[dx,dy],[dx,0],[0,dy]]){if(Math.abs(p)+Math.abs(q)<.05)continue;const X=KS.x+p*a,Y=KS.y+q*a;if(ksGec(X,Y)||ic&&!ksDuvar(X,Y)&&(en?ksUzak(X,Y)>en:!ksEngel(X,Y))&&X>X0+60&&X<X1-60&&Y>Y0+60&&Y<Y1-60){KS.x=X;KS.y=Y;y_+=Math.hypot(p,q)*a;ok=true;break;}}if(!ok)break;}return y_;}
-function ksTik(dt){if(!KS.on)return;if(!ksUygun()){if(battle||menuStep||S.over||!R3.active())ksKapat();return;}const o=S.oy,T=KS.T;
- let ix=KS.jx+(T.has('d')||T.has('arrowright')?1:0)-(T.has('a')||T.has('arrowleft')?1:0),iy=KS.jy+(T.has('s')||T.has('arrowdown')?1:0)-(T.has('w')||T.has('arrowup')?1:0);const m=Math.hypot(ix,iy),durak=S.dec!==null||modalUp||KS.is&&KS.is.kilit;
+function ksTik(dt){if(!KS.on)return;if(!ksUygun()){if(battle&&!KS.sv||menuStep||S.over||!R3.active())ksKapat();return;}const o=S.oy,T=KS.T;
+ let ix=KS.jx+(T.has('d')||T.has('arrowright')?1:0)-(T.has('a')||T.has('arrowleft')?1:0),iy=KS.jy+(T.has('s')||T.has('arrowdown')?1:0)-(T.has('w')||T.has('arrowup')?1:0);const m=Math.hypot(ix,iy),durak=S.dec!==null&&!battle||modalUp||KS.is&&KS.is.kilit;
  KS.su=KS.bi!=='t'&&ksSuda(KS.x,KS.y)?1:0;const kos=(KS.kos||T.has('shift')||Math.hypot(KS.jx,KS.jy)>.93)&&o.en>4;let hed=0;
  if(m>.12&&!durak){if(KS.is&&!KS.is.sab)KS.is=null;ix/=Math.max(1,m);iy/=Math.max(1,m);const c=Math.cos(KS.yaw),s=Math.sin(KS.yaw),dx=ix*c+iy*s,dy=-ix*s+iy*c,L=Math.hypot(dx,dy);
   /* eğim: yokuşta yavaşlar, çok dikse tırmanır */const eg=(ksHy(KS.x+dx/L*14,KS.y+dy/L*14)-ksHy(KS.x,KS.y))/14;KS.tir=!KS.su&&!KS.bi&&eg>.85?1:0;hed=(KS.bi?ksBiHiz(kos):KS.su?KS.at?46:34:KS.tir?KS.at?8:17:KS.at?kos?255:118:kos?132:64)*Math.min(1,m)*(KS.su||KS.tir?1:1/(1+Math.max(0,eg)*1.3))*(typeof speedOn==='function'&&!KS.su?Math.min(1.25,speedOn(KS.x,KS.y)):1)*(o.can<25?.7:1)*(KS.bol&&!KS.su&&KS.bi!=='t'?KS.bol.hiz:1)*(KS.at||KS.bi?1:KS.omh||1);

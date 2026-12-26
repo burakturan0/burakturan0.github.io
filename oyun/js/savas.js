@@ -182,7 +182,7 @@ const step$0=(dt)=>{
  const W=battle;W.t+=dt;W.nara-=dt;
  const alive=W.u.filter(a=>a.hp>0);
  for(const a of alive){
-  if(a.hp<=0)continue;
+  if(a.hp<=0||a.oy)continue;/* oyuncunun yönettiği önder: js/savasci.js */
   let t=null,d=1e9;for(const e of alive){if(e.side===a.side||e.hp<=0)continue;if(e.type==='ucak'&&a.range<150)continue;const q=Math.hypot(e.x-a.x,e.y-a.y);if(q<d){d=q;t=e;}}
   if(a.tgt&&a.tgt.hp<=0)a.tgt=null;if(a.tgt){t=a.tgt;d=Math.hypot(t.x-a.x,t.y-a.y);}
   if(!t)continue;
