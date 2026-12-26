@@ -667,9 +667,9 @@ function wildDay(msg){S.wild??=[];const now=season();
   if(!tg)continue;
   if(tg.i!=null){wildRival(w,tg.i,msg);continue;}
   // köyümüz: aynı gün tek saldırı, son savunmadan 3 gün geçmeli, baskın kapıdaysa gelmez
-  if(OFFL||battle||S.day-(S.lastDef??-99)<3||S.raid-S.day<=1)continue;if(nightWatch()>=2&&Math.random()<.5){w.h=Math.min(w.h,55);msg.push(tr('🔦 Köye yaklaşan {0}, gece nöbetçilerin meşaleleriyle kaçtı.',WILDN[w.t].toLocaleLowerCase('tr-TR')));continue;}wildAttack(w,msg);}}
+  if(OFFL||battle||S.day-(S.lastDef??-99)<3||S.raid-S.day<=1)continue;if(nightWatch()>=2&&Math.random()<.5){w.h=Math.min(w.h,55);msg.push(tr('🔦 Köye yaklaşan {0}, gece nöbetçilerin meşaleleriyle kaçtı.',yabAd(w).toLocaleLowerCase('tr-TR')));continue;}wildAttack(w,msg);}}
 // yırtıcı komşu köye iner: kendi bekçileri karşılar
-function wildRival(w,i,msg){const v=S.rv[i],str=w.n*(w.t==='ayi'?4:w.t==='domuz'?2:1.5),nm=WILDN[w.t];v.hit=S.day;
+function wildRival(w,i,msg){const v=S.rv[i],str=w.n*(w.t==='ayi'?4:w.t==='domuz'?2:1.5),nm=yabAd(w);v.hit=S.day;
  if((v.guards||0)*(.6+Math.random()*.8)>str){const k=Math.min(w.n,1+Math.floor(Math.random()*2));w.n=Math.max(0,w.n-k);w.h=0;if(Math.random()<.5)msg.push(tr('🛡 {0}{1} bekçileri {2} püskürttü.',rname(i),KW(),nm.toLocaleLowerCase('tr-TR')));}
  else{const f=Math.floor(v.food*.1);v.food-=f;v.happy=Math.max(0,(v.happy||50)-5);w.h=15;msg.push(tr('🐺 {0} saldırdı: {1}{2} {3} erzak kaybetti.',nm,rname(i),KW(),f));}}
 // haydut baskınının hedefi: ilk baskın hep bize; sonra çoğu zaman zengin ve yakın bir komşu köy
@@ -688,8 +688,8 @@ function wildAttack(w,msg){const n=Math.max(1,Math.round(w.n));startBattle('def'
 function wildFinish(W,win){S.lastDef=S.day;const msg=[],w=(S.wild||[]).find(q=>q.id===W.wild.id),kd=W.u.filter(a=>a.side===1&&a.hp<=0).length;
  const dead=W.u.filter(a=>a.side===0&&a.hp<=0&&a.id&&GUARDS.includes(a.type)),gone=Math.ceil(dead.length/2),ids=dead.slice(0,gone).map(a=>a.id);S.x=S.x.filter(e=>!ids.includes(e.id));S.guards=Math.max(0,S.guards-gone);S.pop=Math.max(3,S.pop-gone);
  if(w){w.n=Math.max(0,w.n-kd);w.h=win?0:15;}
- if(win){const f=kd*(W.wild.t==='ayi'?12:5),gd=kd*(W.wild.t==='ayi'?8:2);S.food+=f;S.gold+=gd;S.wins++;addXp(30);msg.push(tr('🛡️ {0} püskürtüldü: {1} erzaklık et, {2} altınlık post.',WILDN[W.wild.t],f,gd));}
- else{const an=S.x.filter(e=>e.k in ANIMALS&&!['at','ordek'].includes(e.k)).slice(0,2);S.x=S.x.filter(e=>!an.includes(e));const fl=Math.floor(S.food*.1);S.food-=fl;S.happy=Math.max(0,S.happy-6);msg.push(tr('🐺 {0} köyü dağıttı: {1}{2} erzak gitti.',WILDN[W.wild.t],an.length?an.length+tr(' hayvan ve '):'',fl));}
+ if(win){const f=kd*(W.wild.t==='ayi'?12:5),gd=kd*(W.wild.t==='ayi'?8:2);S.food+=f;S.gold+=gd;S.wins++;addXp(30);msg.push(tr('🛡️ {0} püskürtüldü: {1} erzaklık et, {2} altınlık post.',yabAd(W.wild),f,gd));}
+ else{const an=S.x.filter(e=>e.k in ANIMALS&&!['at','ordek'].includes(e.k)).slice(0,2);S.x=S.x.filter(e=>!an.includes(e));const fl=Math.floor(S.food*.1);S.food-=fl;S.happy=Math.max(0,S.happy-6);msg.push(tr('🐺 {0} köyü dağıttı: {1}{2} erzak gitti.',yabAd(W.wild),an.length?an.length+tr(' hayvan ve '):'',fl));}
  if(gone)msg.push(tr('{0} bekçi yaralandı ve dönmedi.',gone));msg.push(...quests());S.news=msg.join(' ');focus(VIEW,homeZ());save();render();}
 // ---- dağ haydutlarının kampı: haritada görünür; basılırsa baskınlar bir süre durur ----
 function genCamp(){for(let k=0;k<80;k++){const a=Math.random()*6.28,d=1500+Math.random()*900,x=HOME.x+Math.cos(a)*d,y=HOME.y+Math.sin(a)*d*.8;
