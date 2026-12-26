@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — servis katmanı (index.html ve r3d.js'ten sonra yüklenir).
+// ORIGEN — servis katmanı (index.html ve r3d.js'ten sonra yüklenir).
 // Günlük ödül ve giriş serisi, elmas (premium para) ve hızlandırma, ödüllü reklam / reklamsız paket / satın alma
 // bağdaştırıcıları, sezon etkinlikleri, bildirim, lonca ve çok oyunculu arayüzü, gizlilik ve veri silme,
 // TR/EN dil desteği, genişletilmiş öğretici, çağ ve başarım kutlaması, birlik güçlü/zayıf tablosu, zayıf cihaz ayarı.
@@ -117,7 +117,7 @@ const CARD={id:'muhtar_karti',days:30,gems:10,prod:.05};
 const cardActive=()=>(+P.cardUntil||0)>Date.now(),noAdsNow=()=>P.noAds||cardActive();
 window.MuhtarCard={active:cardActive,until:()=>P.cardUntil||0};
 window.MuhtarProd=()=>cardActive()?1+CARD.prod:1; // js/ekonomi.js boost() çarpanı
-const SKU={muhtar_karti:{n:tr('Muhtar Kartı (aylık)'),d:tr('Her gün +10 💎, reklamsız, üretim +%5'),sub:true},reklamsiz:{n:tr('Reklamsız paket'),d:tr('Reklamlar kapanır; günlük ödülü reklamsız 2 kat alırsın.'),noAds:true},elmas_s:{n:'60 💎',gems:60},elmas_m:{n:'330 💎',gems:330},kurucu:{n:tr('Kurucu paketi'),d:tr('Reklamsız + 150 💎'),gems:150,noAds:true}};
+const SKU={muhtar_karti:{n:tr('ORIGEN Kartı (aylık)'),d:tr('Her gün +10 💎, reklamsız, üretim +%5'),sub:true},reklamsiz:{n:tr('Reklamsız paket'),d:tr('Reklamlar kapanır; günlük ödülü reklamsız 2 kat alırsın.'),noAds:true},elmas_s:{n:'60 💎',gems:60},elmas_m:{n:'330 💎',gems:330},kurucu:{n:tr('Kurucu paketi'),d:tr('Reklamsız + 150 💎'),gems:150,noAds:true}};
 // Akış: ürünler kaydedilir → mağaza fiyatları yükler → satın alınınca 'approved' gelir → ödül verilir → finish() (onaylanmayan alımı Google 3 günde iade eder).
 // Aynı alım iki kez ödül vermez (P.paid). Yeniden kurulumda reklamsız ve abonelik hakkı mağazadan geri gelir.
 const STORE={on:false,
@@ -178,8 +178,8 @@ window.MuhtarEvents={active:activeEvent,list:()=>EVENTS,set:a=>{if(Array.isArray
 const NOTIFY={available(){const c=cap();return !!(c&&c.LocalNotifications);},
  async plan(){const c=cap();if(!this.available())return;try{const p=await c.LocalNotifications.requestPermissions();if(p.display!=='granted')return;
   const t=new Date();t.setDate(t.getDate()+1);t.setHours(10,7,0,0);
-  await c.LocalNotifications.cancel({notifications:[{id:1},{id:2}]});const NL=[{id:1,title:tr('Muhtar'),body:P.lang==='en'?tr('Your daily reward is ready 🎁'):tr('Günlük ödülün hazır 🎁'),schedule:{at:t}}];
-  if(S&&S.raid&&S.day&&localStorage.getItem('muhtarOff')!=='0'){const sec=Math.max(60,(S.raid-S.day-1)*345);NL.push({id:2,title:tr('Muhtar'),body:P.lang==='en'?tr('Raiders are near your village ⚔️'):tr('Baskın yaklaşıyor ⚔️ Köyünü hazırla'),schedule:{at:new Date(Date.now()+sec*1000)}});}
+  await c.LocalNotifications.cancel({notifications:[{id:1},{id:2}]});const NL=[{id:1,title:MARKA.ad,body:P.lang==='en'?tr('Your daily reward is ready 🎁'):tr('Günlük ödülün hazır 🎁'),schedule:{at:t}}];
+  if(S&&S.raid&&S.day&&localStorage.getItem('muhtarOff')!=='0'){const sec=Math.max(60,(S.raid-S.day-1)*345);NL.push({id:2,title:MARKA.ad,body:P.lang==='en'?tr('Raiders are near your village ⚔️'):tr('Baskın yaklaşıyor ⚔️ Köyünü hazırla'),schedule:{at:new Date(Date.now()+sec*1000)}});}
   await c.LocalNotifications.schedule({notifications:NL});}catch(e){}}};
 window.MuhtarNotify=NOTIFY;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)NOTIFY.plan();});
@@ -220,9 +220,9 @@ async function privDoc(){try{const d=new DOMParser().parseFromString(await(await
 function delLocal(){try{saveCancel();const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('muhtar'))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));}catch(e){}location.reload();}
 
 // ================= MAĞAZA ve LONCA ekranları =================
-function shopHtml(){const pk=!!window.Capacitor,av=STORE.available(),top='<h3 data-shop>🛒 '+L('magaza')+'</h3><p>💎 '+(P.gems|0)+(P.noAds?' · ✅ '+SKU.reklamsiz.n:'')+(cardActive()?' · 🎫 '+tr('Muhtar Kartı aktif'):'')+'</p>';
+function shopHtml(){const pk=!!window.Capacitor,av=STORE.available(),top='<h3 data-shop>🛒 '+L('magaza')+'</h3><p>💎 '+(P.gems|0)+(P.noAds?' · ✅ '+SKU.reklamsiz.n:'')+(cardActive()?' · 🎫 '+tr('ORIGEN Kartı aktif'):'')+'</p>';
  const urun=Object.entries(SKU).filter(([id,s])=>!pk||STORE.price(id)).map(([id,s])=>{const pr=STORE.price(id),var_=s.sub?cardActive():s.noAds&&!s.gems&&P.noAds;return'<button data-sys="buy:'+id+'" '+(av&&!var_?'':'disabled')+'><b>'+s.n+'</b>'+(s.d?' <small>'+s.d+'</small>':'')+(var_?' ✅':pr?' · <b>'+pr+(s.sub?tr(' / ay'):'')+'</b>':'')+'</button>';}).join('<br>');
- return top+urun+(av?'<p><small>'+tr('Muhtar Kartı her ay kendiliğinden yenilenir; istediğin zaman mağazanın Abonelikler sayfasından iptal edersin.')+'</small></p><button data-sys="restore">↻ '+tr('Satın almaları geri yükle')+'</button> <button data-sys="submgr">🎫 '+tr('Aboneliği yönet')+'</button>':'<p><small>'+(pk?tr('Mağazada şu an satılan ürün yok ya da internet bağlantısı yok.'):L('noStore'))+'</small></p>')+
+ return top+urun+(av?'<p><small>'+tr('ORIGEN Kartı her ay kendiliğinden yenilenir; istediğin zaman mağazanın Abonelikler sayfasından iptal edersin.')+'</small></p><button data-sys="restore">↻ '+tr('Satın almaları geri yükle')+'</button> <button data-sys="submgr">🎫 '+tr('Aboneliği yönet')+'</button>':'<p><small>'+(pk?tr('Mağazada şu an satılan ürün yok ya da internet bağlantısı yok.'):L('noStore'))+'</small></p>')+
  (ADS.available()?'<p><button data-sys="adgem" '+(adLeft('gem')>0?'':'disabled')+'>'+tr('📺 Reklam izle: +3 💎 (bugün {0} hak)',adLeft('gem'))+'</button></p>':'')+'<p><small>'+L('gemNote')+'</small></p><button data-sys="x">'+L('close')+'</button>';}
 function guildHtml(){return'<h3>🛡 '+L('guildT')+'</h3><p>'+L('guildD')+'</p><button data-sys="x">'+L('close')+'</button>';}
 

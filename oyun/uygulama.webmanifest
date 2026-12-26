@@ -1,13 +1,13 @@
 {
- "name": "Muhtar: Mağaradan Yıldızlara",
- "short_name": "Muhtar",
+ "name": "ORIGEN – The Living Civilization",
+ "short_name": "ORIGEN",
  "lang": "tr",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
  "orientation": "landscape",
- "background_color": "#14200d",
- "theme_color": "#14200d",
+ "background_color": "#0c1216",
+ "theme_color": "#0c1216",
  "icons": [
   {
    "src": "simge/180.png",

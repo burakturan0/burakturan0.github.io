@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: döndürme. Yapılar, kuyu, tandır, kule, barikat, ağaç 45°, duvarlar 90° adımla döner.
+// ORIGEN — modül: döndürme. Yapılar, kuyu, tandır, kule, barikat, ağaç 45°, duvarlar 90° adımla döner.
 // Açı konumun yanında durur: S.p[i][2], S.hall[2], S.well[2], S.oven[2], S.cons[].r, S.x[].r (0–7; yoksa 0). Eski kayıtta alan yoktur, sorun olmaz.
 // Yön: 0 güneye (ekrana) bakar; r3d.js rotation.y = r·π/4. Duvar ızgarası, kapı önü ve çalışma yeri yapıyla birlikte döner.
 let dondR=undefined,dondK=null,dondSon=null; // dondR: elde tutulan yapının açısı (undefined: hiç döndürülmedi)

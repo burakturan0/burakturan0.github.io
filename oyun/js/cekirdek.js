@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: cekirdek (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
+// ORIGEN — modül: cekirdek (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
 
 const $=id=>document.getElementById(id),cv=$('c');let g=cv.getContext('2d');
 const sayiId=v=>{if(typeof v==='number')return v;let h=0;for(const c of String(v))h=(h*31+c.charCodeAt(0))%9973;return h;}; // ortak dünyadaki askerlerin kimliği yazıdır; yer hesabı sayı ister

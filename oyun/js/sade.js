@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: sade arayüz (telefon). Üstte tek ince şerit, sağ altta tek düğme kümesi; oyun alanı büyür.
+// ORIGEN — modül: sade arayüz (telefon). Üstte tek ince şerit, sağ altta tek düğme kümesi; oyun alanı büyür.
 // Oyuncu önerisiyle (23 Aralık 2026). Klasik düzen Ayarlar'da durur: muhtarArayuz = sade | klasik (yoksa telefonda sade, bilgisayarda klasik)
 let sadeAyar=null,sadeAcik=false;try{sadeAyar=localStorage.getItem('muhtarArayuz');}catch(e){}
 const sadeMi=()=>sadeAyar?sadeAyar==='sade':touchDev||Math.min(innerWidth,innerHeight)<=500;

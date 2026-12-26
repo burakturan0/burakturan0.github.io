@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ortak dünyada ordu seferi (kurallar server/supabase/05_sefer.sql). Burası gösterir ve emir gönderir; savaşın, erzağın, kampın hakemi sunucudur.
+// ORIGEN — modül: ortak dünyada ordu seferi (kurallar server/supabase/05_sefer.sql). Burası gösterir ve emir gönderir; savaşın, erzağın, kampın hakemi sunucudur.
 // Ordu alanları: yol (durmadan yürüyüş sn), kamp [[başı,sonu] epoch sn], yer (dönüşün başladığı nokta), kusat/tik, av/avf (basılacak ordu ve kampının yoldaki yeri); yalnız kendi ordunda erz, mor, kom, nobet. Asker, çadır ve araba modelleri js/sefer.js ile aynıdır.
 const CF={kom:null,kamp:1,nobet:0,kusat:0,yon:null,kmp:new Map(),av:new Map(),sav:null,son:0};
 Object.assign(CVH,{komutan:tr('Bu komutan zaten yolda.'),gec:tr('Ordu çarşıyı geçti: artık hedef değiştirilemez.'),kamp_yok:tr('Ordu kampını toplamadan yetişemezsin.')});

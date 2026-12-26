@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — çevrimiçi istemci (server/ ile konuşur). Yalnız sunucu adresi ayarlıysa çalışır:
+// ORIGEN — çevrimiçi istemci (server/ ile konuşur). Yalnız sunucu adresi ayarlıysa çalışır:
 // localStorage 'muhtarServer' ya da window.MUHTAR_SERVER (ör. https://muhtar.example.com). Ayarsızsa oyun internetsiz, eskisi gibi.
 // Oyun hiçbir zaman sunucuyu beklemez: yerel kayıt her zaman önce yazılır; bulut kaydı arkadan, çakışmada üzerine yazmadan gider.
 (function(){'use strict';

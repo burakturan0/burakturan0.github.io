@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: dünya tarihi (ANA-PLAN 14, 18). Olayın tarihi, tarafları, yeri, sonucu ve etkisi ayrı tutulur; oyuncunun kendi hikâyesi (S.chron) ve tarih kitabı (S.kit) aynen durur.
+// ORIGEN — modül: dünya tarihi (ANA-PLAN 14, 18). Olayın tarihi, tarafları, yeri, sonucu ve etkisi ayrı tutulur; oyuncunun kendi hikâyesi (S.chron) ve tarih kitabı (S.kit) aynen durur.
 // histAdd(yazı, büyük, ek): ek varsa olay dünya tarihine de girer; ek.ta içinde 'o' yoksa oyuncunun hikâyesine girmez.
 // Kayıt: S.dt={v,L:[{d,k:tür,t,b,ta:[taraf],x,y,s:sonuç,e:etki}],o:{pc,al,tk},va:{uç:varış},mr:ticaret merkezi,ilk:en ileri çağ,yy:[{y,n,o,g,s,h,yr}],sy:{g,s,h,yr}}   ta: 'o' | komşu no | ad
 const DTK={s:['⚔️',tr('Savaş')],h:['🏴',tr('Çeteler')],t:['🐫',tr('Ticaret')],y:['🏘',tr('Yerleşim')],g:['🌿',tr('Doğa')],d:['🤝',tr('Diplomasi')],m:['🏛',tr('Medeniyet')]},DTH={f:'',p:null,n:30,a:null};

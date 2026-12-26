@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: rakipler (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
+// ORIGEN — modül: rakipler (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
 
 // ---- komşu köyler: her biri kendi ekonomisiyle yaşar, üretir, kurar, büyür ----
 // komşular oyuncuyla aynı başlar (6 kişi, 1 ev, 1 tarla) ve aynı kurallarla gelişir: kendi stratejisi, inşaat sırası,

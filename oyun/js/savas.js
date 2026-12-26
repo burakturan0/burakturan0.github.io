@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: savas (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
+// ORIGEN — modül: savas (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
 
 // ---- gemiler: çağa göre, limanda yapılır; denizaşırı halklara ulaştırır, ticaret ve deniz savaşı ----
 const SHIPS={sal:{n:tr('Sal'),age:2,cost:{wood:30},war:0,trade:1,sp:40,t:20},kadirga:{n:tr('Kadırga'),age:4,cost:{wood:80,gold:40},war:1,trade:2,sp:60,t:35},kalyon:{n:tr('Kalyon'),age:6,cost:{wood:140,gold:120},war:1,trade:4,sp:70,t:45},

@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: haydut çeteleri, yol soygunu, kervan korumaları (ANA-PLAN 8, 9, 15).
+// ORIGEN — modül: haydut çeteleri, yol soygunu, kervan korumaları (ANA-PLAN 8, 9, 15).
 // Çete gerçek bir topluluktur: adamı, lideri, erzağı, silahı, ganimeti ve birliği vardır. Soygunda adamları kamptan yürür, kervanın başında gerçek zamanlı dövüşür; mal kampa taşınır.
 // Eski tek kamp (S.camp) artık köye en yakın çetenin kampıdır; kampı basma savaşı (raidCamp) ve köye baskın (S.raid) aynen sürer.
 // Kayıt: S.hyd={v,n,sp,L:[{id,ad,x,y,n,sl 0-3,er,gn,mal,bir 0-100,un,lid:{nm,hu,d},h:yoldaki grup,anl,par,es,siy,ilk,sf}]}; kervanda c.kr={a:[asker kimliği],p:paralı,g:komşu askeri}, c.sv: çatışma; S.krv.yol[k][3]: yolun tehlikesi 0-100; S.x[].kv: kervanla giden asker

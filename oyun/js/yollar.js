@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: medeniyet yolları (yalnız Mağaradan Yıldızlara biçiminde; tarih.js'ten sonra yüklenir)
+// ORIGEN — modül: medeniyet yolları (yalnız Mağaradan Yıldızlara biçiminde; tarih.js'ten sonra yüklenir)
 // Kayıt alanları: S.yol (seçili yol), S.yolP {yol: puan}, S.yolD (seçildiği gün), S.yolH (son atılım günü), S.yb {e,v,end} (süreli etki). Yol seçilmezse oyun eskisi gibidir.
 // YOL[k] = [ad, simge, açıldığı çağ, her basamağın kazancı, bedeli, atılım [ad, bedel, etki], tanıtım]
 const YOL={

@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: katmanlı dünya haritası ve kamera (belge 16, 17). Kayda bir şey yazmaz; var olan sistemleri okur.
+// ORIGEN — modül: katmanlı dünya haritası ve kamera (belge 16, 17). Kayda bir şey yazmaz; var olan sistemleri okur.
 // dh* harita, km* kamera. Harita ekranı ttView='harita'; katman düğmesi yalnız o bilgiyi çizer.
 const DHK={ticaret:['🐫',tr('Ticaret')],haydut:['🏴',tr('Haydut')],hayvan:['🦌',tr('Hayvan')],orman:['🌲',tr('Orman')],kaynak:['⛏️',tr('Kaynak')],servet:['💰',tr('Zenginlik')],hava:['🌦️',tr('Hava')]};
 let dhS='ticaret',dhT='',dhZ=null,dhKk='';const dhW=560;const dhH=()=>Math.round(dhW*WH/WW),dhP=(x,y)=>[(x-X0)/WW*dhW,(y-Y0)/WH*dhH()],dhGor=(x,y)=>!S.fogOn||seen(x,y);

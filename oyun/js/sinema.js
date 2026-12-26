@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: "Sinematik" görüntü. Yalnız seçilince çalışır; kapalıyken hiçbir ek çizim ve bellek istemez.
+// ORIGEN — modül: "Sinematik" görüntü. Yalnız seçilince çalışır; kapalıyken hiçbir ek çizim ve bellek istemez.
 // 1) düzlem yansıma: görünen göl ya da denizin yüzünden aynalanmış ikinci çizim  2) sahne yüksek aralıklı hedefe (MSAA) çizilir
 // 3) derinlikten ortam karartması (yarım boy)  4) parlayan yerlerin ışıması (bloom, üç basamak)  5) ACES ton eşlemesi en sonda bir kez yapılır
 window.Sinema=function(R){const{T,KIT,VC}=R,U=KIT.U,tri=new T.BufferGeometry();tri.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));tri.setAttribute('uv',new T.Float32BufferAttribute([0,0,2,0,0,2],2));

@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ordu seferi. Ordu köyden yürüyerek çıkar, yolu izler, kamp kurar, hedefin çevresinde düzen alır, savaşır ve yürüyerek döner.
+// ORIGEN — modül: ordu seferi. Ordu köyden yürüyerek çıkar, yolu izler, kamp kurar, hedefin çevresinde düzen alır, savaşır ve yürüyerek döner.
 // Savaşın kendisi eskisidir (startBattle/step/finish, js/savas.js); burası yalnız öncesini, sonrasını ve komşu ordularını ekler. Yol krYol (js/kervan.js), haydut hyG (js/haydut.js).
 // Kayıt: S.sf={v,n,sg,es:[eski kamp yerleri],L:[{id,k:'o'|komşu no,h:hedef,g:[yol uçları],i:kaçıncı bacak,p:alınan yol,s:durum,w:kalan sn,n:komşu askeri,n0,er,su,mor,yor,hs,ar:kağnı,ks:{kocbasi,mancinik},ni:'bagla'|'yagma',kmp,yk,gn:çıkış,dn,ks0,rap:[]}]}; S.x[].kv='s'+id seferdeki asker; S.x[].br birlik kolu, sl silah, zr zırh 0-3, nm ad, kx komutanlık tecrübesi; ordu: km komutan askerin kimliği, nb sıkı nöbet, gk gözcü, gz köy haberli, gm gemide
 const SFD={topla:tr('toplanıyor'),yol:tr('yürüyor'),kamp:tr('kampta'),cevre:tr('keşif yapıyor'),karar:tr('emir bekliyor'),kusat:tr('kuşatıyor'),sav:tr('savaşıyor'),yara:tr('yaralarını sarıyor'),pusu:tr('yolu tutuyor')};

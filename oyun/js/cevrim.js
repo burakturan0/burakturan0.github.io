@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: arkadaşlarla ortak dünya (Supabase). Kuralların tamamı sunucudadır (server/supabase/*.sql); burası yalnız istek gönderir ve gösterir.
+// ORIGEN — modül: arkadaşlarla ortak dünya (Supabase). Kuralların tamamı sunucudadır (server/supabase/*.sql); burası yalnız istek gönderir ve gösterir.
 // Tek kişilik oyundan ayrıdır: dünyaya girince o oyun kaydedilip kenara alınır, S.cevrim=1 olan geçici bir S kurulur ve hiçbir kayda yazılmaz.
 const CVU=(()=>{try{return JSON.parse(localStorage.getItem('mhSunucu'))||null;}catch(e){return null;}})()||{url:'https://lmlwtmceperdbefjzlch.supabase.co',key:'sb_publishable_Klnj1WvWs-n0lSNZrjSl0Q_ZhwuLVV5'};
 const CV={me:null,d:null,ben:null,fark:0,ek:'',alt:'',sos:null,acik:[],msj:[],son:0,ws:null,wsOk:false,bag:'',eski:null,yer:null,kim:null,taslak:{},goz:null,zt:0};

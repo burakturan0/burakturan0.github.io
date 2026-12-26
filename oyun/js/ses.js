@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ses ve atmosfer. Bütün sesler ve ezgiler kodla üretilir (dosya yok, alıntı yok).
+// ORIGEN — modül: ses ve atmosfer. Bütün sesler ve ezgiler kodla üretilir (dosya yok, alıntı yok).
 // Kanallar: 0 uyarılar (sfx) · 1 doğa ve köy · 2 müzik. Düzeyler yalnız bu cihazda: muhtarSesD=[0-4,0-4,0-4]. Oyun kaydına bir şey yazılmaz.
 const SESD=[4,3,2];try{const v=JSON.parse(localStorage.getItem('muhtarSesD'));if(Array.isArray(v))v.slice(0,3).forEach((n,i)=>{if(n>=0&&n<=4)SESD[i]=n|0;});}catch(e){}
 const SES={ana:null,k:[],kat:{},son:{},su:0,suT:0,mz:null,mzB:0,sus:0,n:0},sesDz=i=>Math.pow(SESD[i]/4,1.6)*[1,1.5,1.8][i];

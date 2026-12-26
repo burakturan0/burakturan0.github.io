@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: kim nerede durabilir? Yapıların gerçek duvarları (3B modelden ölçülür), su ve dağ tek ızgarada;
+// ORIGEN — modül: kim nerede durabilir? Yapıların gerçek duvarları (3B modelden ölçülür), su ve dağ tek ızgarada;
 // köylüler, komşu halkı, çocuklar, askerler ve hayvanlar bu ızgarada yol bulur. Kayda bir şey yazmaz, oyun değerlerine dokunmaz.
 // kat = duvarlar: anahtar → {x,y,r:[[x1,y1,x2,y2]...],f} (r yapıya göre). R3 yoksa obstacles() dikdörtgenleri kullanılır.
 const YER={kat:new Map(),v:0,iz:[],suK:'',but:0,butT:0,an:'',ac:true};

@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: coğrafya, 3. sürüm (GEOV 3). Yeni oyunların haritası; eski kayıtlar (GEOV 1-2) ve ortak dünya eski üreteçle aynen kalır.
+// ORIGEN — modül: coğrafya, 3. sürüm (GEOV 3). Yeni oyunların haritası; eski kayıtlar (GEOV 1-2) ve ortak dünya eski üreteçle aynen kalır.
 // Harita yalnız şunlardan doğar: tohum (MSEED) + coğrafi yapı (MAPK) + şekil, bölge, kaynak (C3P) + boyut. Math.random kullanılmaz: aynı tohum aynı haritadır, önizleme ile oyun aynı veriyi okur.
 // C3={w,h,c,E yükseklik,R nehirler [{P:[{x,y,w}],son}],G0/G1 nehir kovaları,Z yaka etiketleri,K kıta etiketleri,bat bataklık,gec geçitler,kay madenler,cars çarşı,kom komşular}
 const C3P={sek:'kita',reg:'ic',kay:'dengeli'};let C3=null;const C3C=new Map();

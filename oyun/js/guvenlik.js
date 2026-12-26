@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: yol ve köy güvenliği (ANA-PLAN 10, 11, 13): devriye, karakol, kervansaray, yol koruma anlaşması, komşuların savunması.
+// ORIGEN — modül: yol ve köy güvenliği (ANA-PLAN 10, 11, 13): devriye, karakol, kervansaray, yol koruma anlaşması, komşuların savunması.
 // Devriye, yol listesinde (S.krv.L) dv:1 işaretli bir gruptur: yürüyüşü, gecelemesi, kaydı ve çatışması kervan ve haydut modüllerinden gelir. Anlaşma, elçi sisteminin (S.pacts) yeni bir türüdür.
 // Kayıt: S.gv={v,n,Y:[{id,tip:'kar'|'han',k sahip,a,b,d,x,y,g:hazır günü,kr:{a,p,g},gl:gelir}]}; devriye {dv,bit,kr,yrd}; S.x[].kv: devriye no ya da 'k'+karakol no
 const gvK=()=>S.gv??={v:1,n:0,Y:[]},gvY=id=>gvK().Y.find(y=>y.id===id),gvHaz=y=>S.day>=y.g,gvN=e=>{const k=e.kr;return k?(k.a||[]).length+(k.p||0)+(k.g||0):0;},gvDev=()=>krK().L.filter(c=>c.dv);

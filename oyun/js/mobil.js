@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: mobil uygulama kabuğu (Android/iOS). Tarayıcıda hiçbir şey yapmaz.
+// ORIGEN — modül: mobil uygulama kabuğu (Android/iOS). Tarayıcıda hiçbir şey yapmaz.
 // Uygulamada ekranı telefonun kendisi çevirir: yatay açılır (AndroidManifest), oyun CSS ile döndürülmez; klavye, çentik ve hareketler doğru yönde kalır.
 // ⟳ düğmesi dik/yatay arasında gerçek ekran yönünü değiştirir ve seçimi hatırlar (muhtarDik). Durum çubukları gizlidir.
 const UYG=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());let uygDik=false;

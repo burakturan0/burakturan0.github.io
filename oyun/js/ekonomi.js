@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ekonomi (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
+// ORIGEN — modül: ekonomi (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
 
 // ---- çağ atlama: önce bütün binalar çağın en yüksek seviyesine çıkar, sonra Muhtarlık (reisin evi/çadırı) yükseltilir; Muhtarlık büyüyünce çağ atlanır ----
 const upLeft=()=>S.b.map((_,i)=>i).filter(i=>B[S.b[i]]&&lvOf(i)<Math.min(MAXLV,maxLevel()));

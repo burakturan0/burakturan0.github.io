@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ordu (komutan emirleri ve tecrübesi, yaralılar, esirler, sefer erzakı). Yalnız Mağaradan Yıldızlara biçiminde.
+// ORIGEN — modül: ordu (komutan emirleri ve tecrübesi, yaralılar, esirler, sefer erzakı). Yalnız Mağaradan Yıldızlara biçiminde.
 // Kayıt: a.kx komutan köylünün tecrübesi · S.kx komutan yokken muhtarınki · e.yr askerin iyileşeceği gün (S.x) · S.sef sefer erzakı 0-2 · S.esir {n,i} elimizdeki esirler · S.bes {i,k:[birlik türleri]} esir düşen askerlerimiz
 // Savaş içi (kaydedilmez): battle.em {emir: kalan sn} · battle.emK {emir: 1 kullanıldı} · battle.dk düşman hücumunun kalan süresi
 

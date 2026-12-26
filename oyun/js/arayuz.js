@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: arayuz (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
+// ORIGEN — modül: arayuz (tools/split_modules.js ile index.html ana betiğinden bölündü; yükleme sırası: cekirdek → ekonomi → rakipler → diplomasi → savas → cizim → arayuz)
 
 // ---- yerleştirme ----
 const near=(x,y,p,dx,dy)=>Math.abs(x-p.x)<dx&&Math.abs(y-p.y)<dy;

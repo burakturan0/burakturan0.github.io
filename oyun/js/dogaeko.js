@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: doğa ile ekonominin bağı (ANA-PLAN 12, 16). Yeni bir doğa ya da pazar kurmaz; doga.js, koyler.js, yerlesim.js ve pazarı birbirine bağlar.
+// ORIGEN — modül: doğa ile ekonominin bağı (ANA-PLAN 12, 16). Yeni bir doğa ya da pazar kurmaz; doga.js, koyler.js, yerlesim.js ve pazarı birbirine bağlar.
 // Komşunun ve yol yerleşiminin çevresi: v.dg={or orman, av av hayvanı, ot otlak, to arı, bl balık (0-1), kor korumanın bittiği gün}. Ürettikçe azalır, kendini yeniler; azalınca erzağı ve odunu düşer.
 // Oyuncu: ahır verimi otlağa, avcının eti ve derisi yöredeki hayvana bağlıdır. Kayıt: S.doga.dn dönüşümlü otlatma, .fd fidan dikimi, .avg [et, deri] dünkü av, .dr deri birikimi, .krk kuraklık birikimi
 const DEK={g:-1,f:null},dekVar=()=>dogaVar()&&typeof kvGeo!=='undefined',dekB=(v,g_)=>v.dg??={or:g_==='orman'?.95:g_==='dag'?.75:.65,av:.8,ot:.85,to:.8,bl:g_==='kiyi'?.85:0,kor:0};

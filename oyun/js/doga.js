@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: yaşayan doğa. Türler, yöreler (yaşam alanları), besin zinciri, mevsim, av davranışı.
+// ORIGEN — modül: yaşayan doğa. Türler, yöreler (yaşam alanları), besin zinciri, mevsim, av davranışı.
 // Nüfus gerçektir: yöre başına sayılır, her gün beslenme/üreme/avlanma/ölümle değişir (S.doga). Ekrandaki hayvanlar bu nüfustan çıkar; avlanan nüfustan düşer.
 // Geyik, yaban domuzu, kurt ve ayı S.wild sürülerinde kalır (savas.js); balık toplamı S.fstk'dir (ekonomi.js). Burada ikincisi tutulmaz, ikisi de okunur ve etkilenir.
 // Kayıt: S.doga={v, y:[{i,k,x,y,r,ot,su,o0,le,kor}], p:{yöre:{tür:[n,doğan,göçte,önceki]}}, yas, st:[av,kaçan], ol:[[gün,yazı]], sg}

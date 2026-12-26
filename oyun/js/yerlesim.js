@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ticaret yollarında doğan yerleşimler (ANA-PLAN 11, 14): pazar alanı → köy → kasaba → şehir.
+// ORIGEN — modül: ticaret yollarında doğan yerleşimler (ANA-PLAN 11, 14): pazar alanı → köy → kasaba → şehir.
 // Yerleşim, kervan sisteminde 'y<no>' adlı gerçek bir uçtur: ambarı, altını, nüfusu vardır; krV('y3') onu komşu köy gibi okutur. Büyümesini yolun işlekliği, güvenliği, su ve toprak belirler; ticaret kesilirse küçülür, boşalınca harabe olup silinir.
 // Kayıt: S.yl={v,n,L:[{id,ad,x,y,a,b,d,lv,pop,food,wood,gold,tk,happy,guards,strat,don,ur,su,tr,s0,yer:[[x,y]..],yp:[{k,d,p,x,y}],ins:{k,p,g},bag,kg,ku,log}]}
 const YLAD=[tr('Hanönü'),tr('Yolçatı'),tr('Çınardibi'),tr('Kuyubaşı'),tr('Üçyol'),tr('Kervanpınarı'),tr('Sazyolu'),tr('Tuzyolu'),tr('Gölgelik'),tr('Dağönü')],YLK=[[tr('Pazar alanı'),'🏕'],[tr('Köy'),'🏘'],[tr('Kasaba'),'🏛'],[tr('Şehir'),'🏙']],YLE=[0,12,30,64],YLG=[0,18,70,170],YLT=[0,2,4,6];

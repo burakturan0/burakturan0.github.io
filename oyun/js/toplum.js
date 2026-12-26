@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: kayıt güvenliği (yedek, hata kaydı) ve toplum (hastalık, okul, ücret, grev, ekonomik dalga)
+// ORIGEN — modül: kayıt güvenliği (yedek, hata kaydı) ve toplum (hastalık, okul, ücret, grev, ekonomik dalga)
 // Kayıt alanları: a.hs hastalığın bittiği gün · a.hb başladığı gün · a.eg okul görmüş · c.ok çocuğun okul günü · S.ucret 0-2 · S.grev bitiş günü · S.eko {k,s,n} dalga · S.ekoS sonraki olasılık günü
 
 // ================= HATA KAYDI: yalnız bu cihazda, son 20 hata =================

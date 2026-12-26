@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: çağa ve bölgeye göre yaban hayvanları. Kayda yazmaz: S.wild sürüleri eski görevleriyle (geyik av, domuz saldırgan, kurt ve ayı yırtıcı) aynen kalır, burada yalnız hangi tür oldukları belirlenir. Eski kayıtlar olduğu gibi çalışır.
+// ORIGEN — modül: çağa ve bölgeye göre yaban hayvanları. Kayda yazmaz: S.wild sürüleri eski görevleriyle (geyik av, domuz saldırgan, kurt ve ayı yırtıcı) aynen kalır, burada yalnız hangi tür oldukları belirlenir. Eski kayıtlar olduğu gibi çalışır.
 // Bölgeler Anadolu ve Trakya'dır. Soğuk bozkır türleri (mamut, yünlü gergedan, ren geyiği) yalnız Balkanlar'a ve Kafkasya'ya komşu soğuk bölgelerde görünür.
 // tür: [model, simge, ad, beslenme, bilgi, en çok görünen baş]
 const YABT={

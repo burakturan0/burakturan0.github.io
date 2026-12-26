@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: yeni oyunun harita kurma ekranı (4. adım) ve 3D önizlemede yer seçimi (7. adım). Harita verisi js/cografya.js'dedir; burası yalnız seçer ve gösterir.
+// ORIGEN — modül: yeni oyunun harita kurma ekranı (4. adım) ve 3D önizlemede yer seçimi (7. adım). Harita verisi js/cografya.js'dedir; burası yalnız seçer ve gösterir.
 // Favoriler: localStorage muhtarHaritalar=[{ad,kod}]; kod: MH3-biçim-boyut-şekil-yapı-bölge-kaynak-komşu-tohum[-x_y]
 // ---------- etkiler ----------
 const c3Var=()=>GEOV===3&&!!S&&!!S.yr;

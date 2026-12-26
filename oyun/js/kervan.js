@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: fiziksel kervanlar (ANA-PLAN 7). Mal çıkışta sahibinin deposundan düşer, yolda kervandadır, varınca el değiştirir, karşılığı dönüşte gelir.
+// ORIGEN — modül: fiziksel kervanlar (ANA-PLAN 7). Mal çıkışta sahibinin deposundan düşer, yolda kervandadır, varınca el değiştirir, karşılığı dönüşte gelir.
 // Eski anlık alışverişlerin yerini alır: komşu↔çarşı (marketDay), komşu↔komşu (kvDunya), dost komşu↔oyuncu (caravanTrade). Elle çarşı alışverişi (mkTrade) aynen durur. Denizaşırı halklar eski yolu kullanır.
 // Kayıt: S.krv={v,n,sg,L:[{id,k,a,b,yk,al,alt,s,p,w,dn,mo,oto,kz}],yol:{'a-b':[sefer,düzey,gün]},st:{s,k,m}}  k: 'o' oyuncu ya da komşu no; uçlar: 'h' köy, 'c' çarşı, komşu no
 // tür → [ad, simge, kapasite, hız, üye üst sınırı, motorlu mu]

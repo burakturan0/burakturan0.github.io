@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: devlet (yönetim biçimi, danışmanlar, huzursuzluk ve isyan, casusluk, sınır krizi). Yalnız Mağaradan Yıldızlara biçiminde.
+// ORIGEN — modül: devlet (yönetim biçimi, danışmanlar, huzursuzluk ve isyan, casusluk, sınır krizi). Yalnız Mağaradan Yıldızlara biçiminde.
 // Kayıt: S.dev={y yönetim, yD değiştiği gün, gc geçişin bittiği gün, hz huzursuzluk 0-100, hzN art arda taşma günü, pr protestonun son günü, kr sonraki kriz/karar günü, ol olay bilgisi, dn {h,o,k} danışman köylü kimlikleri, bi {komşu: bilginin son günü}, kay son savaş kaybı günü, sn sonraki sınır günü}
 // [ad, simge, ilk çağ, {ttE anahtarı: katkı}, günlük mutluluk, günlük huzursuzluk, vergi çarpanı, tarihteki örnek]
 const YON={

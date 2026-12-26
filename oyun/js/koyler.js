@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: yaşayan komşu köyler (yalnız Mağaradan Yıldızlara biçimi; yollar.js'ten sonra yüklenir)
+// ORIGEN — modül: yaşayan komşu köyler (yalnız Mağaradan Yıldızlara biçimi; yollar.js'ten sonra yüklenir)
 // Her komşu kendi kaynağını, nüfusunu, buluşunu, inşaatını ve çağını yönetir. Oyuncu görmese de günde bir kez, çok ucuz bir hesapla yaşar.
 // Kayıt (S.rv[i]): don çağ 1-25 · dd çağın başladığı gün · hz gelişme hızı · yp [{k,d,p,x,y}] yapılar (d: yapıldığı çağ) · cq inşaatlar · tb bu çağın buluşları · tn toplam · tp ilerleme · log son olaylar · his geçmiş
 const KV_YER=[[-520,40],[520,40],[-500,-190],[500,-190],[-480,260],[480,260],[-250,310],[250,310],[0,345],[-240,-315],[240,-315],[0,-335]];

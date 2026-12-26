@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: medeniyet tarihi kitabı. Her çağ bir bölümdür; metin yalnız gerçekten yaşananlardan yazılır.
+// ORIGEN — modül: medeniyet tarihi kitabı. Her çağ bir bölümdür; metin yalnız gerçekten yaşananlardan yazılır.
 // Kayıt: S.kit={v, b:{çağ:{s,e gün, p0,p1 nüfus, d0,o0 doğum/ölüm sayacı, dg,ol (kapanınca), z,y zafer/yenilgi, v yırtıcı püskürtme, bn buluş sayısı, bl[çığır açanlar], hv,hn mutluluk toplamı/gün, yn yönetim, k[{n,t}] kişiler, ev[[gün,metin]], n oyuncu notu}}, o:{pc,al,tk} dünkü durum, ib{ilk yapılar}, nm nüfus eşiği, ps[[gün,nüfus]], uz{nm,yas} en uzun yaşayan}
 const kcg=()=>cag()?S.don||1:level(),kAd=c=>cag()?DON[c][0]:ERAS[c-1][0],kSim=c=>cag()?DON[c][1]:['🌱','🏡','🏘','🏙','🌇'][c-1]||'📜',kVar=()=>!!S&&S.diff!==null&&!S.cevrim&&!!S.b;
 const demS=()=>({b:(S.demc||{}).b||0,d:(S.demc||{}).d||0});

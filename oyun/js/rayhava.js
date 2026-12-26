@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: demir yolu ve hava hattı (belge 9), şelale (belge 3), mağara kampı (belge 10), sıcak bölge gölünde timsah (belge 4), yabani ve yol sesleri (belge 15).
+// ORIGEN — modül: demir yolu ve hava hattı (belge 9), şelale (belge 3), mağara kampı (belge 10), sıcak bölge gölünde timsah (belge 4), yabani ve yol sesleri (belge 15).
 // Ray ve hat kervan yolunun kaydındadır: S.krv.yol['a-b'] = [sefer, düzey, gün, tehlike, rayın biteceği gün, hattın açılacağı gün]. Yük, fiyat, varış, soygun aynı kervan sistemidir (js/kervan.js); yalnız taşıt değişir.
 KRA.tren=[tr('Yük treni'),'🚂',420,150,5,1];KRA.ucak=[tr('Kargo uçağı'),'✈️',260,215,1,1];
 let ryU;const ryQ=(a,b)=>((S.krv||{}).yol||{})[krKey(a,b)]||[],ryRay=(a,b)=>!!ryQ(a,b)[4]&&S.day>=ryQ(a,b)[4],ryHat=(a,b)=>!!ryQ(a,b)[5]&&S.day>=ryQ(a,b)[5];

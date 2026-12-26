@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: üretimin görünen yüzü. Yeni bir hesap yapmaz; var olan sayıları gösterir:
+// ORIGEN — modül: üretimin görünen yüzü. Yeni bir hesap yapmaz; var olan sayıları gösterir:
 // ambarın önündeki yığın = depodaki stok, hamal = pazarın o gün sattığı fazla mal, baca dumanı = başında işçisi olan atölye. Kayda yazmaz.
 const UR={H:new Map(),k:''};
 // yığının basamağı: 0 boş … 4 dolu

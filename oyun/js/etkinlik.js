@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ortak dünyada etkinlikler, haftalık yarış ve açık dünyalar sıralaması.
+// ORIGEN — modül: ortak dünyada etkinlikler, haftalık yarış ve açık dünyalar sıralaması.
 // Kurallar sunucuda (server/supabase/04_etkinlik.sql); burası gösterir ve 'katki' / 'siralama' isteği gönderir.
 const ETK={kitlik:['🌾',tr('Kıtlık yardımı'),tr('Uzak köylerde ekin kurudu. Birlikte erzak toplayalım.')],anit:['🗿',tr('Ortak anıt'),tr('Dünyanın ortasına hepimizin adını taşıyan bir anıt dikelim.')],senlik:['🎪',tr('Büyük şenlik'),tr('Bütün köyler için sofra ve oyun yeri kuralım.')],salgin:['🌿',tr('Salgınla mücadele'),tr('Şifacılara ilaç parası ve yakacak gerekiyor.')]};
 const etkOlay=(o,a)=>{const e=ETK[o.e]||['🌍',''];return{etk_basla:tr('{0} Yeni dünya etkinliği: {1}',e[0],e[1]),etk_bitti:o.z?tr('🎉 {0} başarıyla tamamlandı! En çok katkı: {1}',e[1],a):o.k?tr('⌛ {0} süresinde tamamlanamadı; katkı verenler yine puan aldı.',e[1]):tr('⌛ {0} süresinde tamamlanamadı.',e[1]),hafta:tr('🏆 Haftanın birincisi: {0} (+{1} puan)',a,o.n)};};

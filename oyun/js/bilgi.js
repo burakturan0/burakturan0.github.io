@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: dokununca açılan bilgi kartları (hayvan, sürü, taşıt, kaynak) ve "İzle" kamerası. Kayda bir şey yazmaz.
+// ORIGEN — modül: dokununca açılan bilgi kartları (hayvan, sürü, taşıt, kaynak) ve "İzle" kamerası. Kayda bir şey yazmaz.
 // sec = {k:'hay',key,t,x,y} evcil/yabani hayvan · {k:'suru',w} yaban sürüsü · {k:'esya',id} köyün hayvanı, taşıtı · {k:'kay',id} kaynak
 // (sec ve izle diplomasi.js'te tanımlı: ilk çizim bu dosyadan önce olur)
 // tür no → [ad, beslenme, bilgi]

@@ -1,4 +1,4 @@
-// Muhtar: Mağaradan Yıldızlara — modül: ticaret, diplomasi ve savaşın bağı (ANA-PLAN 13, 17): yol hâkimiyeti ve geçiş vergisi, yol savaşları, kıtlık, deniz ticareti.
+// ORIGEN — modül: ticaret, diplomasi ve savaşın bağı (ANA-PLAN 13, 17): yol hâkimiyeti ve geçiş vergisi, yol savaşları, kıtlık, deniz ticareti.
 // Yol kesen düşman askerleri, haydut modülünün gruplarıdır (S.hyd.L içinde dz: hangi halkın askeri, hd: kimin kervanına saldırır); yürüyüş, çatışma ve kamp baskını oradan gelir. Gemi, kervan listesinde türü 'gemi' olan bir seferdir.
 // Kayıt: S.yh={v,n,K:{yol:{s:sahip ('o'|komşu|'g'+çete),v:vergi 0-2,kl:kilit günü,ge:gelir}},sv:[{id,a,b,k,g,e,sk:[a,b]}],hu:{'ödeyen>alan':huzursuzluk},rt:[[a,b]],tr:[kısa,uzun],kc,tk:[bağlı köyler],gd:{bekleyen mektup}}
 const YHV=[0,.06,.14],yhVar=()=>krVar()&&!!S.hyd,yhK=()=>S.yh??={v:1,n:0,K:{},sv:[],hu:{},rt:[],tr:[0,0],kc:0,tk:[]},yhAd=s=>s==='o'?(S.koy||tr('Köyün')):typeof s==='string'&&s[0]==='g'?tr('{0} çetesi',(hyG(+s.slice(1))||{ad:'?'}).ad):rname(s),yhU=u=>/^\d+$/.test(u)?+u:u;
