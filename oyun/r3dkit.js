@@ -107,7 +107,7 @@ vec3 engebe(vec2 p){if(uHk<.5)return vec3(0.);ivec2 N=textureSize(uHt,0);vec2 g=
   float n=.5+.28*sin(vFogW.x*.0043+uPs.w*.11+1.9*sin(vFogW.z*.0031-uPs.w*.07))+.22*sin(vFogW.z*.0074-uPs.w*.09+1.4*sin(vFogW.x*.0057));float f2=1.-exp(-uPs.y*L*or*(.35+1.3*n));fk=mix(mix(fogColor,vec3(dot(fogColor,vec3(.3,.5,.2))),.55),uPc,pow(max(dot(rd,uPg),0.),5.)*.75);fogFactor=1.-(1.-fogFactor)*(1.-f2);}
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fk,fogFactor);
 #endif`;
- /* telefonda aynı sis köşelerde hesaplanır: görüntü aynı, piksel yükü çok daha az */if(matchMedia('(pointer:coarse)').matches){const g_=C_.fog_fragment.match(/if\(uPs\.y>0\.\)\{([\s\S]*?)fk=mix\(/)[1];
+ /* telefonda aynı sis köşelerde hesaplanır: görüntü aynı, piksel yükü çok daha az */if(window.MUH_ZAYIF||matchMedia('(pointer:coarse)').matches){const g_=C_.fog_fragment.match(/if\(uPs\.y>0\.\)\{([\s\S]*?)fk=mix\(/)[1];
   C_.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vSis;uniform vec4 uPs;uniform vec3 uPg;\n#endif';
   C_.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vSis=vec2(0.);if(uPs.y>0.){vec3 vFogW=cameraPosition+mvPosition.xyz*mat3(viewMatrix);'+g_+'vSis=vec2(f2,pow(max(dot(rd,uPg),0.),5.)*.75);}\n#endif';
   C_.fog_pars_fragment=C_.fog_pars_fragment.replace('varying vec3 vFogW;uniform vec4 uPs;uniform vec3 uPc,uPg;','varying vec2 vSis;uniform vec3 uPc;');

@@ -1,6 +1,6 @@
 // Muhtar: Mağaradan Yıldızlara — modül: hız testi. Telefonda parçaları sırayla kapatıp kare hızını ölçer, en akıcı ayarı uygular.
 // Sonuç yalnız ekranda gösterilir. Seçilen ayar: muhtarHA={g,e,p,iki} (cihazda, oyun kaydında değil)
-const SURUM='1.40.1',HT={acik:0,s:'',R:[],uy:0};
+const SURUM='1.40.2',HT={acik:0,s:'',R:[],uy:0};
 const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,t:0},a||{});};
 try{const a=JSON.parse(localStorage.getItem('muhtarHA'));if(a)haUygula(a);}catch(e){}
 // [ad, ayar, 2B mi, ses kapalı mı, oyun döngüsü kapalı mı]
@@ -22,6 +22,8 @@ htEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('
  const m=menuHtml;menuHtml=function(){const h=m.apply(this,arguments);return menuStep==='ayar'&&S&&S.diff!==null?h.replace(/(<button class="mbtn alt" data-m="hata")/,'<button class="mbtn alt" data-m="hizt">🧪 '+tr('Hız testi')+'</button>$1'):h;};const c=menuClick;menuClick=function(d){if(d&&d.m==='hizt'){hizTesti();return;}return c.apply(this,arguments);};}
 // köyde 10 saniye boyunca yavaşsa (35 karenin altı) test bir düğmeyle önerilir; kapatılan öneri o oturumda bir daha çıkmaz
 {let n=0,b=null,bitti=0;setInterval(()=>{const kv=S&&S.diff!==null&&!menuStep&&!battle&&!HT.acik&&!document.hidden&&!modalUp&&S.dec===null&&!S.cevrim&&!IC;if(b&&(!kv||HT.acik)){b.remove();b=null;}if(!kv||bitti||typeof FPS_CAP==='function'&&FPS_CAP()===30){n=0;return;}n=rafD>28.5?n+1:0;if(n>=5&&!b){b=document.createElement('button');b.id='htb';b.innerHTML='🐢 '+tr('Oyun yavaş mı? Hız testini başlat');b.onclick=e=>{e.stopPropagation();bitti=1;b.remove();b=null;hizTesti();};$('app').appendChild(b);setTimeout(()=>{if(b){b.remove();b=null;bitti=1;}},25000);}},2000);}
+// tarayıcı ekran kartını kullanmıyorsa (donanım hızlandırma kapalı) oyunu işlemci çizer: hiçbir ayar akıcı yapmaz, kişiye nasıl açacağı söylenir
+if(R3.and===5)setTimeout(()=>{const b=document.createElement('button');b.id='htb';b.style.cssText='max-width:92%;white-space:normal;z-index:58;bottom:8px';b.textContent='⚠️ '+tr('Tarayıcı ekran kartını kullanmıyor, oyun bu yüzden kasar. Chrome: Ayarlar › Sistem › Grafik (donanım) hızlandırmayı aç, sonra Chrome’u yeniden başlat. (Kapatmak için dokun)');b.onclick=e=>{e.stopPropagation();b.remove();};$('app').appendChild(b);},1500);
 // ---------- Grafik düğmesi: Otomatik → Yüksek → Dengeli → Hızlı ----------
 // Hızlı, eski 'Hızlı grafik' ayarının kendisidir (muhtarGfx=1); ötekiler muhtarKal ile saklanır
 const KALS=['oto','sinema','yuksek','denge'],KALN={oto:()=>tr('✨ Grafik: Otomatik'),sinema:()=>tr('🎬 Grafik: Sinematik'),yuksek:()=>tr('💎 Grafik: Yüksek'),denge:()=>tr('⚖️ Grafik: Dengeli'),hizli:()=>tr('🔋 Grafik: Hızlı')};
