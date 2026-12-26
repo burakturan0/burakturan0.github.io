@@ -411,7 +411,7 @@ function updateFolk(dt){
   // hedef kalabalıksa (yemek yeri, ambar önü) yanına yerleşir: yerinde sayarak yürümez
   if(w.yt){if(Math.hypot(q.x-w.yt.x,q.y-w.yt.y)<16&&Math.hypot(q.x-w.x,q.y-w.y)<75){q={...q,x:w.x,y:w.y};T=w;}else w.yt=null;}
   else{const d_=Math.hypot(q.x-w.x,q.y-w.y);w.tk=d_>3&&d_<60&&(w.sd??1e9)-d_<18*dt?(w.tk||0)+dt:0;w.sd=d_;if(w.tk>.6){w.yt={x:q.x,y:q.y};w.tk=0;}}
-  const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*hzYol(hzEgim(w.x,w.y,T.x,T.y))*dt*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
+  const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*hzYol(hzEgim(w.x,w.y,T.x,T.y))*dt*(a?genHz(a):1)*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
   w.j=j;w.carry=q.carry;w.move=dT>3;
   const ox_=w.x,oy_=w.y;if(typeof yerAdim==='undefined'||q.work&&d<110&&acikIs(q))stepDry(w,T.x,T.y,v);else yerAdim(w,T.x,T.y,v,dt);
   // yürüme yönü: gidilen yöne dönük (3B'de yan yan kaymasın), yön yumuşakça döner
@@ -419,7 +419,7 @@ function updateFolk(dt){
   w.work=!!q.work&&d<6;
   if(a){const here=d<10;w.sleep=atHome&&here&&PH!=='sabah'&&!camp;w.camp=camp&&PH==='uyku';if(w.sleep&&hi>=0)sl.set(hi,(sl.get(hi)||0)+1);
    if(gdt){const gn=gdt*NS;if(w.sleep||w.camp){a.enr=Math.min(100,a.enr+gn*(hi>=0&&!w.camp?8:4));a.tok=Math.max(0,a.tok-gn*.8);}
-    else{a.enr=Math.max(0,a.enr-gn*(w.work?3.2:2.2));a.tok=Math.max(0,a.tok-gn*2.2);
+    else{a.enr=Math.max(0,a.enr-gn*(w.work?3.2:2.2)*genEn(a));a.tok=Math.max(0,a.tok-gn*2.2);
      if(eatR&&here){a.tok=Math.min(100,a.tok+gn*eatR);if(PH==='aksam'&&a.tok>=92)a.ate=S.day;}}}
    if(PH==='is')a.ate=0;}
   else w.sleep=gSleep&&d<12;
