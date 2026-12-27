@@ -339,8 +339,8 @@ const penCount=p=>S.x.filter(e=>PEN[p].includes(e.k)).length;
 const penCap=p=>Math.round(p==='buyuk'?3+8*sumF('buyukahir')+6*sumF('barinak')+4*sumF('ahir'):p==='kucuk'?4+10*sumF('agil')+8*sumF('barinak')+3*sumF('ahir'):6+10*sumF('kumes')+8*sumF('barinak')+4*sumF('ahir'));
 function herd(winter,sell,pr){
  let f=0,a=0,w=0;const Y={inek:[2,0],manda:[3,0],koyun:[1,1],keci:[1,0],tavuk:[1,0],hindi:[1,1],kaz:[0,1],ordek:[1,0],tavsan:[0,1],esek:[0,0,2]};
- let eg=0;for(const e of S.x){const y=Y[e.k];if(y){f+=y[0];a+=y[1];w+=y[2]||0;if(penOf(e.k)==='kumes')eg+=y[0];}}
- if(winter&&!count('samanlik')&&!count('barinak')){f=Math.floor(f/2);eg=Math.floor(eg/2);a=Math.floor(a/2);}
+ let eg=0;for(const e of S.x){const y=Y[e.k];if(y){const sy=e.k==='koyun';f+=y[0]*(sy?srVer(e,'sut'):1);a+=sy&&!srVer(e,'sut')?0:y[1];/* kuzu verim vermez (js/suru.js) */w+=y[2]||0;if(penOf(e.k)==='kumes')eg+=y[0];}}
+ f=sr(f);if(winter&&!count('samanlik')&&!count('barinak')){f=Math.floor(f/2);eg=Math.floor(eg/2);a=Math.floor(a/2);}
  if(sell&&count('mandira'))a+=Math.min(Math.round(20*sumF('mandira')),nx('inek')+nx('manda')+nx('koyun')+nx('keci'));
  pr('sut',f-eg);pr('yumurta',eg);S.gold+=a;pr('odun',w);
 }
