@@ -451,8 +451,8 @@ const nextDay$0=()=>{
  for(const e of S.x){const w=now===3;
   if(e.k==='coban'){pr('sut',1);S.gold++;}if(e.k==='balikci')pr('balik',2);if(e.k==='ciftci'&&!w)pr('sebze',2);if(e.k==='toplayici')pr('odun',2);if(e.k==='arici'&&!w){pr('bal',1);S.gold+=2;}}
  herd(now===3,staffed().includes('mandira'),pr);
- let vjoy=0,vgold=Math.round(10*sumF('gunes')+18*sumF('ruzgar')*windMul());for(const e of S.x){const v=VEH[e.k];if(!v)continue;vjoy+=v.joy||0;vgold+=v.gold||0;
-  for(const k in v.make||{})if(!(now===3&&(k==='bugday'||k==='sebze'||k==='meyve')))pr(k,v.make[k]);}
+ let vjoy=0,vgold=Math.round(10*sumF('gunes')+18*sumF('ruzgar')*windMul());for(const e of S.x){const v=VEH[e.k];if(!v)continue;const bk_=bkKat(e);/* bakımsız araç az iş yapar, js/bakim.js */vjoy+=(v.joy||0)*bk_;vgold+=Math.round((v.gold||0)*bk_);
+  for(const k in v.make||{})if(!(now===3&&(k==='bugday'||k==='sebze'||k==='meyve')))pr(k,v.make[k]*bk_);}
  S.gold+=vgold;S.happy+=Math.min(8,vjoy);
  S.gold+=(S.ships||[]).reduce((t,s)=>t+SHIPS[s.t].trade,0);
  S.b.forEach((k,i)=>{const o=B[k]&&B[k].gen;if(!o||o.nowin&&now===3)return;const m=mult(lvOf(i));if(o.food)S.food+=Math.round(o.food*m);if(o.wood)S.wood+=Math.round(o.wood*m);if(o.gold)S.gold+=Math.round(o.gold*m);if(o.happy)S.happy+=o.happy;});
@@ -664,7 +664,7 @@ function plan(w,j,bx){
  if(j.r==='kervan'||j.r==='ozan'||j.r==='harita'||j.r==='yazilim'||j.r==='astronot'){const o={kervan:[160,90],ozan:[-120,90],harita:[60,-60],yazilim:[-60,-70],astronot:[120,-80]}[j.r];return go(S.hall[0]+o[0]+(j.n%3)*22,S.hall[1]+o[1],true);}
  if(j.r==='katip')return go(S.hall[0]-60-(j.n%4)*26,S.hall[1]+60,true);
  if(j.r==='zanaat')return go(OVEN.x+90+(j.n%4)*24,OVEN.y+36,true);
- if(j.r==='tamirci'){const v_=S.x.filter(e=>VEH[e.k]),e=v_[j.n%Math.max(1,v_.length)];return e?go(e.x+30,e.y+10,true):go(S.hall[0]+80,S.hall[1]+70,true);}
+ if(j.r==='tamirci'){const v_=S.x.filter(e=>VEH[e.k]),e=bkHedef(j.n)||v_[j.n%Math.max(1,v_.length)],r_=e&&ridePos(e);return e?go(r_.x+30,r_.y+10,true):go(S.hall[0]+80,S.hall[1]+70,true);}
  if(j.r==='asevi'||j.r==='lokanta')return go(s.x+(Math.floor(t/6)%2?24:-30),s.y+40,true);
  if(s)return go(s.x+20,s.y+40,true); // tanımsız iş yeri: kapısının önünde çalışır
  if(j.r==='firin')return go(OVEN.x+[34,-34,0,56,-56][j.n%5],OVEN.y+[8,8,30,26,26][j.n%5],true);
@@ -677,7 +677,7 @@ function updateRides(dt){
   let r=rides.get(e.id);if(!r||r.hx!==e.x||r.hy!==e.y){r={hx:e.x,hy:e.y,x:e.x,y:e.y,d:1,t:e.id*1.7,road:null,to:1};rides.set(e.id,r);
    if(!v.mode){let bd=170;for(const q of S.roads){const k=segDist(e.x,e.y,q);if(k<bd){bd=k;r.road=q;}}
     if(r.road){const q=r.road,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],t=Math.max(0,Math.min(1,((e.x-q.a[0])*dx+(e.y-q.a[1])*dy)/(dx*dx+dy*dy||1)));r.x=q.a[0]+dx*t;r.y=q.a[1]+dy*t;}}}
-  r.t+=dt;const px=r.x,py=r.y;
+  if(e.brz)continue;/* bozuk: olduğu yerde durur */r.t+=dt;const px=r.x,py=r.y;
   if(dragObj&&dragObj.kind==='x'&&dragObj.id===e.id)continue;
   if(v.mode==='hava'){r.x=e.x+Math.sin(r.t*.6)*130;r.y=e.y+Math.sin(r.t*1.2)*60;}
   else if(v.mode==='tarla'){r.x=e.x+Math.sin(r.t*v.v/70)*70;r.y=e.y+Math.round(Math.sin(r.t*v.v/140))*10;}
