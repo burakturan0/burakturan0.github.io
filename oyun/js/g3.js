@@ -9,7 +9,7 @@ const KIT_VC=()=>R3.VC||{};
 function g3Al(ad){if(!G3.ac||!ad)return null;const D=G3.D.get(ad);if(D)return D;if(!G3.is.has(ad)){G3.is.add(ad);const s=document.createElement('script');s.src='g3/'+ad+'.js';s.async=true;s.onerror=()=>console.error('g3 dosyası yok: '+ad);document.head.appendChild(s);}return null;}
 const g3Ag=(D,ton,kemik,r,y)=>{const m=new THREE.SkinnedMesh(D.g,D.M[ton%3]);m.castShadow=m.receiveShadow=true;m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,y,0),r);m.boundingBox=new THREE.Box3(new THREE.Vector3(-r,y-r,-r),new THREE.Vector3(r,y+r,r));return m;};
 // ---- insan: oyunun iskeletiyle aynı eklem adları (js: animFig). Kolların dönüşü sınırlanır, omuzdaki kürk yırtılmaz ----
-const g3Menu=()=>!!menuStep&&menuStep!=='n7';/* menünün arkasındaki sahne model indirmez */
+const g3Menu=()=>!!menuStep&&menuStep!=='n7'&&!G3.on_;/* menünün arkasındaki sahne model indirmez */
 function g3Insan(ad,ton){const D=!g3Menu()&&g3Al(ad);if(!D)return null;const T=THREE,G=()=>new T.Group(),m=D.m,gr=G(),tb=G(),bas=G(),legs=[],kn=[],fo=[],arms=[],el=[],ka=[],ke=[];gr.add(tb);bas.position.y=34.6;tb.add(bas);
  for(const i of[0,1]){const s=i?1:-1,l=G(),k=G(),f=G();l.position.set(m.bx[i],20.6,0);k.position.y=-10;f.position.y=-8.9;k.add(f);l.add(k);gr.add(l);legs.push(l);kn.push(k);fo.push(f);const a=G(),e=G(),b=G(),c=G();a.position.set(s*m.om,31.6,0);e.position.y=-8;a.add(e);gr.add(a);arms.push(a);el.push(e);b.position.copy(a.position);c.position.y=-8;b.add(c);gr.add(b);ka.push(b);ke.push(c);}
  gr.updateMatrixWorld(true);const B=[tb,bas,...legs,...kn,...fo,...ka,...ke],me=g3Ag(D,ton,B,34,21);gr.add(me);me.bind(new T.Skeleton(B),new T.Matrix4());Object.assign(gr.userData,{legs,kn,arms,el,tb,bas,fo,g3:ad,g3k:[ka,ke]});G3.L.push(gr);return gr;}

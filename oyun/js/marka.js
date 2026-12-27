@@ -6,7 +6,7 @@ const MARKA={ad:'ORIGEN',alt:'THE LIVING CIVILIZATION',slogan:()=>tr('Bir insan 
  amblem:(o)=>{o=o||{};const c=o.renk||'#f3ece0',k=o.kor||'#d18a4e';return'<g class="amb"><path class="hl" d="M44.6 12.9A23 23 0 1 0 52.6 21.6" fill="none" stroke="'+c+'" stroke-width="5.4" stroke-linecap="round" pathLength="100"/><path class="uf" d="M13.6 38.5C21 33.2 27 41 34 36.4S46 33.6 50.6 37.2A19.4 19.4 0 0 1 13.6 38.5Z" fill="'+k+'"/><path class="yz" d="M50.6 6.4l1.7 4.9 4.9 1.7-4.9 1.7-1.7 4.9-1.7-4.9-4.9-1.7 4.9-1.7z" fill="'+k+'"/></g>';},
  // harfler çizimdir (yazı tipi değil): R I G E N
  harf:c=>'<g class="hrf" fill="none" stroke="'+(c||'#f3ece0')+'" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round"><path d="M76 52V12h12.5a11.8 11.8 0 0 1 0 23.6H76M89.5 35.6L101 52"/><path d="M118 12v40"/><path d="M165 19.6A20.2 20.2 0 1 0 168.4 34H152.6"/><path d="M212 12h-24v40h24M188 32h20"/><path d="M230 52V12l30 40V12"/></g>',
- logo:o=>{o=o||{};return'<svg class="ologo" viewBox="4 2 262 60" role="img" aria-label="ORIGEN">'+MARKA.amblem(o)+MARKA.harf(o.renk)+'</svg>';},
+ logo:()=>'<img class="ologo" alt="ORIGEN" src="gorsel/logo.webp">'/* kullanıcının 19. görselindeki logo */,
  simge:(z)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+(z===0?'':'<defs><radialGradient id="og" cx=".5" cy=".72" r=".8"><stop offset="0" stop-color="#2b3a40"/><stop offset="1" stop-color="#0a0f12"/></radialGradient></defs><rect width="64" height="64" fill="url(#og)"/>')+'<g transform="translate(32 32) scale('+(z||.8)+') translate(-32.6 -32.6)">'+MARKA.amblem()+'</g></svg>'};
 {const c=document.createElement('style');c.id='orst';c.textContent=`
 :root{--gece:#0c1216;--fil:#f3ece0;--kor:#d18a4e}
