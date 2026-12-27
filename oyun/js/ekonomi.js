@@ -761,7 +761,7 @@ function civDay(msg){civNorm();const A=S.asg,byId=new Map(A.map(a=>[a.id,a]));
  {const sc=suCap(),need=S.pop+S.kids.length;if(need>sc){S.happy-=2;if(Math.random()<.5)msg.push(tr('💧 Su yetmiyor ({0} kişi, kaynaklar {1} kişilik): kuyu kaz ya da çeşme yap.',need,sc));}}
  for(const a of A){a.yas+=1/YAS;if(a.es!=null&&!byId.has(a.es))a.es=null;}
  S.food=Math.max(0,S.food-Math.ceil(S.kids.length/2)); // çocuklar yarım pay yer
- for(let i=S.kids.length-1;i>=0;i--){const c=S.kids[i];if(kidAge(c)>=14){S.kids.splice(i,1);S.pop++;(S.newc??=[]).unshift({nm:c.nm,f:c.f,yas:14,tr:c.tr||randTraits(),g:c.g,ab:c.ab});S.demc.g++;msg.push(tr('🧑 {0} büyüdü, köyün işlerine katılıyor.',c.nm));}}
+ for(let i=S.kids.length-1;i>=0;i--){const c=S.kids[i];if(kidAge(c)>=14){S.kids.splice(i,1);S.pop++;(S.newc??=[]).unshift({nm:c.nm,f:c.f,yas:14,tr:c.tr||randTraits(),g:c.g,ab:c.ab,ep:c.p,db:c.b});S.demc.g++;msg.push(tr('🧑 {0} büyüdü, köyün işlerine katılıyor.',c.nm));}}
  {const old=A.filter(a=>a.yas>=64);for(const a of old){const p=(a.yas-62)*.004*(count('saglik')||profN('sifaci')?.6:1);if(Math.random()<p){civDie(a,msg);break;}}}
  if(Math.random()<.3){const sg=A.filter(a=>a.es==null&&!a.eo&&a.yas>=18&&a.yas<50),m=sg.filter(a=>!sexOf(a)),f=sg.filter(a=>sexOf(a));
   if(m.length&&f.length){const x=m[ri(m.length)],y=f[ri(f.length)];x.es=y.id;y.es=x.id;S.happy+=3;S.demc.m++;msg.push(tr('💍 {0} ile {1} evlendi; köyde düğün var.',x.nm,y.nm));}}
