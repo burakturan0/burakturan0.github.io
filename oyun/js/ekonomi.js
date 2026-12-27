@@ -270,7 +270,7 @@ const heat=()=>Math.max(1,Math.round((1+count('ev'))*((BOLGE[S.reg]||{}).h||1)))
 const WX={gunes:['☀️',tr('Güneşli'),tr('olağan gün')],yagmur:['🌧️',tr('Yağmurlu'),tr('ekinler +%15')],dolu:['🌨️',tr('Dolu'),tr('ekinler -%30')],kurak:['🔥',tr('Kuraklık'),tr('ekinler -%40, çeşme varsa -%15')],firtina:['⛈️',tr('Fırtına'),tr('ekinler -%15')],kar:['❄️',tr('Karlı'),tr('sakin kış günü')],ayaz:['🥶',tr('Ayaz'),tr('ocaklar fazla yanar')],tipi:['🌬️',tr('Tipi'),tr('ocaklar iki kat odun yakar')],sis:['🌫️',tr('Sisli'),tr('balıkçılar %30 az tutar, görüş kısa')]};
 const WXP=[[['gunes',.45],['yagmur',.4],['dolu',.15]],[['gunes',.55],['kurak',.33],['firtina',.12]],[['gunes',.45],['yagmur',.42],['firtina',.13]],[['kar',.5],['ayaz',.3],['tipi',.2]]];
 function rollWx(s){if(s!==1&&Math.random()<(s===3?.05:.1))return'sis';const P=((BOLGE[S.reg]||{}).wx||WXP)[s];let r=Math.random();for(const[k,p]of P)if((r-=p)<0)return k;return P[0][0];}
-const cropMul=()=>{const v={yagmur:1.15,dolu:.7,kurak:(count('cesme')||count('kuyu'))?(rsHas('sulama')?.95:.85):rsHas('sulama')?.8:.6,firtina:.85}[S.wx]||1;return S.wx==='kurak'?Math.max(.3,1-(1-v)*((GEO[S.reg]||{}).dry||1)):v;};
+const cropMul=()=>havaMul()*(typeof volEkin==='function'?volEkin():1)/* kül ve küllü toprak: js/volkan.js */,havaMul=()=>{const v={yagmur:1.15,dolu:.7,kurak:(count('cesme')||count('kuyu'))?(rsHas('sulama')?.95:.85):rsHas('sulama')?.8:.6,firtina:.85}[S.wx]||1;return S.wx==='kurak'?Math.max(.3,1-(1-v)*((GEO[S.reg]||{}).dry||1)):v;};
 const CROP=['bugday','sebze','meyve'];
 // taze ürünler bozulur: günlük oran (depo varsa çok azalır)
 const PERISH={sebze:.03,meyve:.03,sut:.04,balik:.05,yumurta:.02};
