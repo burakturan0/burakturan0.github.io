@@ -36,7 +36,7 @@ function ksVur(){const o=S.oy;if(!KS.on||KS.vc>0||KS.su||!ksAkar())return false;
 // hayvan yara alır; ölürse eti ve derisi çantaya girer
 function ksAvYara(q,v){const m={kurt:30,ayi:95,domuz:48,geyik:32,deve:70,manda:85,ren:45}[q.k]||24;q.kc=(q.kc??m)-v;q.km=m;if(q.kc<=0){const w=q.sr&&(S.wild||[]).find(z=>z.id===q.sr),et=w?({30:14,31:11,34:9,35:10,38:10,36:7,37:6,42:7}[yabM(w)]||5):KSAV[q.k]||3;dgOldu(q,'insan');ksAl('et',et);ksAl('deri',et>3?2:1);KS.tehl=0;return true;}return false;}
 function ksIsabet(b){b=b&&(b.h?!b.q.bit:b.q.can>0)?b:ksHedef();if(!b)return;const q=b.q,d=Math.hypot(q.x-KS.x,q.y-KS.y);if(d>(atErim()?atErim()+16:ksTufek()?300:KS.at?66:56))return;if(ksTufek()&&Math.random()>.97-d/900)return void puffs.push({x:q.x,y:q.y,t:1,s:tr('ıska')});
- const v=ksGucu()*(.85+Math.random()*.3)*(KS.at&&KS.hiz>150?1.5:1)*(KS.h>4?1.25:1)*(S.oy.en<15?.7:1);sfx('hit');puffs.push({x:q.x,y:q.y,t:1.2,s:'-'+Math.round(v)});
+ const v=ksGucu()*(.85+Math.random()*.3)*(KS.at&&KS.hiz>150?1.5*srAtK('guc',.4):1)*(KS.h>4?1.25:1)*(S.oy.en<15?.7:1);sfx('hit');puffs.push({x:q.x,y:q.y,t:1.2,s:'-'+Math.round(v)});
  if(b.h){if(ksAvYara(q,v))return;
   /* yırtıcı karşılık verir, otçul kaçar */const yir=WILDPRED.includes(q.k)||q.k==='domuz',l=d||1;q.s='kos';q.t=yir?1.4:3.5;q.tx=yir?KS.x:q.x+(q.x-KS.x)/l*320;q.ty=yir?KS.y:q.y+(q.y-KS.y)/l*320;return;}
  q.can-=v;q.h=.32;q.vur=0;q.s=1;if(KS.kmp){KS.kmp.sav=1;for(const z of KS.D)if(Math.hypot(z.x-q.x,z.y-q.y)<260)z.s=1;}const l=d||1;yerAdim(q,q.x+(q.x-KS.x)/l*14,q.y+(q.y-KS.y)/l*14,7,.03);if(q.can<=0)ksYendi(q);}
@@ -54,7 +54,7 @@ function ksTarla(i){const k=S.b[i],o=S.oy,T_=o.tr??={},an=ksTrA(i),yas=S.age[i]|
 {const o=ksEt;ksEt=function(){
   if(KS.on&&KS.at){const L=[{d:1,id:'in',ic:'🐎',ad:KS.su?tr('Suda inilmez'):tr('Attan in'),f(){if(!KS.su)ksIn();}}];return KS.et=KS.is?[]:L;}
   o.apply(this,arguments);if(!KS.on||KS.is||KS.su)return KS.et;const X=KS.x,Y=KS.y,L=KS.et.slice(),ek=(d,id,ic,ad,f)=>L.push({d,id,ic,ad,f});
-  /* at */let a=null,ad=64;for(const e of S.x){if(e.k!=='at'||e.kv)continue;const p=ksAtYer(e),d=Math.hypot(p.x-X,p.y-Y);if(d<ad){ad=d;a=e;}}if(a)ek(ad*.5,'bin','🐎',tr('Ata bin'),()=>ksBin(a));
+  /* at */let a=null,ad=64;for(const e of S.x){if(e.k!=='at'||e.kv||!srYet(e))continue;const p=ksAtYer(e),d=Math.hypot(p.x-X,p.y-Y);if(d<ad){ad=d;a=e;}}if(a)ek(ad*.5,'bin','🐎',tr('Ata bin'),()=>ksBin(a));
   /* tarla */for(let i=0;i<S.b.length;i++){const k=S.b[i];if(!KSTR[k]||k!=='tarla'&&season()===3)continue;const s=slot(i),d=Math.hypot(s.x-X,s.y-Y);if(d>105)continue;const q=ksTrB(i),n=q&&q.g===S.day?q.n:0;if(n>=2||q&&q.b>=.3)break;const yas=S.age[i]|0,is=k==='tarla'?[['ek',tr('Tohum ek')],['sula',tr('Tarlayı sula')],['bic',tr('Hasada yardım et')]][Math.min(2,yas)]:k==='bostan'?['cap',tr('Bostanı çapala')]:['devsir',tr('Meyve topla')];
    ek(d*.25,'tarla',k==='tarla'?'🌾':k==='bostan'?'🥬':'🍎',is[1],()=>{KS.hd=Math.atan2(s.x-X,s.y-Y);ksBaslat('is',4.2,is[0],()=>ksTarla(i),is[0]==='cap'?{alet:'hoe'}:is[0]==='sula'?{alet:'can'}:{});});break;}
   /* düşman yakınken iş önerilmez */if(KS.teh)for(let i=L.length-1;i>=0;i--)if(!['bin','ye','birak'].includes(L[i].id))L.splice(i,1);

@@ -32,7 +32,7 @@ const CTR=(a,b)=>{if(b==='kapi'||b==='kule'){if(a==='kocbasi'||a==='mancinik')re
 const barL=()=>Math.max(1,...S.b.map((k,i)=>k==='kulube'?lvOf(i):0));
 const kOk=()=>count('okcuyurdu')||barL()>=2,kTav=()=>count('tavla')||barL()>=3,kKus=()=>count('kusatma')||barL()>=4;
 const trainT=k=>Math.round(TRAIN[k]/(1+.25*(barL()-1))*(k==='avci'&&kOk()||k==='atli'&&kTav()?.75:1));
-const atliOK=()=>cag()?level()>=4&&(level()>=7||nx('at')>0):nx('at')>0; // süvari Demir Çağında, atla
+const atliOK=()=>cag()?level()>=4&&(level()>=7||srYetN('at')>0):srYetN('at')>0; // süvari Demir Çağında, atla
 function trainWhy(k){S.tq??=[];if(!count('kulube'))return tr('Önce {0} kur',B.kulube.n.toLocaleLowerCase('tr-TR'));
  if(k==='atli'&&!atliOK())return cag()&&level()<4?tr('Demir Çağında açılır'):tr('Önce at al (Hayvan)');
  if(S.tq.length>=5)return tr('Sıra dolu (5)');
@@ -127,11 +127,11 @@ function pickAtk(){const all=S.rv.map((v,i)=>i).filter(i=>!S.taken.includes(i)&&
 const STATS={muhtar:[170,17,46,70,.7],korucu:[68,10,95,70,.7],avci:[52,9,175,66,.85],kangal:[55,9,44,125,.55],kule:[170,9,230,0,.9],barikat:[220,0,0,0,1],korsan:[240,15,165,58,1.1],kadirga:[270,16,160,60,1.1],kalyon:[390,24,250,52,1.2],buharli:[480,30,280,70,1],muhrip:[560,38,360,85,.9],yildiz:[660,46,400,110,.8],haydut:[66,12,46,52,.7],kurt:[50,10,40,135,.6],domuz:[90,12,40,100,.7],ayi:[230,22,46,72,.85],asker:[78,14,170,70,.85],robot:[210,18,120,62,.8],dron:[60,10,190,150,.9],okcu:[50,9,170,58,.9],atli:[92,14,46,125,.6],reis:[260,21,50,60,.7]};
 let battle_=null;
 function unit(side,type,x,y,id){// 3 eklenti bu fonksiyonda birleşti
-const unit$0=(side,type,x,y,id)=>{const [hp,dmg,range,speed,rate]=STATS[type];const plus=GUARDS.includes(type)?2*Math.min(3,nx('demirci')):0,fast=type==='korucu'||type==='avci'?8*Math.min(3,nx('at')):0;const k=(1+(side?.14*((battle_&&battle_.rival!==undefined?rivalEra(battle_.rival):level())-1):.15*(level()-1)))*(!side&&S.kok==='asker'&&(GUARDS.includes(type)||type==='kangal')?1.25:1);
+const unit$0=(side,type,x,y,id)=>{const [hp,dmg,range,speed,rate]=STATS[type];const plus=GUARDS.includes(type)?2*Math.min(3,nx('demirci')):0,fast=type==='korucu'||type==='avci'?8*srIyi('at','hiz',3):0;const k=(1+(side?.14*((battle_&&battle_.rival!==undefined?rivalEra(battle_.rival):level())-1):.15*(level()-1)))*(!side&&S.kok==='asker'&&(GUARDS.includes(type)||type==='kangal')?1.25:1);
  const ak=side?1:1+.1*(S.arm||0),zk=side?1:1+.1*(S.zrh||0);
  return{side,type,x,y,id,hp:hp*k*zk,max:hp*k*zk,dmg:(dmg+plus)*k*ak,range,speed:speed+fast,rate,cool:rand(0,.5),hit:0};};
 const unit$1=(side,type,x,y,id)=>{const a=unit$0(side,type,x,y,id);
- if(!side){if(type==='avci'&&kOk())a.dmg*=1.2;if(type==='atli'&&kTav()){a.hp*=1.2;a.max*=1.2;}if(count('hisar')&&type!=='kule'){a.hp*=1.1;a.max*=1.1;}}
+ if(!side){if(type==='avci'&&kOk())a.dmg*=1.2;if(type==='atli'){const q=.8+.2*srOrtIyi('at','guc',5);a.hp*=q;a.max*=q;}if(type==='atli'&&kTav()){a.hp*=1.2;a.max*=1.2;}if(count('hisar')&&type!=='kule'){a.hp*=1.1;a.max*=1.1;}}
  else if(battle_&&battle_.rival!==undefined&&kKus()){a.hp*=.85;a.max*=.85;}return a;};
 const unit$2=(side,type,x,y,id)=>{const a=unit$1(side,type,x,y,id);if(side||!S)return a;
   const mk=cag()&&GUARDS.concat(['muhtar']).includes(type)?(rsHas('tunc')?1.12:1)*(rsHas('demirN')?1.12:1):1,ak=(1+.05*Math.min(5,profN('asker')))*mk,ck=1+.08*Math.min(3,profN('komutan'));let sk=1;if(type in SHIPS)sk=1+.15*(S.shipLv||0)+(rsHas('denizcilik')?.1:0)+.1*Math.min(3,profN('denizci'));
@@ -339,7 +339,7 @@ const penCount=p=>S.x.filter(e=>PEN[p].includes(e.k)).length;
 const penCap=p=>Math.round(p==='buyuk'?3+8*sumF('buyukahir')+6*sumF('barinak')+4*sumF('ahir'):p==='kucuk'?4+10*sumF('agil')+8*sumF('barinak')+3*sumF('ahir'):6+10*sumF('kumes')+8*sumF('barinak')+4*sumF('ahir'));
 function herd(winter,sell,pr){
  let f=0,a=0,w=0;const Y={inek:[2,0],manda:[3,0],koyun:[1,1],keci:[1,0],tavuk:[1,0],hindi:[1,1],kaz:[0,1],ordek:[1,0],tavsan:[0,1],esek:[0,0,2]};
- let eg=0;for(const e of S.x){const y=Y[e.k];if(y){const sy=e.k==='koyun';f+=y[0]*(sy?srVer(e,'sut'):1);a+=sy&&!srVer(e,'sut')?0:y[1];/* kuzu verim vermez (js/suru.js) */w+=y[2]||0;if(penOf(e.k)==='kumes')eg+=y[0];}}
+ let eg=0;for(const e of S.x){const y=Y[e.k];if(y){const sy=e.k==='koyun'||e.k==='inek';f+=y[0]*(sy?srVer(e,'sut'):1);a+=sy&&!srVer(e,'sut')?0:y[1];/* yavru verim vermez (js/suru.js) */w+=y[2]||0;if(penOf(e.k)==='kumes')eg+=y[0];}}
  f=sr(f);if(winter&&!count('samanlik')&&!count('barinak')){f=Math.floor(f/2);eg=Math.floor(eg/2);a=Math.floor(a/2);}
  if(sell&&count('mandira'))a+=Math.min(Math.round(20*sumF('mandira')),nx('inek')+nx('manda')+nx('koyun')+nx('keci'));
  pr('sut',f-eg);pr('yumurta',eg);S.gold+=a;pr('odun',w);

@@ -1213,7 +1213,7 @@ const BUYR=['wood','tas','maden','bakir','kalay','komur'],bPrice=r=>Math.round((
 function gBuy(r){if(!count('pazar')){say(tr('Önce pazar kur'));return;}const c=bPrice(r)*10;if(S.gold<c){say(tr('{0} altın gerekir',c));return;}S.gold-=c;S[r]=(S[r]||0)+10;S.news=tr('⚖️ 10 {0} {1} altına alındı.',RES[r],c);save();render();}
 function ttDay(msg){S.mal??={};S.gsat??={};const now=season(),m=S.mal,cap=malCap();
  // hayvanlardan yün ve deri ortak stoğa
- const ko=nx('koyun'),ke=nx('keci'),bu=nx('inek')+nx('manda')+nx('okuz');if(now<2&&ko+ke)m.yun=Math.min(cap,(m.yun||0)+sr(.5*srTop('koyun','yun')+.2*ke));if(ko+ke+bu)m.deri=Math.min(cap,(m.deri||0)+sr(.06*(ko+ke+bu)+.2*profN('kasap')));
+ const ko=nx('koyun'),ke=nx('keci'),bu=nx('inek')+nx('manda')+nx('okuz');if(now<2&&ko+ke)m.yun=Math.min(cap,(m.yun||0)+sr(.5*srTop('koyun','yun')+.2*ke));if(ko+ke+bu)m.deri=Math.min(cap,(m.deri||0)+sr(.06*(ko+ke+bu-nx('inek')+srTop('inek','et'))+.2*profN('kasap')));
  // yeni ekinler: tarlada arpa, mısır, patates; bahçede üzüm ve zeytin
  const cm=cropMul(),geo=['ege','akdeniz'].includes(S.reg)?2:1;for(const c in CROPS2){const[nm,,rs,b,ss]=CROPS2[c];if(!ss.includes(now)||!(rsHas(rs)||ttInh(rs)))continue;const f=sumF(b);if(!f)continue;const n=sr(f*(c==='zeytin'?.6*geo:c==='uzum'?.8:1)*cm*ttK('sebze'));if(n>0)addFood(c,n);}
  // tesisler

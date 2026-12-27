@@ -8,7 +8,7 @@ const gname=r=>GOODS[r][1].toLocaleLowerCase('tr-TR');
 function mbase(r,now){return r==='food'?PRICE[now]:{wood:.6,tas:.5,maden:2.6,bakir:2.1,kalay:2.6,komur:.9,cevher:38,bal:2.2,sut:[.9,.8,.9,1.2][now],meyve:[1.3,.8,.9,1.6][now],at:45,kilim:24}[r];}
 function mprice(r,now){const tg=GOODS[r][3];return mbase(r,now)*Math.max(.55,Math.min(1.9,1+(tg-(S.mk[r]||0))/tg*.7));}
 const MINE=['tas','maden','cevher','bakir','komur','kalay'];
-const haveG=r=>MINE.includes(r)?Math.floor(S[r]||0):r==='food'?S.food:r==='wood'?S.wood:r==='at'?S.x.filter(e=>e.k==='at').length:r==='kilim'?0:Math.min(S.st[r]||0,S.food);
+const haveG=r=>MINE.includes(r)?Math.floor(S[r]||0):r==='food'?S.food:r==='wood'?S.wood:r==='at'?srSatL('at').length:r==='kilim'?0:Math.min(S.st[r]||0,S.food);
 // çarşıdan alınan at ahırın yakınına bağlanır
 function placeHorse(){for(let t=0;t<80;t++){const a=t*2.39,r=160+(t%8)*40,q=spot('at',HOME.x+Math.cos(a)*r,HOME.y+60+Math.sin(a)*r*.6);if(valid('at',q.x,q.y)){S.x.push({k:'at',x:q.x,y:q.y,id:++S.nid});return true;}}return false;}
 const mkLeft=()=>99; // günlük alışveriş sınırı kaldırıldı
@@ -33,7 +33,7 @@ function peaceDay(msg){S.peace=S.peace.filter(i=>!S.taken.includes(i));let gg=0;
  if(gg&&Math.random()<.2)msg.push(tr('🕊 Barış ticareti: dost {0} kervanlar gidip geliyor, +{1} altın.',kab()?'boylarla':tr('köylerle'),gg));
  for(const k of S.rpeace){const[a,b]=k.split('-').map(Number);if(S.rv[a])S.rv[a].gold++;if(S.rv[b])S.rv[b].gold++;}}
 function mkTrade(v){const[t,r]=v.split(':');if(!GOODS[r]||!mkLeft()||battle)return;const p=mprice(r,season()),n=GOODS[r][2],M=S.mk;
- if(t==='s'){if(r==='kilim'||haveG(r)<n)return;if(r==='food')S.food-=n;else if(r==='wood')S.wood-=n;else if(MINE.includes(r))S[r]-=n;else if(r==='at'){const e=S.x.find(e=>e.k==='at');S.x.splice(S.x.indexOf(e),1);}else{S.st[r]-=n;S.food-=n;}
+ if(t==='s'){if(r==='kilim'||haveG(r)<n)return;if(r==='food')S.food-=n;else if(r==='wood')S.wood-=n;else if(MINE.includes(r))S[r]-=n;else if(r==='at'){const e=srSat('at');if(!e)return;srCikar(e);}else{S.st[r]-=n;S.food-=n;}
   const gain=Math.round(n*p*.85*(S.kok==='tuccar'?1.15:1)*(1+.1*Math.min(2,traitN('pazarci'))));M[r]+=n;S.gold+=gain;say(tr('Çarşıda {0} {1} sattın: +{2} altın',n,gname(r),gain));}
  else{const cost=Math.ceil(n*p*1.15);if(S.gold<cost||M[r]<n)return;
   if(r==='at'){if(penCount('buyuk')>=penCap('buyuk')){say(tr('Ahırda yer yok'));return;}if(!placeHorse()){say(tr('Atı bağlayacak yer bulunamadı'));return;}}
