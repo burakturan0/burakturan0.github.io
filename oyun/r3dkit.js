@@ -588,5 +588,5 @@ function precip(N){const g=new T.InstancedBufferGeometry();g.setAttribute('posit
  #include <colorspace_fragment>
  }`});
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.renderOrder=6;o.userData.u=u;return o;}
-return{YENI,kopukMat,floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,VCI,VCS,VCSD,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
+return{GNAT,YENI,kopukMat,floodMat,precip,BUSH,kayaS,rockGeo,leafAut,farMat,K,U,VC,VCI,VCS,VCSD,LEAF,Std,Parts,loft,limb,ball,cut,bevel,rocks,rockMesh,human,animal,bacMat,TREE,sadeTree,dalTree,farTree,tuft,mountain,cards,groundPatch,hex,lerp3,h2,sm,n3};
 };
