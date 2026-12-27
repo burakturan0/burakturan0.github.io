@@ -26,7 +26,7 @@ function yerDogal(b,f){const ic=(x,y)=>x>b.x1-60&&x<b.x2+60&&y>b.y1-60&&y<b.y2+6
  for(const t of BOLO)if(ic(t[0],t[1]))f(t[0],t[1],t[2]);/* iklim bölgesinin kayaları ve kuru ağaçları */
  if(TD){for(const t of TD.trees)if(t[3]!==0&&ic(t[0],t[1]))f(t[0],t[1],(t[2]===1?6:14)*(t[3]||1));for(const t of TD.rocks)if(t[2]&&ic(t[0],t[1]))f(t[0],t[1],t[2]*.95);}
  for(const c of YER.cali||[])if(ic(c[0],c[1]))f(c[0],c[1],c[2]);
- for(const q of S.res||[]){if(q.g>0||!ic(q.x,q.y))continue;const o=q.m?q.a/q.m:1;if(q.t==='agac'){const n=q.g===0?Math.max(1,Math.ceil((q.n||1)*o)):q.n||1;for(let j=0;j<n;j++)f(q.x+OF[j%OF.length][0],q.y+OF[j%OF.length][1],14*(q.g===-1?.25+.6*o:.85)*(1+((q.id||0)+j)%3*.08)*.86);}else f(q.x,q.y,20*(q.g===-1?.35+.65*o:.55+.45*o));}
+ for(const q of S.res||[]){if(q.g>0||!ic(q.x,q.y))continue;const o=q.m?q.a/q.m:1;if(q.t==='agac'){const n=q.g===0?Math.max(1,Math.ceil((q.n||1)*o)):q.n||1;for(let j=0;j<n;j++)f(q.x+OF[j%OF.length][0],q.y+OF[j%OF.length][1],14*(typeof ormBoy==='function'?ormBoy(q):.85)*(1+((q.id||0)+j)%3*.08)*.86);}else f(q.x,q.y,20*(q.g===-1?.35+.65*o:.55+.45*o));}
  f(WELL.x,WELL.y,18);f(OVEN.x,OVEN.y,17);
  const kut=(x,y,w,h)=>{if(!ic(x,y))return;for(let a=-w;a<=w;a+=10)for(let c=-h;c<=h;c+=10)f(x+a,y+c,4);};
  for(const e of S.x)if(e.k==='agac')f(e.x,e.y,7);else if(!battle){if(e.k==='kule')kut(e.x,e.y,18,14);else if(e.k==='barikat')kut(e.x,e.y,...dondYar(e.r,28,4));else if(e.k in WALLS&&e.q>=.3)e.v?kut(e.x,e.y,3,46):kut(e.x,e.y,46,3);}/* savaşta çit eskisi gibi yavaşlatır, yol değiştirmez */

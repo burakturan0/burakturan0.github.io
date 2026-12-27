@@ -158,19 +158,19 @@ function genRes(only,have){const out=[...(have||[])],base=out.length,R_=Math.ran
  if(GEOV===3&&(!only||only.includes('dag'))){for(const q of c3Kur().kay)if(Math.hypot(q.x-HOME.x,q.y-HOME.y)>330&&!RPOS.some(r=>Math.hypot(q.x-r.x,q.y-r.y)<330)&&!out.some(n=>Math.hypot(n.x-q.x,n.y-q.y)<60))out.push({t:q.t,x:q.x,y:q.y,a:q.a,m:q.a,g:0,dag:1});}else if(!only||only.includes('dag')){geoGen();const T=['maden','bakir','kalay','komur','altin','cevher'];MOUNTS.forEach((m,i)=>{if(i%2)return;const t=T[Math.abs(i/2+Math.floor(m.x/97))%T.length];let put=0;for(let k=0;k<16&&put<2;k++){const a=k*.4,x=m.x+Math.cos(a)*(m.r*1.15+60),y=m.y+Math.sin(a)*(m.r*.7+50);if(land(x,y)&&!wetAt(x,y)&&!onMount(x,y,25)&&!out.some(n=>Math.hypot(n.x-x,n.y-y)<60)){out.push({t,x:Math.round(x),y:Math.round(y),a:50,m:50,g:0,dag:1});put++;}}});}
  if(!only){S.res=out;out.push(...genForest());S.forest=1;}return have?out.slice(base):out;}
 // t türünden, p yakınındaki olgun kaynaklardan n birim al; alınanı döndür
-function takeRes(t,n,p,rad){let got=0;const L=S.res.filter(q=>q.t===t&&q.g===0&&q.a>0&&!(typeof korumada!=='undefined'&&korumada(q))&&(!p||Math.hypot(q.x-p.x,q.y-p.y)<rad)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+function takeRes(t,n,p,rad){let got=0;const L=S.res.filter(q=>q.t===t&&q.g===0&&q.a>0&&!q.kr&&!(typeof korumada!=='undefined'&&korumada(q))&&(!p||Math.hypot(q.x-p.x,q.y-p.y)<rad)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
  for(const q of L){if(got>=n)break;const k=Math.min(q.a,n-got);q.a-=k;got+=k;if(q.a<=.01){q.a=0;q.g=S.day+REGEN[t][0]+Math.floor(Math.random()*REGEN[t][1]);}}return got;}
 // odun: önce ağaçlardan; orman tükenince yalnız çalı çırpı (yüzde 40)
 const mineCap=r=>r==='cevher'?Math.round(6+20*(sumF('hazine')+sumF('tasdepo'))):Math.round(1000+1000*sumF('tasdepo'));
 function cutWood(n){if(!S.res||!n)return n;const got=takeRes('agac',n,HOME,1500);return Math.round(got+(n-got)*.4);}
 function resDay(msg){const ob=obstacles();S.res=S.res.filter(q=>!ob.some(r=>inR(q.x,q.y,r)));let sprout=0,cw=0,cs=0;
  // işaretlenen korular ve kayalar: köylüler sabah temizler
- for(const q of S.res){if(!q.cut)continue;q.cut=0;if(blocks(q)){const n=Math.round(q.a);if(q.t==='agac'){S.wood+=n;cw+=n;}else{const k=q.t==='tas'?'tas':q.t,v=Math.round(n*.6);if(k==='altin')S.gold+=v*2;else S[k]=(S[k]||0)+v;cs+=v;}S.food=Math.max(0,S.food-2*(q.n||2));q.a=0;q.g=S.day+(q.t==='agac'?4:3);}}
+ for(const q of S.res){if(!q.cut)continue;q.cut=0;if(blocks(q)){const n=Math.round(q.a);if(q.t==='agac'){S.wood+=n;cw+=n;}else{const k=q.t==='tas'?'tas':q.t,v=Math.round(n*.6);if(k==='altin')S.gold+=v*2;else S[k]=(S[k]||0)+v;cs+=v;}S.food=Math.max(0,S.food-2*(q.n||2));q.a=0;q.g=S.day+(q.t==='agac'?4:3);if(q.t==='agac')q.tz=1;/* yer açıldı: yerinde sürmez (js/orman.js) */}}
  if(cw||cs)msg.push(tr('🪓 Köylüler işaretli yerleri temizledi{0}{1}. Yer açıldı.',cw?': +'+cw+tr(' odun'):'',cs?tr('{0} +{1} taş ve maden',cw?',':':',cs):''));
  const regrow=[],dep=[];
- S.res=S.res.filter(q=>{if(q.g>0&&S.day>=q.g){if(q.t==='agac')regrow.push(q.n||1);else dep.push(q);return false;}return true;}); // kütük ve moloz kalkar: yer açılır
- for(const q of S.res)if(q.g===-1){q.a=Math.min(q.m,q.a+RGROW[q.t]*(q.n||1));if(q.a>=q.m)q.g=0;}
- for(const n of regrow)if(spawnSapling(n))sprout++;
+ S.res=S.res.filter(q=>{if(q.g>0&&S.day>=q.g){if(q.t==='agac')regrow.push(q);else dep.push(q);return false;}return true;}); // kütük ve moloz kalkar: yer açılır
+ for(const q of S.res)if(q.g===-1){q.a=Math.min(q.m,q.a+(q.t==='agac'&&typeof ormBuy==='function'&&ormVar()?ormBuy(q):RGROW[q.t]*(q.n||1)));if(q.a>=q.m)q.g=0;}
+ for(const q of regrow)if(!(typeof ormYerinde==='function'&&ormYerinde(q))&&spawnSapling(q.n||1))sprout++;
  for(const q of dep)if(spawnDeposit(q.t,q)&&Math.random()<.5)msg.push(tr('⛏ Tükenen {0} damarının yerine başka bir yerde yenisi bulundu.',RES[q.t]));
  if(sprout&&Math.random()<.4)msg.push(tr('🌱 Kesilen ağaçların yeri açıldı; köyden uzakta {0} yeni fidanlık filizlendi.',sprout));}
 const resNear=(t,p,rad)=>S.res&&S.res.some(q=>q.t===t&&(q.a>0||q.g)&&Math.hypot(q.x-p.x,q.y-p.y)<rad);

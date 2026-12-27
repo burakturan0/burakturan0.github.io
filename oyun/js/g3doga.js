@@ -29,7 +29,7 @@ function g3Orman(grp){if(!grp||!G3.ac||g3Menu()||!S)return;const u=grp.userData;
 // kaynak yığını: q ormanı ya da maden
 const G3KY={tas:'n_tasy',maden:'n_demiry',cevher:'n_kristal',bakir:'n_demirc',komur:'n_bazalt',altin:'n_altiny',kalay:'n_mermer'};
 const g3Mesh=q=>{const m=new THREE.Mesh(q.g,q.m);m.castShadow=m.receiveShadow=true;m.userData.g3n=q;return m;};
-function g3Kaynak(q,f,kN){if(!G3.ac||g3Menu())return null;const gr=new THREE.Group();if(q.t==='agac'){if(q.g>0)return null;const A=g3Agac(0);if(!A)return null;const OF=window.SOFF||[[0,0]];for(let j=0;j<kN;j++){const[ox,oz]=OF[j%OF.length],v=1+((q.id||0)+j)%3*.08,m=g3Mesh(A);m.position.set(ox,0,oz);m.rotation.y=ox*.7+oz;m.scale.setScalar((q.g===-1?.25+.6*f:.85)*v*.86);gr.add(m);}return gr;}
+function g3Kaynak(q,f,kN){if(!G3.ac||g3Menu())return null;const gr=new THREE.Group();if(q.t==='agac'){if(q.g>0)return null;const A=g3Agac(0);if(!A)return null;const OF=window.SOFF||[[0,0]];for(let j=0;j<kN;j++){const[ox,oz]=OF[j%OF.length],v=1+((q.id||0)+j)%3*.08,m=g3Mesh(A);m.position.set(ox,0,oz);m.rotation.y=ox*.7+oz;m.scale.setScalar((typeof ormBoy==='function'?ormBoy(q):q.g===-1?.25+.6*f:.85)*v*.86);gr.add(m);}return gr;}
  const A=g3N(G3KY[q.t],48,-1.5);if(!A)return null;const m=g3Mesh(A);m.scale.setScalar(q.g>0?.35:q.g===-1?.35+.65*f:.55+.45*f);m.rotation.y=((q.id||0)*1.7)%6.28;gr.add(m);return gr;}
 function g3TekAgac(){const A=!g3Menu()&&g3Agac(2);if(!A)return null;const g=new THREE.Group(),m=g3Mesh(A);m.scale.setScalar(.95);g.add(m);return g;}
 // ---- kuşlar: gövde görselden, uçarken kanat çırpar (eski kanatlar); yerdeyken görseldeki toplanmış kanat görünür ----
