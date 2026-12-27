@@ -138,6 +138,7 @@ const VEH={
  patpat:{n:tr('Patpat'),d:tr('Bahçe motoru: günde 6 sebze, 3 meyve'),cost:{gold:55},era:4,make:{sebze:6,meyve:3},v:58},
  motor:{n:tr('Motosiklet'),d:tr('Günde 3 mutluluk'),cost:{gold:45},era:4,joy:3,v:130},
  kamyonet:{n:tr('Kamyonet'),d:tr('Pazara mal götürür: günde 14 altın'),cost:{gold:110},era:4,gold:14,v:105},
+ tramvay:{n:tr('Tramvay'),d:tr('Rayı üstünde dolaşır: günde 3 mutluluk, 5 altın. Elektrik ister'),cost:{wood:30,gold:170},era:4,joy:3,gold:5,v:62},
  bicer:{n:tr('Biçerdöver'),d:tr('Günde 24 buğday (kışın yok)'),cost:{wood:20,gold:130},era:4,make:{bugday:24},v:30,mode:'tarla'},
  mtraktor:{n:tr('Modern traktör'),d:tr('Günde 22 buğday, 8 sebze (kışın yok)'),cost:{gold:180},era:5,make:{bugday:22,sebze:8},v:70},
  drone:{n:tr('Tarım dronu'),d:tr('Günde 12 sebze, 8 meyve (kışın yok)'),cost:{gold:150},era:5,make:{sebze:12,meyve:8},v:90,mode:'hava'},

@@ -45,7 +45,7 @@ const AGES=[[tr('Mağara Çağı'),tr('MÖ 40.000'),0],[tr('Cilalı Taş Çağı
 const A2L=[1,1,1,1,1,2,3,4,5,5]; // çağın eski 5'li görsel ve denge karşılığı
 const L5=()=>cag()?A2L[Math.min(10,level())-1]:level();
 const AGE_OF={kuyu:2,liman:2,ev:1,oduncu:1,kulube:1,ates:1,avkamp:1,toplama:1,tarla:2,bostan:2,ahir:2,kumes:2,agil:2,meyve:3,ekmek:3,pazar:3,cesme:3,kiler:3,samanlik:3,silahhane:3,degirmen:4,cami:4,buyukahir:4,mandira:4,kahve:5,okul:5,saglik:7,sera:8,gunes:9,ruzgar:9,fuzyon:10,dikey:10,uzay:10,
- kagni:3,saban:2,atarabasi:5,fayton:6,traktor:7,romork:7,patpat:8,motor:8,kamyonet:8,bicer:8,mtraktor:9,drone:9,earaba:9,yol_patika:1,yol_toprak:1,yol_cakil:3,yol_tas:5,yol_asfalt:7,
+ kagni:3,saban:2,atarabasi:5,fayton:6,traktor:7,romork:7,patpat:8,motor:8,kamyonet:8,tramvay:7,bicer:8,mtraktor:9,drone:9,earaba:9,yol_patika:1,yol_toprak:1,yol_cakil:3,yol_tas:5,yol_asfalt:7,
  korucu:1,avci:1,kangal:2,kule:4,barikat:3,hendek:1,cit:3,coban:2,balikci:1,ciftci:2,toplayici:1,arici:3,demirci:3,davulcu:3,kazici:1,citci:3,inek:2,koyun:2,keci:2,tavuk:2,at:4,esek:3,manda:3,okuz:3,hindi:4,kaz:3,ordek:3,tavsan:2,agac:1};
 // tarihe göre düzeltmeler: cami İslam'la (Orta Çağ), kahvehane 1500'ler, okul 1500'ler sonrası, hindi Amerika'nın keşfiyle,
 // demir madeni Demir Çağında, at evcilleştirmesi ve saban Tunç Çağında, köpek Mağara Çağında, tavşan Orta Çağda evcilleşti
@@ -675,7 +675,7 @@ const rides=new Map();
 function updateRides(dt){
  for(const e of S.x){const v=VEH[e.k];if(!v)continue;
   let r=rides.get(e.id);if(!r||r.hx!==e.x||r.hy!==e.y){r={hx:e.x,hy:e.y,x:e.x,y:e.y,d:1,t:e.id*1.7,road:null,to:1};rides.set(e.id,r);
-   if(!v.mode){let bd=170;for(const q of S.roads){const k=segDist(e.x,e.y,q);if(k<bd){bd=k;r.road=q;}}
+   if(!v.mode){let bd=170;for(const q of S.roads){if(e.k==='tramvay'&&!ykRay(q))continue;const k=segDist(e.x,e.y,q);if(k<bd){bd=k;r.road=q;}}
     if(r.road){const q=r.road,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],t=Math.max(0,Math.min(1,((e.x-q.a[0])*dx+(e.y-q.a[1])*dy)/(dx*dx+dy*dy||1)));r.x=q.a[0]+dx*t;r.y=q.a[1]+dy*t;}}}
   if(e.brz)continue;/* bozuk: olduğu yerde durur */r.t+=dt;const px=r.x,py=r.y;
   if(dragObj&&dragObj.kind==='x'&&dragObj.id===e.id)continue;
@@ -683,7 +683,7 @@ function updateRides(dt){
   else if(v.mode==='tarla'){r.x=e.x+Math.sin(r.t*v.v/70)*70;r.y=e.y+Math.round(Math.sin(r.t*v.v/140))*10;}
   else if(r.road&&S.roads.includes(r.road)){const q=r.road,end=r.to?q.b:q.a,dx=end[0]-r.x,dy=end[1]-r.y,d=Math.hypot(dx,dy),step_=v.v*ROAD[q.t].fast*dt*(season()===3&&q.t==='toprak'?.7:1);
    if(d<=step_){r.x=end[0];r.y=end[1];
-    const next=S.roads.filter(o=>o!==q&&[o.a,o.b].some(p=>Math.hypot(p[0]-end[0],p[1]-end[1])<40));
+    const next=S.roads.filter(o=>o!==q&&(e.k!=='tramvay'||ykRay(o))&&[o.a,o.b].some(p=>Math.hypot(p[0]-end[0],p[1]-end[1])<40));
     if(next.length){const o=next[Math.floor(Math.random()*next.length)];r.road=o;r.to=Math.hypot(o.a[0]-end[0],o.a[1]-end[1])<40?1:0;}else r.to=r.to?0:1;}
    else{r.x+=dx/d*step_;r.y+=dy/d*step_;}}
   else{r.road=null;if(!v.mode||v.mode!=='tarla'){const k=Math.min(1,dt*2);r.x+=(e.x-r.x)*k;r.y+=(e.y-r.y)*k;}}
@@ -700,7 +700,7 @@ function camel(x,y,load,t){g.save();g.translate(x,y);const l=Math.sin(t||0)*3;
  oval(0,-30,22,11,'#c99a5e');oval(-4,-41,11,10,'#c99a5e');line(17,-31,27,-50,7,'#c99a5e');oval(30,-53,7.5,4.6,'#c99a5e');oval(33,-55,1.1,1.1,'#222');line(-21,-31,-26,-18,2,'#8a6236');
  if(load){rect(-15,-54,26,10,'#a8262b',3);for(let i=0;i<3;i++)line(-12+i*9,-54,-12+i*9,-44,1.5,'#e8c455');oval(-19,-34,6.5,8.5,'#d9c39a');oval(15,-34,6.5,8.5,'#d9c39a');line(-19,-42,15,-42,1.5,'#8a6b40');}
  g.restore();}
-function vehicle(k,t,move){
+function vehicle(k,t,move){if(k==='tramvay')k='kamyonet';
  if(k==='katir'){const w=move?t*9:0;g.save();g.translate(30,-4);g.scale(.85,.85);animal(0,0,6,1);g.restore();line(4,-14,24,-14,2.5,'#6f5030');rect(-34,-26,38,14,'#8a6b40',3);for(const[a,c]of[[-28,'#b4b6ae'],[-18,'#c8742a'],[-8,'#8a5a30']])oval(a,-28,6,5,c);driver(-14,-46,'#3f3428','#7a6a4a');wheel(-16,-8,9,move?t*7:0,false);return;}
  const sp=move?t*7:0;oval(0,3,k==='drone'?18:50,8,'#0004');
  if(kab()&&k==='atarabasi'){const w=move?t*9:0;camel(-26,0,1,w+1);camel(18,0,1,w);line(-1,-50,5,-28,1.5,'#6f5030');line(46,-52,60,-8,1.5,'#6f5030');person(64,-16,'#8a5a30','#3f3428',.95,w);return;}

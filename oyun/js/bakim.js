@@ -1,10 +1,10 @@
 // ORIGEN — modül: taşıtların yıpranması, bakımı ve arızası. Yapılardaki "durum" düzeninin taşıt karşılığı (js/ekonomi.js wearDay/repair).
 // S.x öğesinde: e.dr = durum 0–100 (yoksa 100), e.brz = 1 bozuk. Eski kayıtta alanlar yoktur: taşıt sağlam sayılır.
 // Kervanda: c.bk = bu seferde bozulacağı yol noktası (0: bozulmaz), c.arz = 1 yolda onarılıyor.
-const BKM=['traktor','romork','patpat','motor','kamyonet','bicer','mtraktor','drone','earaba'],bkMot=k=>BKM.includes(k),bkAc=()=>!!S&&!S.cevrim;
+const BKM=['traktor','romork','patpat','motor','kamyonet','bicer','mtraktor','drone','earaba','tramvay'],bkMot=k=>BKM.includes(k),bkAc=()=>!!S&&!S.cevrim;
 const bkL=()=>S.x.filter(e=>VEH[e.k]),bkDr=e=>e.dr===undefined?100:e.dr,bkUsta=()=>(S.asg||[]).filter(a=>a.j==='f:tamirci').length;
 // üretim: yarısına kadar tam, altında azalır; bozuk taşıt hiçbir şey yapmaz
-const bkKat=e=>!bkAc()?1:e.brz?0:bkDr(e)>=50?1:.5+bkDr(e)/100;
+let bkKat=e=>!bkAc()?1:e.brz?0:bkDr(e)>=50?1:.5+bkDr(e)/100;
 const bkBedel=(e,y)=>{const c=VEH[e.k].cost,f=(100-bkDr(e))/100*(e.brz?1.25:1)*(y||1);return{wood:Math.ceil(f*(1+(c.wood||0)*.35)),gold:Math.ceil(f*(1+(c.gold||0)*(bkMot(e.k)?.22:.15)))};};
 // iş günü: tarla taşıtı kışın yatar, yol aşınmayı azaltır, ıslak ve soğuk hava artırır
 const bkAsin=e=>{const v=VEH[e.k],w=season(),yol=!v.mode&&rides.get(e.id)&&rides.get(e.id).road;return(bkMot(e.k)?.95:.75)*(v.mode&&w===3?.2:1)*(v.mode?1:yol?ROAD[yol.t]&&yol.t!=='toprak'?.65:.85:1.15)*(S.wx==='yagmur'||S.wx==='firtina'?1.5:1)*(w===3?1.2:1);};
