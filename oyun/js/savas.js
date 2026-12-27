@@ -1037,7 +1037,7 @@ function eventDay(msg){if(S.dec!==null||battle||S.diff===null)return;const c=cal
  if(mo===9&&dm===1&&S.contY!==S.day){S.contY=S.day;const sc=(p,f,h)=>p*3+f/15+h/2,me=sc(S.pop,S.food,S.happy),L=S.rv.map((v,i)=>[i,sc(v.pop,v.food,v.happy)]).filter(([i])=>!S.taken.includes(i)).sort((a,b)=>b[1]-a[1]),rank=1+L.filter(x=>x[1]>me).length;
   if(rank===1){S.gold+=60+10*level();S.happy=Math.min(100,S.happy+10);msg.push(tr('🏆 Köyler yarışması: köyün birinci oldu! +{0} altın, halk gururlu.',60+10*level()));}
   else{const w=L[0][0];relAdd(w,-3);msg.push(tr('🏆 Köyler yarışmasında {0} birinci oldu; köyün {1}. sırada. Gelecek yıl daha çok nüfus ve dolu ambar!',rname(w),rank));}}
- if(S.day<25||Math.random()>.015)return;
+ if(S.day<25||Math.random()>(grc()?.022:.015))return;
  const r=Math.random(),pol=profN('itfaiye');
  if(r<.25){S.dec=DFEST.deprem;msg.push(tr('🌋 Deprem!'));}
  else if(r<.45&&(GEOV===3?c3Yak(HOME.x,HOME.y,700):HOME.x<1600&&Math.abs(HOME.y-cy(Math.min(HOME.x,1400)))<900)){if(pol&&Math.random()<.5)msg.push(tr('🚒 Tulumbacılar çayın taşmasını erken fark etti, sel zararsız geçti.'));else{S.dec=DFEST.sel;msg.push(tr('🌊 Sel!'));}}

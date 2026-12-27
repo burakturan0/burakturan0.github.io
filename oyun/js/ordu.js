@@ -20,7 +20,7 @@ const emirHtml=()=>emirVar()?Object.entries(EMR).filter(([,e])=>kmtLv()>=e[2]).m
   try{return o(dt);}finally{for(const[a,d,v,r]of sv){a.dmg=d;a.speed=v;a.rate=r;}for(const k in E)E[k]-=dt;W.dk-=dt;}};}
 
 // ================= YARALILAR: ölmeyen yaralı hemen dönmez; seferde köyde kalır, savunmada yarım canla dövüşür =================
-const yarali=e=>e.yr>S.day,yaraliN=()=>S&&S.x?S.x.reduce((n,e)=>n+(GUARDS.includes(e.k)&&yarali(e)?1:0),0):0,yaraG=()=>Math.max(2,Math.round((hekimVar()?3:6)*(1-Math.min(.4,ttE('heal')))));
+const yarali=e=>e.yr>S.day,yaraliN=()=>S&&S.x?S.x.reduce((n,e)=>n+(GUARDS.includes(e.k)&&yarali(e)?1:0),0):0,yaraG=()=>Math.max(2,Math.round((hekimVar()?3:6)*(grc()?1.6:1)*(1-Math.min(.4,ttE('heal')))));
 const yaraYeri=e=>{const i=S.b.indexOf('saglik'),q=i>=0?slot(i):{x:S.hall[0],y:S.hall[1]};return{x:q.x-36+(e.id%4)*24,y:q.y+50,work:false};};
 
 // ================= SEFER ERZAKI =================

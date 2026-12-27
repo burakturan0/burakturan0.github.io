@@ -64,7 +64,10 @@ B.barinak={n:tr('Hayvan barınağı'),d:tr('Büyükbaş, koyun-keçi ve kümes h
 for(const k in PROD)B['d_'+k]={n:PROD[k][1],d:tr('{0} üretimi +%25{1}',PROD[k][0],k in {sebze:1,meyve:1,sut:1,balik:1,yumurta:1}?tr(', bozulmayı azaltır'):''),o:14,a:0,w:0,depo:k};
 const DIFF={kolay:{n:tr('Kolay'),food:70,wood:100,gold:50,first:11,every:7,raid:1,enemy:1,prod:1.05,d:tr('Bol erzak ve fazla üretim; komşular ve baskınlar orta güçte')},
  orta:{n:tr('Orta'),food:45,wood:65,gold:25,first:8,every:6,raid:1.35,enemy:1.3,prod:1,d:tr('Dengeli köy hayatı; komşular ve baskınlar güçlü')},
- zor:{n:tr('Zor'),food:35,wood:45,gold:30,first:7,every:5,raid:1.7,enemy:1.65,prod:.85,d:tr('Kıt kaynak, çok sık ve kalabalık baskın, çok güçlü komşular')}};
+ zor:{n:tr('Zor'),food:35,wood:45,gold:30,first:7,every:5,raid:1.7,enemy:1.65,prod:.85,d:tr('Kıt kaynak, çok sık ve kalabalık baskın, çok güçlü komşular')},
+ gercek:{n:tr('Gerçekçi'),food:50,wood:65,gold:25,first:9,every:7,raid:1.15,enemy:1,prod:1,d:tr('Kimseye gizli destek yok; toprak yorulur, hastalık yayılır, yara geç iyileşir')}};
+// gerçekçi kip açık mı; kuralları js/gercek.js'de. Göç: mutlu ve tok köye gelir. Göz: dolu ambar ve kasa haydudu çeker
+const grc=()=>S&&S.diff==='gercek'&&!S.cevrim?1:0,grGoc=()=>grc()?Math.max(.12,Math.min(.8,.15+(S.happy-50)/70+(S.food>S.pop*6?.12:0))):1,grGoz=()=>grc()?Math.max(.75,Math.min(1.35,.75+(S.gold+S.food*.5)/(S.pop*45+260)*.4)):1;
 const ROAD={patika:{n:tr('Patika'),d:tr('İnce ayak yolu'),w:18,c:['#8a7a4a','#a8905f'],cost:{wood:1},joy:.1,fast:1.15},
  toprak:{n:tr('Toprak yol'),d:tr('Köyün ana yolu'),w:30,c:['#8d7449','#b59766'],cost:{wood:2},joy:.2,fast:1.3},
  cakil:{n:tr('Çakıl yol'),d:tr('Kışın çamur olmaz'),w:32,c:['#857658','#aaa08a'],cost:{wood:2,gold:1},joy:.35,fast:1.4},

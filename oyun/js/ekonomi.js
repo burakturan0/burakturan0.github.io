@@ -91,7 +91,7 @@ function count(k,s){return(s||S).b.filter(x=>x===k).length;}
 const cap=()=>6+S.b.reduce((n,b,i)=>n+(b==='ev'?4+2*(lvOf(i)-1):b==='mezra'?6:b==='arkoloji'?20+4*(lvOf(i)-1):b==='kolonim'||b==='nesilb'?10+2*(lvOf(i)-1):0),0);
 // baskın büyüklüğü: zamanla, çağla ve köyün gücüyle birlikte büyür
 const WARK={base:.7,era:1,guard:.6,cap:34};
-const raiders=()=>Math.max(2,Math.min(WARK.cap+(cag()?8:0),Math.round((cag()?1.15:1)*Math.max(Math.min(26,2+S.raidNo*WARK.base+(level()-1)*WARK.era)*dz().raid,(S.guards||0)*WARK.guard*Math.min(1,dz().raid))*(1-.22*Math.min(2,S.lostN||0)))));
+const raiders=()=>Math.max(2,Math.min(WARK.cap+(cag()?8:0),Math.round((cag()?1.15:1)*Math.max(Math.min(26,2+S.raidNo*WARK.base+(level()-1)*WARK.era)*dz().raid,(S.guards||0)*WARK.guard*Math.min(1,dz().raid))*grGoz()*(1-.22*Math.min(2,S.lostN||0)))));
 // düşman birlikleri: haydut, okçu, atlı ve reis
 function enemyType(j,n,rv){if(cag()){const a=rv==null?level():rivalEra(rv),r=((j*61+S.day*7)%100)/100;
   if(a<=2&&rv==null){if(j===0&&n>=4)return'ayi';return r<.65?'kurt':'haydut';}
@@ -275,7 +275,7 @@ const CROP=['bugday','sebze','meyve'];
 // taze ürünler bozulur: günlük oran (depo varsa çok azalır)
 const PERISH={sebze:.03,meyve:.03,sut:.04,balik:.05,yumurta:.02};
 // bozulma çarpanı: hava (sıcakta hızlı, soğukta yavaş) ve çağın saklama yöntemi (kurutma, tuzlama, kiler, soğuk hava deposu)
-const perishMul=()=>{const w=S.wx,cn=cag()&&rsHas('canak')?.85:1,hw=w==='kurak'?1.3:w==='kar'||w==='ayaz'||w==='tipi'?.5:1,a=cag()?ageN():kab()?level()+2:level()+5;return cn*hw*(a>=7?.6:a>=4?.75:a>=2?.9:1)*(1-ttE('rot'));};
+const perishMul=()=>{const w=S.wx,cn=(cag()&&rsHas('canak')?.85:1)*(grc()?1.35:1),hw=w==='kurak'?1.3:w==='kar'||w==='ayaz'||w==='tipi'?.5:1,a=cag()?ageN():kab()?level()+2:level()+5;return cn*hw*(a>=7?.6:a>=4?.75:a>=2?.9:1)*(1-ttE('rot'));};
 const PRICE=[1,1.1,.8,1.4];
 // ambar kapasitesi: her kişi ve her depo yer açar
 const storeCap=()=>150+12*S.pop+120*S.b.filter(k=>B[k].depo||k==='ambar').length+150*(count('kiler')+count('ambar'))+ttCap(); // mevsime göre erzak satış fiyatı
@@ -495,7 +495,7 @@ const nextDay$0=()=>{
   const keep=Math.max(40+heat()*10,cag()&&level()<ERAS.length?Math.round(hallCost().wood*1.2):0)/* ana bina odunu satılmaz */,ws=Math.max(0,Math.min(Math.round(15*sumF('pazar')),S.wood-keep));if(ws){const wg=Math.round(ws*.5*(S.kok==='tuccar'?1.25:1));S.wood-=ws;S.gold+=wg;if(ws>=10)msg.push(tr('Fazla odun {0} altına satıldı.',wg));}}
  S.gold+=taxGold(); // köy salması: vergi düzeyine göre (civ bölümü)
  if(S.cand&&S.day>=S.cand.day+3){S.cand=null;msg.push(tr('Yerleşmek isteyen adaylar başka köye gitti.'));}
- if(!S.cand&&S.pop<cap()&&S.happy>=55&&S.food>S.pop*2&&Math.random()<.35)offerCands(msg);
+ if(!S.cand&&S.pop<cap()&&S.happy>=55&&S.food>S.pop*2&&Math.random()<.35*grGoc())offerCands(msg);
  traitDay(msg);
  {const n=needAvg();if(n.tok<35){S.happy-=3;msg.push(tr('Köylüler aç kalıyor (tokluk %{0}): aşevi kur, ambarda erzak tut.',n.tok));}if(n.enr<35){S.happy-=2;msg.push(tr('Köylüler yorgun (dinçlik %{0}): herkese yetecek ev kur.',n.enr));}}
  if(S.happy<25&&S.pop>6&&Math.random()<.35){S.pop--;S.guards=Math.min(S.guards,S.pop-1);msg.push(tr('Mutsuz bir aile şehre göç etti.'));}
@@ -766,9 +766,9 @@ function civDay(msg){civNorm();const A=S.asg,byId=new Map(A.map(a=>[a.id,a]));
  if(Math.random()<.3){const sg=A.filter(a=>a.es==null&&!a.eo&&a.yas>=18&&a.yas<50),m=sg.filter(a=>!sexOf(a)),f=sg.filter(a=>sexOf(a));
   if(m.length&&f.length){const x=m[ri(m.length)],y=f[ri(f.length)];x.es=y.id;y.es=x.id;S.happy+=3;S.demc.m++;msg.push(tr('💍 {0} ile {1} evlendi; köyde düğün var.',x.nm,y.nm));}}
  if(S.pop+S.kids.length<cap()&&S.food>S.pop*2){const ids=new Map(A.map(a=>[a.id,a]));
-  for(const mo of A.filter(a=>sexOf(a)&&a.es!=null&&ids.has(a.es)&&a.yas>=18&&a.yas<44))if(Math.random()<.06){const fa=ids.get(mo.es),f=Math.round(Math.random()),sn=String(fa.nm).split(' ').slice(1).join(' ')||'A.';
+  for(const mo of A.filter(a=>sexOf(a)&&a.es!=null&&ids.has(a.es)&&a.yas>=18&&a.yas<44&&!(grc()&&(a.tok<45||a.hs))))if(Math.random()<.06){const fa=ids.get(mo.es),f=Math.round(Math.random()),sn=String(fa.nm).split(' ').slice(1).join(' ')||'A.';
    const c={nm:nameFor(f).split(' ')[0]+' '+sn,f,b:S.day,p:[mo.id,fa.id]};genDog(c,mo,fa);S.kids.push(c);S.demc.b++;msg.push(tr('👶 {0} ile {1} bir {2} çocuk sahibi oldu: {3}.',mo.nm,fa.nm,f?tr('kız'):tr('oğlan'),c.nm));break;}}
- if(S.pop<cap()-S.kids.length&&S.happy>=50&&S.food>S.pop*2&&Math.random()<(season()===0?.6:.45)){S.pop++;msg.push(tr('🏠 Komşu yöreden bir aile köye yerleşti.'));}
+ if(S.pop<cap()-S.kids.length&&S.happy>=50&&S.food>S.pop*2&&Math.random()<(season()===0?.6:.45)*grGoc()){S.pop++;msg.push(tr('🏠 Komşu yöreden bir aile köye yerleşti.'));}
  syncJobs();}
 function civLine(a){civNorm();const k=(S.kids||[]).filter(c=>c.p.includes(a.id)).length;
  return tr('🎂 {0} yaş · {1} · {2}{3}{4}{5}',Math.floor(a.yas),sexOf(a)?tr('♀ kadın'):tr('♂ erkek'),a.es!=null?'💍 '+vName(a.es):tr('bekâr'),k?tr(' · 👶 {0} çocuk',k):'',a.yas>=62?tr(' · <small>yaşlı: %25 az çalışır</small>'):'',expLine(a));}
