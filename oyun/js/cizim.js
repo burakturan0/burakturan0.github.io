@@ -51,7 +51,7 @@ function geoGen(){if(GEOV===3){c3Kur();return;}if(GEOV===2&&GEOK&&GEOH[0]===MAPK
  for(let t=0;t<900&&MOUNTS.length<nM*4;t++){const x=X0+r()*WW,y=Y0+r()*WH;if(!ok(x,y,420))continue;const n=3+Math.floor(r()*3),a0=r()*6;
   for(let k=0;k<n;k++){const a=a0+k*.9,d=k?140+r()*120:0,px=x+Math.cos(a)*d*1.5,py=y+Math.sin(a)*d*.7,rr=120+r()*110;MOUNTS.push({x:Math.round(px),y:Math.round(py),r:rr,h:rr*(1.3+r()*.8)});}}}
 const inLake=(x,y,m)=>{geoGen();m=m||0;for(const l of LAKES){const dx=x-l.x,dy=y-l.y;if(Math.abs(dx)>l.rx+m||Math.abs(dy)>l.ry+m)continue;const a=Math.atan2(dy,dx),f=1+.08*Math.sin(3*a+l.w)+.05*Math.sin(5*a+l.w*2);if((dx/(l.rx*f+m))**2+(dy/(l.ry*f+m))**2<1)return l;}return null;};
-const onMount=(x,y,m)=>{geoGen();m=m||0;for(const q of MOUNTS){const R=q.r*.85+m,dy=y-q.y;if(dy>R||dy<-R)continue;const dx=(x-q.x)/1.15;if(dx*dx+dy*dy<R*R&&R>0)return q;}return null;};
+const onMount=(x,y,m)=>{geoGen();m=m||0;/* kanyon duvarı: js/kanyon.js */if(S&&S.kny&&typeof knyIc==='function'/* kayıt, modülden önce okunur */){const k=knyIc(x,y,m);if(k)return k;}for(const q of MOUNTS){const R=q.r*.85+m,dy=y-q.y;if(dy>R||dy<-R)continue;const dx=(x-q.x)/1.15;if(dx*dx+dy*dy<R*R&&R>0)return q;}return null;};
 const geoNear=(x,y,m)=>!!(inLake(x,y,m)||onMount(x,y,m));
 calcBridges();
 function roadsReset(){SPK.clear();calcBridges();XKEY='';TD=null;terrain=null;tiles.clear();tilePx=0;OBK='';}
@@ -81,7 +81,7 @@ function waterRoute(o,q){if(GEOV===3)return c3Sonra(o,q);
  if(Math.hypot(e.x-o.x,e.y-o.y)<=5){o.xg={x:x.x,y:x.y};return o.xg;}return e;}
 
 // ---- evlerin içinden geçilmez: binaların taban dikdörtgenleri; yürüyen köşeden dolaşır ----
-const OPEN_B=['tarla','bostan','meyve','toplama','ates'];let OBS=[],OBK='';
+const OPEN_B=['tarla','bostan','meyve','bag','toplama','ates'];let OBS=[],OBK='';
 function obstacles(){const k=GEOK+'|'+S.b.length+'|'+S.p.map(q=>q[0]+','+q[1]).join(';')+'|'+S.hall+'|'+S.well+'|'+S.oven+'|'+(S.cons||[]).length;if(k===OBK)return OBS;OBK=k;OBS=[];
  S.b.forEach((b,i)=>{if(OPEN_B.includes(b)||!S.p[i])return;const q=slot(i);OBS.push({x1:q.x-64,x2:q.x+64,y1:q.y-48,y2:q.y+20,b:1});});
  const h=hallPos();OBS.push({x1:h.x-70,x2:h.x+70,y1:h.y-52,y2:h.y+22,b:1});
@@ -281,7 +281,7 @@ function sprite(key0){if(key0.startsWith('ocak'))return sprites[key0]||(sprites[
  const key=key0;if(sprites[key0])return sprites[key0];const plus=key0.endsWith('+');
  const c=mk(170*SPR,150*SPR),old=g;g=c.getContext('2d');g.scale(SPR,SPR);g.translate(85,115);
  const [bk,Ls]=key0.replace(/\+$/,'').split('@'),L=+Ls||1,[k,a]=bk.split(':');
- const block=L>=4&&!['tarla','bostan','meyve','cami','kuyu','cesme','gunes','ruzgar','sera','muhtarlik','karaus','havaalani','hsav','denizus'].includes(k);
+ const block=L>=4&&!['tarla','bostan','meyve','bag','cami','kuyu','cesme','gunes','ruzgar','sera','muhtarlik','karaus','havaalani','hsav','denizus'].includes(k);
  if(k==='ev'&&L>1)modernHouse(L);else if(block)modernBlock(k,L);else{
  if(k==='ev'){const v=(+a||0)%4,[w_,ra,rb]=[['#f0e2c2','#b5523a','#7d2f22'],['#f7f3e8','#a8432f','#6f261c'],['#c9a87a','#7a5a3a','#4f3722'],['#cfc8b6','#c2633a','#8a3f22']][v];oval(0,26,66,16,'#8a744c55');house(0,22,v===2?94:86,w_,ra,rb);
   if(v===0){for(const px of[-52,-44]){rect(px-4,20,8,7,'#9a5a3a',2);oval(px,18,5,4,'#3f8a3f');oval(px+2,16,2,2,'#e0465a');}}

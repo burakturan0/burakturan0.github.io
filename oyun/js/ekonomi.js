@@ -264,7 +264,7 @@ const dateText=d=>{const c=cal(d);return tr('{0} {1} · {2}. yıl',c.g,AYLAR[c.a
 // mevsim aya göre: Mart-Mayıs ilkbahar, Haziran-Ağustos yaz, Eylül-Kasım sonbahar, Aralık-Şubat kış
 const season=d=>[3,3,0,0,0,1,1,1,2,2,2,3][cal(d).a];
 const seasonLeft=()=>{let n=1;const s0=season();while(season(S.day+n)===s0&&n<120)n++;return n;};
-const winterIdle=k=>season()===3&&k==='meyve'; // uzun kışta tarla az, bostan biraz ürün verir; meyve bahçesi dinlenir
+const winterIdle=k=>season()===3&&(k==='meyve'||k==='bag'); // uzun kışta tarla az, bostan biraz ürün verir; meyve bahçesi dinlenir
 const heat=()=>Math.max(1,Math.round((1+count('ev'))*((BOLGE[S.reg]||{}).h||1)));
 // [simge, ad, etkisi]
 const WX={gunes:['☀️',tr('Güneşli'),tr('olağan gün')],yagmur:['🌧️',tr('Yağmurlu'),tr('ekinler +%15')],dolu:['🌨️',tr('Dolu'),tr('ekinler -%30')],kurak:['🔥',tr('Kuraklık'),tr('ekinler -%40, çeşme varsa -%15')],firtina:['⛈️',tr('Fırtına'),tr('ekinler -%15')],kar:['❄️',tr('Karlı'),tr('sakin kış günü')],ayaz:['🥶',tr('Ayaz'),tr('ocaklar fazla yanar')],tipi:['🌬️',tr('Tipi'),tr('ocaklar iki kat odun yakar')],sis:['🌫️',tr('Sisli'),tr('balıkçılar %30 az tutar, görüş kısa')]};
@@ -358,7 +358,7 @@ const traitN=t=>(S.asg||[]).filter(a=>hasT(a,t)).length;
 const traitHtml=tl=>(tl||[]).map(t=>'<span class="tr '+(TRAITS[t][2]?'tg':'tb')+'">'+TRAITS[t][0]+' '+TRAITS[t][1]+'</span>').join(' ');
 // bir iş yerinin çalışanına göre üretim çarpanı
 function workMul(i){const k=S.b[i],a=(S.asg||[]).find(x=>x.j==='b'+i);if(!a)return 1;let m=1;if(hasT(a,'caliskan'))m*=1.3;if(hasT(a,'tembel'))m*=.7;
- if(hasT(a,'ciftci')&&['tarla','bostan','meyve'].includes(k))m*=1.4;if(hasT(a,'balta')&&k==='oduncu')m*=1.4;if(hasT(a,'tasci')&&B[k]&&B[k].near)m*=1.4;if((a.yas||0)>=62)m*=.75;return m*needMul(a)*condMul(i)*expMul(a);}
+ if(hasT(a,'ciftci')&&['tarla','bostan','meyve','bag'].includes(k))m*=1.4;if(hasT(a,'balta')&&k==='oduncu')m*=1.4;if(hasT(a,'tasci')&&B[k]&&B[k].near)m*=1.4;if((a.yas||0)>=62)m*=.75;return m*needMul(a)*condMul(i)*expMul(a);}
 function newVillager(){const c=(S.newc||[]).shift(),f=c?(c.f??sexOfName(c.nm)):(S.vid%2);if(S.vid%2!==f)S.vid++;const id=S.vid++;return{j:autoJob(),id,nm:c?c.nm:nameFor(f),tr:c?c.tr:randTraits(),yas:c&&c.yas?c.yas:18+Math.floor(Math.random()*22),es:null};}
 // günlük huy etkileri
 function traitDay(msg){let nese=0,huy=0,food=0,stole=0;for(const a of S.asg||[]){if(hasT(a,'nese'))nese++;if(hasT(a,'huysuz'))huy++;if(hasT(a,'obur'))food--;if(hasT(a,'tutumlu'))food++;if(hasT(a,'hirsiz')&&Math.random()<.25&&S.gold>5){const g=1+Math.floor(Math.random()*3);S.gold-=g;stole+=g;}}
@@ -567,7 +567,7 @@ function armHtml(){const r=S.rq,row=(k,nm,ic,desc)=>{const n=S[k]||0,c=armCost(k
   return'<div class="req"><b>'+ic+' '+nm+' '+n+'/5</b> <small>'+desc+'</small>'+(busy?tr('{0}<button data-rush="r">⚡ Hemen bitir · {1} altın</button>',pbar(1-wleft(r)/r.tot,tr('⏳ Kalan {0} sn',Math.ceil(wleft(r)))),rushCost(wleft(r))):tr('<br><button data-arm="{0}" {1}>Geliştir · {2} · {3} sn{4}</button>',k,w?'disabled':'',Object.entries(c).map(([a,v])=>v+' '+RES[a]).join(', '),armTime(k),w?' ('+w+')':''))+'</div>';};
  return tr('<p><b>⚔️ Geliştirmeler</b> <small>(kışla seviyesi yükseldikçe hızlanır)</small></p>{0}{1}',row('arm',tr('Silahlar'),'🗡️',tr('her seviye vuruş +%10')),row('zrh',tr('Zırh ve kalkan'),'🛡️',tr('her seviye can +%10')));}
 function progBar(x,y,f,label){rect(x-42,y,84,11,'#000a',4);rect(x-40,y+2,80*Math.max(0,Math.min(1,f)),7,'#ffcf4a',3);text(label,x,y-6,14,'#fff3c8');}
-function drawCons(c){const k=c.k,l=wleft(c),f=1-l/c.tot,fld=['tarla','bostan','meyve'].includes(k);g.globalAlpha=.25+.55*f;g.drawImage(sprite(k==='tarla'?'tarla:0':k==='ev'?evKey(0,1):kabK(k,1)),c.x-85,c.y-115,170,150);g.globalAlpha=1;
+function drawCons(c){const k=c.k,l=wleft(c),f=1-l/c.tot,fld=['tarla','bostan','meyve','bag'].includes(k);g.globalAlpha=.25+.55*f;g.drawImage(sprite(k==='tarla'?'tarla:0':k==='ev'?evKey(0,1):kabK(k,1)),c.x-85,c.y-115,170,150);g.globalAlpha=1;
  if(!fld){for(const dx of[-52,52])line(c.x+dx,c.y+20,c.x+dx,c.y-74,4,'#8a6b40');line(c.x-58,c.y-30,c.x+58,c.y-30,3,'#8a6b40');line(c.x-58,c.y-68,c.x+58,c.y-68,3,'#8a6b40');line(c.x-52,c.y+20,c.x+52,c.y-68,2,'#6f5030');}
  const a=Math.abs(Math.sin(time*6+c.x));person(c.x+70,c.y+4,'#8a5a30','#c9a84e',1,0,false,4);line(c.x+62,c.y-6,c.x+54,c.y-24+a*16,3,'#7a5530');rect(c.x+48,c.y-28+a*16,10,6,'#9aa3aa',2);
  if(cam.z>.25)progBar(c.x,c.y-132,f,tr('🏗️ {0} sn',Math.ceil(l)));}
@@ -646,7 +646,7 @@ function plan(w,j,bx){
   if(j.r==='coban')return go(x+Math.sin(t*.25)*30,y,true);return go(x,y,true);}
  if(j.r==='tarla')return go(s.x+Math.sin(t*.22)*46,s.y-18+(Math.floor(t/9)%3)*22,true);
  if(j.r==='bostan')return go(s.x+Math.sin(t*.3)*48,s.y-12+(Math.floor(t/7)%2)*28,true);
- if(j.r==='meyve'){const q=[[-38,14],[30,10],[-6,44]][Math.floor(t/8)%3];return go(s.x+q[0],s.y+q[1],true);}
+ if(j.r==='meyve'||j.r==='bag'){const q=[[-38,14],[30,10],[-6,44]][Math.floor(t/8)%3];return go(s.x+q[0],s.y+q[1],true);}
  if(j.r==='ahir'){const a=Math.floor(t/6)%2;return go(s.x+(a?34:-36),s.y+(a?30:42),true,'kova');}
  if(j.r==='pazar')return go(s.x,s.y+36,true);
  if(j.r==='degirmen'){const u=t%14;return u<8?go(s.x-44,s.y+36,true):go(s.x+6,s.y+36,false,'cuval');}
@@ -675,7 +675,7 @@ const rides=new Map();
 function updateRides(dt){
  for(const e of S.x){const v=VEH[e.k];if(!v)continue;
   let r=rides.get(e.id);if(!r||r.hx!==e.x||r.hy!==e.y){r={hx:e.x,hy:e.y,x:e.x,y:e.y,d:1,t:e.id*1.7,road:null,to:1};rides.set(e.id,r);
-   if(!v.mode){let bd=170;for(const q of S.roads){if(e.k==='tramvay'&&!ykRay(q))continue;const k=segDist(e.x,e.y,q);if(k<bd){bd=k;r.road=q;}}
+   if(!v.mode){let bd=170;for(const q of S.roads){if(e.k==='tramvay'&&typeof ykRay==='function'&&!ykRay(q))continue;const k=segDist(e.x,e.y,q);if(k<bd){bd=k;r.road=q;}}
     if(r.road){const q=r.road,dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],t=Math.max(0,Math.min(1,((e.x-q.a[0])*dx+(e.y-q.a[1])*dy)/(dx*dx+dy*dy||1)));r.x=q.a[0]+dx*t;r.y=q.a[1]+dy*t;}}}
   if(e.brz)continue;/* bozuk: olduğu yerde durur */r.t+=dt;const px=r.x,py=r.y;
   if(dragObj&&dragObj.kind==='x'&&dragObj.id===e.id)continue;
@@ -683,7 +683,7 @@ function updateRides(dt){
   else if(v.mode==='tarla'){r.x=e.x+Math.sin(r.t*v.v/70)*70;r.y=e.y+Math.round(Math.sin(r.t*v.v/140))*10;}
   else if(r.road&&S.roads.includes(r.road)){const q=r.road,end=r.to?q.b:q.a,dx=end[0]-r.x,dy=end[1]-r.y,d=Math.hypot(dx,dy),step_=v.v*ROAD[q.t].fast*dt*(season()===3&&q.t==='toprak'?.7:1);
    if(d<=step_){r.x=end[0];r.y=end[1];
-    const next=S.roads.filter(o=>o!==q&&(e.k!=='tramvay'||ykRay(o))&&[o.a,o.b].some(p=>Math.hypot(p[0]-end[0],p[1]-end[1])<40));
+    const next=S.roads.filter(o=>o!==q&&(e.k!=='tramvay'||typeof ykRay!=='function'||ykRay(o))&&[o.a,o.b].some(p=>Math.hypot(p[0]-end[0],p[1]-end[1])<40));
     if(next.length){const o=next[Math.floor(Math.random()*next.length)];r.road=o;r.to=Math.hypot(o.a[0]-end[0],o.a[1]-end[1])<40?1:0;}else r.to=r.to?0:1;}
    else{r.x+=dx/d*step_;r.y+=dy/d*step_;}}
   else{r.road=null;if(!v.mode||v.mode!=='tarla'){const k=Math.min(1,dt*2);r.x+=(e.x-r.x)*k;r.y+=(e.y-r.y)*k;}}
@@ -867,7 +867,7 @@ const vprice$1=(n)=>{return vprice$0(n)*(1+ttE('trade'));};
 return vprice$1(...arguments);}
 const vpriceTxt=()=>tr('<b>⚖️ Köy pazarı:</b> erzak {0} altın{1}{2}',vprice(season()).toFixed(2),(S.vsat||0)>160?tr(' <small>(pazar doydu: fiyat düştü, birkaç gün satışı azalt)</small>'):'',(S.rv||[]).some(v=>v.food<v.pop*4)?tr(' <small>· aç komşular talebi artırıyor</small>'):'');
 // yıpranma: binalar her gün biraz yıpranır (yağış, kış, deniz tuzu); %50 altında üretim düşer, %25 altında halk üzülür
-const NOWEAR=['tarla','bostan','meyve','sera'];
+const NOWEAR=['tarla','bostan','meyve','bag','sera'];
 const condOf=i=>(S.cond&&S.cond[i]!=null)?S.cond[i]:100;
 const condMul=i=>{const c=condOf(i);return c>=50?1:.5+c/100;};
 function wearNorm(){S.cond??=[];while(S.cond.length<S.b.length)S.cond.push(100);if(S.cond.length>S.b.length)S.cond.length=S.b.length;}
@@ -941,7 +941,7 @@ function natureDay(msg){if(S.diff===null)return;windDay();expDay();if(S.wind.s==
 let CNK='',CNL=[];
 function canals(){const k=S.b.length+'|'+S.p.map(q=>q.join(',')).join(';')+'|'+rsHas('sulama')+rsHas('sebeke')+'|'+GEOK;if(k===CNK)return CNL;CNK=k;CNL=[];
  const src=[...S.b.map((b,i)=>b==='kuyu'||b==='cesme'?slot(i):null).filter(Boolean)];
- if(rsHas('sulama'))S.b.forEach((b,i)=>{if(!['tarla','bostan','meyve'].includes(b))return;const q=slot(i);let best=null,bd=1e9;const tryP=(x,y)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<bd&&zone(x,y)===zone(q.x,q.y)){bd=d;best={x,y};}};
+ if(rsHas('sulama'))S.b.forEach((b,i)=>{if(!['tarla','bostan','meyve','bag'].includes(b))return;const q=slot(i);let best=null,bd=1e9;const tryP=(x,y)=>{const d=Math.hypot(x-q.x,y-q.y);if(d<bd&&zone(x,y)===zone(q.x,q.y)){bd=d;best={x,y};}};
   if(GEOV===3){const n=c3Sahil(q.x,q.y,1);if(n)tryP(n.x,n.y);}else if(q.x<1440)tryP(q.x,cy(q.x)+(q.y>cy(q.x)?40:-40));if(GEOV!==3&&riverOn(q.x,q.y))tryP(riverX(q.y)+(q.x>riverX(q.y)?55:-55),q.y);for(const l of LAKES){const a=Math.atan2(q.y-l.y,q.x-l.x);tryP(l.x+Math.cos(a)*(l.rx+8),l.y+Math.sin(a)*(l.ry+8));}for(const w of src)tryP(w.x,w.y+20);
   if(best&&bd<900)CNL.push({t:'k',a:best,b:{x:q.x,y:q.y}});});
  if(rsHas('sebeke')&&src.length)S.b.forEach((b,i)=>{if(b!=='ev'&&b!=='mezra')return;const q=slot(i);let w=null,bd=1e9;for(const s_ of src){const d=Math.hypot(s_.x-q.x,s_.y-q.y);if(d<bd){bd=d;w=s_;}}if(w&&bd<1200)CNL.push({t:'b',a:{x:w.x,y:w.y+10},b:{x:q.x,y:q.y+30}});});

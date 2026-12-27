@@ -18,7 +18,7 @@ function genGor(a,yas){const z=genZ(a);if(!z)return null;const y=yas??a.yas??25;
 const genKey=(a,yas)=>{const q=genGor(a,yas);return q?'g'+q.ten+q.sac+q.kiv+q.yz+q.kl+Math.round(q.boy*20)+q.ya:'';};
 // etkisi küçük tutulur: en iyiyle en kötü arasında yaklaşık dörtte bir; ortalama 1 olduğu için köyün dengesi değişmez
 const genK=(v,k)=>1+(v-.5)*k,genEn=a=>{const z=genZ(a);return z?genK(z.day,-.4):1;},genHz=a=>{const z=genZ(a);return z?genK(z.hiz,.24):1;};
-const GIS=k=>{const c=typeof KMAP!=='undefined'?KMAP[k]:'';return['tarla','bostan','meyve','degirmen','sera'].includes(k)||c==='tarim'?'toprak':['oduncu','avkamp','ahir','mandira','balikci','liman','toplama'].includes(k)?'doga':['egitim','bilim','saglik','yonetim'].includes(c)||['okul','medrese','saglik'].includes(k)?'bilgi':'el';};
+const GIS=k=>{const c=typeof KMAP!=='undefined'?KMAP[k]:'';return['tarla','bostan','meyve','bag','degirmen','sera'].includes(k)||c==='tarim'?'toprak':['oduncu','avkamp','ahir','mandira','balikci','liman','toplama'].includes(k)?'doga':['egitim','bilim','saglik','yonetim'].includes(c)||['okul','medrese','saglik'].includes(k)?'bilgi':'el';};
 {const o=workMul;workMul=function(i){const a=(S.asg||[]).find(q=>q.j==='b'+i),z=genZ(a);return o.apply(this,arguments)*(z?genK(z[GIS(S.b[i])],.3):1);};
  const n=newVillager;newVillager=function(){const c=(S.newc||[])[0],a=n.apply(this,arguments);a.g=c&&genVar(c.g)?c.g:genYeni();if(c&&c.ab)a.ab=c.ab;return a;};
  const l=civLine;civLine=function(a){return l.apply(this,arguments)+genHtml(a);};}
