@@ -66,7 +66,8 @@ function alongPts(P,f){let L=0;const seg=[];for(let k=1;k<P.length;k++){const d=
 // yoldaki elçiler: çizim için konum
 function envoys(){const now=gt(),out=[];for(const e of S.env||[]){const P=roadPts(e.i);if(!P)continue;const f=(now-e.t0)/ENVT_();if(f<0||f>2)continue;
  // giden elçi: köyden komşuya (0..1) sonra geri (1..2); gelen elçi: komşudan köye (0..1)
- let g=e.dir==='out'?(f<1?f:2-f):1-Math.min(1,f);const q=alongPts(P,g),back=e.dir==='out'?f>=1:true;out.push({x:q.x,y:q.y,d:(back?-1:1)*(q.dx>=0?1:-1)});}return out;}
+ let g=e.dir==='out'?(f<1?f:2-f):1-Math.min(1,f);const q=alongPts(P,g),back=e.dir==='out'?f>=1:true;let yk=null;if(e.amt&&e.dir==='out'){/* yardım yükü: arkadan gelen yüklü eşek, dönüşte boş */let L=0;for(let k=1;k<P.length;k++)L+=Math.hypot(P[k].x-P[k-1].x,P[k].y-P[k-1].y);const a=alongPts(P,Math.max(0,Math.min(1,g+(back?1:-1)*74/Math.max(200,L))));yk={x:a.x,y:a.y,dolu:!back,k:e.k};}
+ out.push({x:q.x,y:q.y,d:(back?-1:1)*(q.dx>=0?1:-1),id:e.id,yk});}return out;}
 function sendEnvoy(i,k){if(battle||S.taken.includes(i))return;if(!reach(i)){say(tr('Denizaşırı halka ulaşmak için gemi gerekir'));return;}if((S.env||[]).some(e=>e.i===i&&e.dir==='out')){say(tr('Elçin zaten yolda'));return;}
  if(k==='hediye'){if(S.gold<20){say(tr('20 altın gerekiyor'));return;}S.gold-=20;}
  let amt;if(k==='erzakG'||k==='sifaG'){const v=S.rv[i];if(yrSon(v)||!yrDar(v))return;amt=k==='erzakG'?yrErzak(v):yrIlac(v);if(k==='erzakG'){if(S.food<amt){say(tr('{0} erzak gerekiyor',amt));return;}S.food-=amt;}else{if(!v.sl||!hekimVar()){say(tr('Köyünde şifacı yok'));return;}if(S.gold<amt){say(tr('{0} altın gerekiyor',amt));return;}S.gold-=amt;}}
