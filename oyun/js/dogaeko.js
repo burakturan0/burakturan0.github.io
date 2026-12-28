@@ -21,7 +21,7 @@ function dekOrt(){if(DEK.g===S.day&&DEK.s===S)return DEK.f;const y=S.doga.y[0],L
 // ---- oyuncunun ahırı ----
 {const o=dogaVerim;dogaVerim=function(k){if(k!=='sut'||!dogaVar())return o(k);const y=S.doga.y[0];return(1-.45*dekE(y.ot,.5))*(S.doga.dn?.9:1);};}
 // ---- avcılar: sürüden getirdikleri etin yanında yöredeki karaca, tavşan ve su kuşlarından et ve deri ----
-const DEAV={karaca:4,tavsan:1.6,yordek:1.8,ykaz:2.4},dekAvci=()=>(S.asg||[]).filter(a=>a.j==='f:av').length;
+const DEAV={karaca:4,tavsan:1.6,yordek:1.8,ykaz:2.4},dekAvci=()=>(S.asg||[]).filter(a=>a.j==='f:av'&&!a.hs).length;
 function dekAv(){const D_=S.doga,n=dekAvci();let et=0,de=0;if(n&&!(D_.yas&&season()===0)){const L=D_.y.filter(y=>!y.kor&&Math.hypot(y.x-HOME.x,y.y-HOME.y)<2400).map(y=>{let v=0;for(const k in DEAV){const p=dgP(y,k);if(p&&p[0]>1.2)v+=p[0]/dgKap(y,k)*DEAV[k];}return[y,v];}).filter(q=>q[1]>0).sort((a,b)=>b[1]-a[1]);for(let i=0;i<n&&L.length;i++){const y=L[i%Math.min(3,L.length)][0],T_=Object.keys(DEAV).filter(k=>dgP(y,k)&&dgP(y,k)[0]>1.2),k=T_[ri(T_.length)];if(!k)continue;const p=dgP(y,k),dol=Math.min(1,p[0]/dgKap(y,k)),s=.2+.6*dol;if(Math.random()>s)continue;const m=k==='karaca'?.35:.6;p[0]=dgF(Math.max(0,p[0]-m));et+=DEAV[k]*m*1.6;de+=k==='karaca'||k==='tavsan'?.12:.03;}}
  et=Math.round(et);if(et)addFood('et',et);D_.dr=+((D_.dr||0)+de).toFixed(2);let d=0;if(D_.dr>=1&&(!cag()||S.don>=2)){d=Math.floor(D_.dr);D_.dr=+(D_.dr-d).toFixed(2);S.mal??={};S.mal.deri=(S.mal.deri||0)+d;}D_.avg=[et,d];}
 // toprak kuruyunca ve suya doyunca haber verir; hasada etkisi js/ekonomi.js nemMul

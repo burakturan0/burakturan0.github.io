@@ -134,11 +134,11 @@ const unit$1=(side,type,x,y,id)=>{const a=unit$0(side,type,x,y,id);
  if(!side){if(type==='avci'&&kOk())a.dmg*=1.2;if(type==='atli'){const q=.8+.2*srOrtIyi('at','guc',5);a.hp*=q;a.max*=q;}if(type==='atli'&&kTav()){a.hp*=1.2;a.max*=1.2;}if(count('hisar')&&type!=='kule'){a.hp*=1.1;a.max*=1.1;}}
  else if(battle_&&battle_.rival!==undefined&&kKus()){a.hp*=.85;a.max*=.85;}return a;};
 const unit$2=(side,type,x,y,id)=>{const a=unit$1(side,type,x,y,id);if(side||!S)return a;
-  const mk=cag()&&GUARDS.concat(['muhtar']).includes(type)?(rsHas('tunc')?1.12:1)*(rsHas('demirN')?1.12:1):1,ak=(1+.05*Math.min(5,profN('asker')))*mk,ck=1+.08*Math.min(3,profN('komutan'));let sk=1;if(type in SHIPS)sk=1+.15*(S.shipLv||0)+(rsHas('denizcilik')?.1:0)+.1*Math.min(3,profN('denizci'));
+  const mk=cag()&&GUARDS.concat(['muhtar']).includes(type)?(rsHas('tunc')?1.12:1)*(rsHas('demirN')?1.12:1):1,ak=(1+.05*Math.min(5,isN('asker')))*mk,ck=1+.08*Math.min(3,isN('komutan'));let sk=1;if(type in SHIPS)sk=1+.15*(S.shipLv||0)+(rsHas('denizcilik')?.1:0)+.1*Math.min(3,isN('denizci'));
   a.dmg*=ak*ck*sk;a.hp*=ck*sk;a.max*=ck*sk;return a;};
 const unit$3=(side,type,x,y,id)=>{const a=unit$2(side,type,x,y,id);a.st=100;a.sx=x;a.sy=y;
  if(!ROUTE.includes(type))a.mor=999;else if(!side){const e=id?S.x.find(q=>q.id===id):null,vet=e&&e.vet||0;a.vet=vet;if(vet>=3){a.dmg*=1.15;a.hp*=1.1;a.max*=1.1;}
-  a.mor=Math.min(100,55+S.happy*.2+Math.min(15,profN('komutan')*5)+Math.min(12,vet*4)+(profN('asker')?5:0));}
+  a.mor=Math.min(100,55+S.happy*.2+Math.min(15,isN('komutan')*5)+Math.min(12,vet*4)+(isN('asker')?5:0));}
  else{const rv=battle_&&battle_.rival!=null&&S.rv?S.rv[battle_.rival]:null;a.mor=rv?60+(rv.happy||50)*.15:type==='reis'?80:55;}
  a.mor0=a.mor;return a;};
 return unit$3(...arguments);}
@@ -664,7 +664,7 @@ function wildDay(msg){S.wild??=[];const now=season();
   w.h=Math.min(100,w.h+(w.t==='domuz'?6:9)+(now===3?10:now===2?4:0));
   const prey=S.wild.find(q=>q.t==='geyik'&&q.n>=1&&Math.hypot(q.x-w.x,q.y-w.y)<1000);if(prey&&w.t!=='domuz'&&Math.random()<.5){prey.n-=.6;w.h=Math.max(0,w.h-18);}}
  // avcı köylüler
- let meat=0;for(const a of S.asg||[]){if(a.j!=='f:av')continue;const gm=nearestGame(HOME);if(!gm)continue;const m=hasT(a,'caliskan')?1.3:hasT(a,'tembel')?.7:1;gm.n=Math.max(0,gm.n-.35);meat+=Math.round((gm.t==='domuz'?5:4)*m);}
+ let meat=0;for(const a of S.asg||[]){if(a.j!=='f:av'||a.hs)continue;const gm=nearestGame(HOME);if(!gm)continue;const m=hasT(a,'caliskan')?1.3:hasT(a,'tembel')?.7:1;gm.n=Math.max(0,gm.n-.35);meat+=Math.round((gm.t==='domuz'?5:4)*m);}
  if(meat){S.food+=meat;if(Math.random()<.3)msg.push(tr('🏹 Avcılar {0} erzaklık av getirdi.',meat));}
  // aç yırtıcı köye iner
  if(S.over)return;
@@ -899,7 +899,7 @@ const rsGate=k=>cag()&&(WHEEL(k)&&!rsHas('tekerlek')?'tekerlek':(k==='bakirocak'
 const rsHas=id=>!!(S&&S.rs&&S.rs.done.includes(id));
 const rsTxt=id=>RS[id][1]+' '+RS[id][0];
 function rsPts(){// 1 eklenti bu fonksiyonda birleşti
-const rsPts$0=()=>{let p=1;for(const a of S.asg||[]){const L=plv(a);if(a.j==='f:katip')p+=L;else if(a.j==='f:bilim')p+=3*L;else if(a.j==='f:teknoloji')p+=2*L;else if(a.j==='f:yazilim')p+=1;}
+const rsPts$0=()=>{let p=1;for(const a of S.asg||[]){if(a.hs)continue;/* hasta araştırmaz */const L=plv(a);if(a.j==='f:katip')p+=L;else if(a.j==='f:bilim')p+=3*L;else if(a.j==='f:teknoloji')p+=2*L;else if(a.j==='f:yazilim')p+=1;}
  return p+2*count('medrese')+count('okul')+(rsHas('bilimN')?1:0);};
 const rsPts$1=()=>{return rsPts$0()+Math.floor(S.pop/15)+Math.floor(ttE('rs'))+S.b.reduce((n,k,i)=>n+(k==='arastirma'?Math.round(2*mult(lvOf(i))*modMul(i)):0),0);};
 return rsPts$1(...arguments);}
@@ -935,7 +935,8 @@ const PINFO={topla:[tr('+1 odun/gün'),''],balik:[tr('balık tutar (balık türl
  polis:[tr('hırsızlığı önler, +mutluluk'),''],itfaiye:[tr('yangın ve afet zararı azalır'),''],denizci:[tr('gemi gücü +%10, +1 ticaret'),tr('liman (yoksa balığa çıkar)')],asker:[tr('birlik vuruşu +%5'),''],komutan:[tr('birlik canı ve gücü +%8'),''],
  bilim:[tr('+3 araştırma, +8 puan'),''],teknoloji:[tr('+8 altın, +2 araştırma'),''],pilot:[tr('uçak başına bir pilot'),tr('havaalanı')]};
 function pneedWhy(r){if(r==='kasap'&&!count('ahir')&&!count('buyukahir')&&!count('barinak'))return tr('ahır yok');if(r==='marangoz'&&S.wood<2)return tr('odun yok');if(r==='bakkal'&&!count('pazar'))return tr('pazar yok');if(r==='terzi'&&S.gold<1)return tr('kumaş alacak altın yok');if(r==='pilot'&&!count('havaalani'))return tr('havaalanı yok');if(r==='tamirci'&&!S.x.some(e=>VEH[e.k]))return tr('araç yok');return'';}
-const profN=r=>(S.asg||[]).filter(a=>a.j==='f:'+r).length,profLv=r=>(S.asg||[]).filter(a=>a.j==='f:'+r).reduce((n,a)=>n+plv(a),0);
+// işinin başında olanlar: hasta yatan sayılmaz (ekrandaki kişi sayıları için profN)
+const isN=r=>(S.asg||[]).filter(a=>a.j==='f:'+r&&!a.hs).length,profN=r=>(S.asg||[]).filter(a=>a.j==='f:'+r).length,profLv=r=>(S.asg||[]).filter(a=>a.j==='f:'+r&&!a.hs).reduce((n,a)=>n+plv(a),0);
 function profDay(msg){let gold=0,food=0,hap=0,xp=0;const LM=[0,1,1.3,1.6];
  for(const a of S.asg||[]){if(a.j[0]!=='f')continue;if(a.pj!==a.j){a.pj=a.j;a.px=0;}const was=plv(a);a.px=(a.px||0)+1;if(plv(a)>was&&Math.random()<.5)msg.push(tr('🎓 {0} artık {1} {2}.',vName(a.id),PLV[plv(a)-1].toLocaleLowerCase('tr-TR'),ROLES[a.j.slice(2)][0].toLocaleLowerCase('tr-TR')));
   const r=a.j.slice(2),L=plv(a),m=LM[L];if(pneedWhy(r))continue;
@@ -949,7 +950,7 @@ const FISH={sazan:[tr('Sazan'),['gol','cay','nehir'],1,3],alabalik:[tr('Alabalı
 const GEAR=[tr('Olta'),tr('Ağ'),tr('Kayık'),tr('Motorlu tekne')];
 const fishLv=()=>1+(rsHas('balik1')?1:0)+(rsHas('balik2')?1:0)+(rsHas('balik3')?1:0);
 function fishWaters(){const w=new Set();for(const q of fishSpots())if(Math.hypot(q.x-HOME.x,q.y-HOME.y)<3200||q.k==='deniz')w.add(q.k);if(!w.size)w.add('cay');return[...w];}
-function fishers(){return(S.asg||[]).filter(a=>a.j==='f:balik'||a.j==='f:denizci'&&!count('liman')).length+nx('balikci');}
+function fishers(){return(S.asg||[]).filter(a=>!a.hs&&(a.j==='f:balik'||a.j==='f:denizci'&&!count('liman'))).length+nx('balikci');}
 function fishDay(msg){const n=fishers();if(!n)return;const L=fishLv(),W=fishWaters(),pool=Object.keys(FISH).filter(k=>FISH[k][2]<=L&&FISH[k][1].some(x=>W.includes(x)));if(!pool.length)return;
  const per=1+(L>=2?1:0)+(L>=4?1:0);let got=0,rare=null;const tot=()=>Object.values(S.fsh).reduce((a,b)=>a+b,0);
  for(let i=0;i<Math.round(n*per*(S.wx==='sis'?.7:1)*fishMul())&&tot()<fishCap();i++){const w=pool.map(k=>1/FISH[k][2]**1.3),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s,k=pool[0];for(let j=0;j<pool.length;j++){r-=w[j];if(r<=0){k=pool[j];break;}}
@@ -976,8 +977,8 @@ Object.assign(B,{karaus:{n:tr('Kara üssü'),d:tr('Asker talim alanı ve tank ga
 CAT.savas.push('karaus','havaalani','hsav','denizus');Object.assign(ONE,{karaus:1,havaalani:1,hsav:2,denizus:1});
 Object.assign(ERA_OF,{karaus:3,havaalani:4,hsav:4,denizus:3});Object.assign(AGE_OF,{karaus:7,havaalani:8,hsav:8,denizus:6});
 Object.assign(STATS,{tank:[420,34,230,58,1.15],ucak:[200,28,210,175,.8],hsv:[300,24,330,0,.85],siper:[480,18,240,0,1]});
-const MILU={tank:{n:tr('Tank'),e:'🛡',cost:{gold:120,maden:30},b:'karaus',rs:'zirh',t:30,cap:()=>3*sumF('karaus')},ucak:{n:tr('Savaş uçağı'),e:'✈️',cost:{gold:200,maden:20},b:'havaalani',rs:'havacilik',t:40,cap:()=>Math.min(3*sumF('havaalani'),profN('pilot'))}};
-function milWhy(k){const u=MILU[k];if(!rsHas(u.rs))return tr('🔬 {0} araştırması',RS[u.rs][0]);if(!count(u.b))return tr('Önce {0} kur',B[u.b].n.toLocaleLowerCase('tr-TR'));if(k==='ucak'&&!profN('pilot'))return tr('Pilot yok (👷 Görevler)');
+const MILU={tank:{n:tr('Tank'),e:'🛡',cost:{gold:120,maden:30},b:'karaus',rs:'zirh',t:30,cap:()=>3*sumF('karaus')},ucak:{n:tr('Savaş uçağı'),e:'✈️',cost:{gold:200,maden:20},b:'havaalani',rs:'havacilik',t:40,cap:()=>Math.min(3*sumF('havaalani'),isN('pilot'))}};
+function milWhy(k){const u=MILU[k];if(!rsHas(u.rs))return tr('🔬 {0} araştırması',RS[u.rs][0]);if(!count(u.b))return tr('Önce {0} kur',B[u.b].n.toLocaleLowerCase('tr-TR'));if(k==='ucak'&&!isN('pilot'))return tr('Pilot yok (👷 Görevler)');
  if((S.mil[k]||0)+(S.mil.q||[]).filter(q=>q.k===k).length>=u.cap())return tr('Yer yok ({0})',u.cap());if((S.mil.q||[]).length>=4)return tr('Sıra dolu');for(const[r,v]of Object.entries(u.cost))if((S[r]||0)<v)return tr('{0} yetmiyor',RES[r]);return'';}
 function milBuild(k){const w=milWhy(k);if(w){say(w);return;}for(const[r,v]of Object.entries(MILU[k].cost))S[r]-=v;S.mil.q.push({k,tot:MILU[k].t,end:S.mil.q.length?null:gt()+MILU[k].t});S.news=tr('{0} {1} üretime alındı.',MILU[k].e,MILU[k].n);sfx('place');save();render();}
 function milTick(){const q=S.mil&&S.mil.q&&S.mil.q[0];if(!q)return;if(q.end==null)q.end=gt()+q.tot;if(gt()>=q.end){S.mil.q.shift();S.mil[q.k]=(S.mil[q.k]||0)+1;if(S.mil.q[0])S.mil.q[0].end=gt()+S.mil.q[0].tot;S.news=tr('{0} {1} hazır.',MILU[q.k].e,MILU[q.k].n);addXp(8);save();render();}}
@@ -1043,7 +1044,7 @@ function eventDay(msg){if(S.dec!==null||battle||S.diff===null)return;const c=cal
   if(rank===1){S.gold+=60+10*level();S.happy=Math.min(100,S.happy+10);msg.push(tr('🏆 Köyler yarışması: köyün birinci oldu! +{0} altın, halk gururlu.',60+10*level()));}
   else{const w=L[0][0];relAdd(w,-3);msg.push(tr('🏆 Köyler yarışmasında {0} birinci oldu; köyün {1}. sırada. Gelecek yıl daha çok nüfus ve dolu ambar!',rname(w),rank));}}
  if(S.day<25||Math.random()>(grc()?.022:.015))return;
- const r=Math.random(),pol=profN('itfaiye');
+ const r=Math.random(),pol=isN('itfaiye');
  if(r<.25){S.dec=DFEST.deprem;msg.push(tr('🌋 Deprem!'));}
  else if(r<.45&&(GEOV===3?c3Yak(HOME.x,HOME.y,700):HOME.x<1600&&Math.abs(HOME.y-cy(Math.min(HOME.x,1400)))<900)){if(pol&&Math.random()<.5)msg.push(tr('🚒 Tulumbacılar çayın taşmasını erken fark etti, sel zararsız geçti.'));else{S.dec=DFEST.sel;msg.push(tr('🌊 Sel!'));}}
  else if(r<.7&&season()===1){if(pol){S.wood=Math.max(0,S.wood-5);msg.push(tr('🚒 Orman yangını çıktı, itfaiyeciler hemen söndürdü.'));}else{S.dec=DFEST.yangin;msg.push(tr('🔥 Orman yangını!'));}}
@@ -1052,7 +1053,7 @@ function eventDay(msg){if(S.dec!==null||battle||S.diff===null)return;const c=cal
 // --- adalardan gelen vergi, günlük döngü ---
 function devDay(msg){civDay(msg);geoDay(msg);natureDay(msg);rsDay(msg);if(cag()&&rsHas('dokuma')&&season()===3)S.happy+=1;profDay(msg);fishDay(msg);eventDay(msg);
  if(S.isl.won.length){const g=S.isl.won.reduce((n,i)=>n+4+i*2,0);S.gold+=g;}
- if(profN('polis')&&Math.random()<.1)msg.push(tr('👮 Bekçiler gece sokaklarda devriye geziyor; köy huzurlu.'));
+ if(isN('polis')&&Math.random()<.1)msg.push(tr('👮 Bekçiler gece sokaklarda devriye geziyor; köy huzurlu.'));
  S.happy=Math.max(0,Math.min(100,S.happy));}
 // tank, uçak, batarya ve siper: 2B çizim
 const MILT=['tank','ucak','hsv','siper'];
@@ -1094,7 +1095,7 @@ Object.assign(RS,{sulama:[tr('Sulama kanalları'),'💧',2,18,25,[],tr('Kuraklı
 const ROUTE=['korucu','avci','atli','haydut','reis','okcu','asker','kangal','muhtar'];
 const isRanged=a=>a.range>=120&&a.type!=='kule';
 function healRate(){// 1 eklenti bu fonksiyonda birleşti
-const healRate$0=()=>{return Math.min(.8,.4+(count('saglik')?.15:0)+(profN('sifaci')?.1:0)+(rsHas('kanal')?.05:0)+(count('hisar')?.05:0));};
+const healRate$0=()=>{return Math.min(.8,.4+(count('saglik')?.15:0)+(isN('sifaci')?.1:0)+(rsHas('kanal')?.05:0)+(count('hisar')?.05:0));};
 const healRate$1=()=>{return Math.min(.85,healRate$0()+ttE('heal'));};
 return healRate$1(...arguments);}
 function warWx(){const n=typeof darkness==='function'&&darkness()>.55,w=S.wx;return{rng:(w==='yagmur'?.8:w==='sis'?.7:w==='firtina'?.75:1)*(n?.75:1)*(windS()===2?.9:1),all:w==='kar'||w==='tipi'?.9:1,night:n};}
@@ -1119,7 +1120,7 @@ function retreat(){if(!battle||battle.kind==='sea')return;battle.retreat=1;say(t
 // sefer erzağı ve kış seferi
 function supplyCost(i){const r=RPOS[i],d=r?Math.hypot(r.x-HOME.x,r.y-HOME.y):1500;return Math.ceil((S.guards+1)*2*Math.max(1,d/1500)*(season()===3?1.5:1));}
 function warFactors(i){const X=warWx(),f=[],c=supplyCost(i);f.push(tr('🍞 Sefer erzağı: {0}{1}',c,S.food<c?tr(' <b style="color:#b02a12">(yetmiyor: moral düşer)</b>'):''));if(season()===3)f.push(tr('❄️ Kış seferi: soğuk askeri yıpratır'));if(X.rng<1)f.push(tr('{0}: okçular zayıf',X.night?tr('🌙 Gece'):tr('🌧 Hava')));
- const vets=S.x.filter(e=>(e.vet||0)>=3).length;if(vets)f.push(tr('🎖 {0} kıdemli asker',vets));if(profN('komutan'))f.push(tr('⭐ Komutan morali yükseltir'));f.push(tr('🩹 Yaralıların %{0}’i iyileşir',Math.round(healRate()*100)));return'<small>'+f.join(' · ')+'</small><br>';}
+ const vets=S.x.filter(e=>(e.vet||0)>=3).length;if(vets)f.push(tr('🎖 {0} kıdemli asker',vets));if(isN('komutan'))f.push(tr('⭐ Komutan morali yükseltir'));f.push(tr('🩹 Yaralıların %{0}’i iyileşir',Math.round(healRate()*100)));return'<small>'+f.join(' · ')+'</small><br>';}
 for(const l of TTL.split('\n')){const p=l.trim().split(' '),id=p[0],cat=p[1],age=+p[2],eff={};for(const kv of p[p.length-1].split(',')){const[a,b]=kv.split(':');eff[a]=+b;}
  const rest=p.slice(3,-1);let pre=[];while(rest.length&&(rest[rest.length-1]==='-'||TT[rest[rest.length-1]])){const q=rest.pop();if(q!=='-')pre.unshift(q);}
  TT[id]={cat,age,eff};TTCAT[id]=cat;RS[id]=[tr(rest.join(' ')),(TTC.find(c=>c[0]===cat)||[])[1],age,Math.round(4+5*age+(pre.length>1?3:0)),Math.round(4+9*age),pre,'',age>8?'cag':undefined];}

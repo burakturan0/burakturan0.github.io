@@ -28,12 +28,14 @@ function yedekDon(k,t){const y=yedekler(k).find(q=>q.t===t);if(!y)return;let s;t
  const c=menuClick;menuClick=function(d){const x=d&&d.m||'';if(/^ydk:\d/.test(x)||x==='hata'||x==='kayit'&&/^ydk/.test(menuStep||'')||x==='ayar'&&menuStep==='hata'){menuStep=x;renderMenu();return;}if(/^ydn:/.test(x)){const[,k,t]=x.split(':');yedekDon(+k,+t);return;}if(x==='hatas'){HATA.L=[];localStorage.removeItem('muhtarHata');renderMenu();return;}if(x==='hatak'){const p=navigator.clipboard&&navigator.clipboard.writeText(hataMetin());(p||Promise.reject()).then(()=>say(tr('Kopyalandı.')),()=>say(tr('Kopyalanamadı.')));return;}return c.apply(this,arguments);};}
 
 // ================= SAĞLIK: tek tek hastalanma, bulaşma, tedavi =================
-const hastalar=()=>(S.asg||[]).filter(a=>a.hs),hekimVar=()=>count('saglik')||(S.asg||[]).some(a=>a.j==='f:sifaci');
+const hastalar=()=>(S.asg||[]).filter(a=>a.hs),hekimVar=()=>count('saglik')||(S.asg||[]).some(a=>a.j==='f:sifaci'&&!a.hs);
+const rolVar=r=>typeof FREEJ==='undefined'||!FREEJ.length||FREEJ.includes(r);
 const HASTA=[tr('soğuk algınlığı'),tr('ateşli hastalık'),tr('karın ağrısı'),tr('iş yaralanması')];
 function saglikGun(msg){const A=S.asg,hk=hekimVar(),q=season()===3?2:1,sg=typeof ttE==='function'?Math.min(.5,(ttE('heal')||0)*.5):0;if(S.day<12)return;const ev=homeMap(),hev=new Set(hastalar().map(a=>ev.get(a.id)).filter(i=>i>=0));
  for(const a of A.slice()){if(a.hs){const g=S.day-a.hb;if(S.day>=a.hs){a.hs=0;a.hba=S.day+25;/* bir süre bağışık */if(Math.random()<.35)msg.push(tr('💚 {0} iyileşti, işine döndü.',a.nm));}else if(!hk&&g>=5&&A.length>5&&Math.random()<(a.yas>=60?.035:.012)){civDie(a,msg);}continue;}
   if(a.hba>S.day)continue;let p=.0035*q*(a.tok<40?1.7:1)*(a.enr<30?1.4:1)*(a.yas>=60?1.8:1)*(1-sg);if(hev.has(ev.get(a.id)))p+=.03;if(S.pop+(S.kids||[]).length>suCap())p*=1.6;if(Math.random()<p){a.hb=S.day;a.ht=a.enr<30?3:q>1?0:Math.floor(Math.random()*3);a.hs=S.day+(hk?3:7);if(hastalar().length===1||Math.random()<.4)msg.push(tr('🤒 {0} hastalandı ({1}){2}',a.nm,HASTA[a.ht],hk?tr('; tedavi görüyor.'):tr('. Şifacı ya da sağlık ocağı olsa çabuk iyileşirdi.')));}}
- const n=hastalar().length;if(n>=4&&n>A.length*.2){S.happy-=2;if(Math.random()<.5)msg.push(tr('🤒 Köyde {0} hasta var; iş yavaşladı.',n));}}
+ const n=hastalar().length;if(!hk&&n>=3&&n>A.length*.12&&S.day-(S.hsu||0)>30&&rolVar('sifaci')){/* çare önerisi */S.hsu=S.day;msg.push(tr('🤒 {0} kişi hasta yatıyor, işleri duruyor. Birini Şifacı yap ya da sağlık ocağı kur: hastalık yarı süre sürer.',n));}
+ if(n>=4&&n>A.length*.2){S.happy-=2;if(Math.random()<.5)msg.push(tr('🤒 Köyde {0} hasta var; iş yavaşladı.',n));}}
 // ================= OKUL: 7-14 yaş okula gider; okul görmüş yetişkin %10 daha verimli =================
 const okulIx=()=>S.b.findIndex(k=>k==='okul'||k==='medrese'||typeof KMAP!=='undefined'&&KMAP[k]==='egitim'),okulYeri=()=>{const i=okulIx();return i>=0?slot(i):null;};
 // ================= ÜCRET ve GREV =================

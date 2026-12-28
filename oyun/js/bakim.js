@@ -2,7 +2,7 @@
 // S.x öğesinde: e.dr = durum 0–100 (yoksa 100), e.brz = 1 bozuk. Eski kayıtta alanlar yoktur: taşıt sağlam sayılır.
 // Kervanda: c.bk = bu seferde bozulacağı yol noktası (0: bozulmaz), c.arz = 1 yolda onarılıyor.
 const BKM=['traktor','romork','patpat','motor','kamyonet','bicer','mtraktor','drone','earaba','tramvay'],bkMot=k=>BKM.includes(k),bkAc=()=>!!S&&!S.cevrim;
-const bkL=()=>S.x.filter(e=>VEH[e.k]),bkDr=e=>e.dr===undefined?100:e.dr,bkUsta=()=>(S.asg||[]).filter(a=>a.j==='f:tamirci').length;
+const bkL=()=>S.x.filter(e=>VEH[e.k]),bkDr=e=>e.dr===undefined?100:e.dr,bkUsta=()=>(S.asg||[]).filter(a=>a.j==='f:tamirci'&&!a.hs).length;
 // üretim: yarısına kadar tam, altında azalır; bozuk taşıt hiçbir şey yapmaz
 let bkKat=e=>!bkAc()?1:e.brz?0:bkDr(e)>=50?1:.5+bkDr(e)/100;
 const bkBedel=(e,y)=>{const c=VEH[e.k].cost,f=(100-bkDr(e))/100*(e.brz?1.25:1)*(y||1);return{wood:Math.ceil(f*(1+(c.wood||0)*.35)),gold:Math.ceil(f*(1+(c.gold||0)*(bkMot(e.k)?.22:.15)))};};
@@ -14,7 +14,7 @@ function bkGun(m){if(!bkAc())return;const L=bkL();if(!L.length)return;
  for(const e of L)if(!e.brz){e.dr=+Math.max(0,bkDr(e)-bkAsin(e)).toFixed(2);if(e.dr<45&&Math.random()<(45-e.dr)/45*.16)bkBoz(e,m);}
  /* ustalar en kötüden başlar: tamirci her taşıta, zanaatkâr ve marangoz yalnız tahta taşıta bakar */
  const on=(g,ok)=>{for(const e of L.filter(e=>ok(e)&&bkDr(e)<92).sort((a,b)=>(b.brz|0)-(a.brz|0)||bkDr(a)-bkDr(b))){if(g<=0)break;const d=Math.min(g,100-bkDr(e));e.dr=+(bkDr(e)+d).toFixed(2);g-=d;if(e.brz&&e.dr>=60){delete e.brz;m.push(tr('🔧 Ustalar {0} aracını onardı.',VEH[e.k].n));}}};
- const n=j=>(S.asg||[]).filter(a=>a.j==='f:'+j).length;on(bkUsta()*9,()=>true);on(n('zanaat')*1.5+n('marangoz')*2,e=>!bkMot(e.k));}
+ const n=j=>(S.asg||[]).filter(a=>a.j==='f:'+j&&!a.hs).length;on(bkUsta()*9,()=>true);on(n('zanaat')*1.5+n('marangoz')*2,e=>!bkMot(e.k));}
 {const o=natureDay;natureDay=function(msg){const r=o.apply(this,arguments);try{bkGun(msg);}catch(e){hataYaz(e,'bakim');}return r;};}
 // tamirci bozuk taşıtın başına gider
 const bkHedef=n=>{const L=bkL().filter(e=>e.brz||bkDr(e)<92).sort((a,b)=>(b.brz|0)-(a.brz|0)||bkDr(a)-bkDr(b));return L.length?L[n%L.length]:null;};
