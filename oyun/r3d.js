@@ -1332,7 +1332,7 @@ function eraShow(){const e=(S.eraUp||S.donUp)|0;if(e&&!eraPrev&&time>popFrom&&S=
 
 // insanlara can: yürürken kollar bacaklara ters sallanır, durunca nefes alır; alet tutanın sağ kolu aletle birlikte kalkar
 
-function animalModel(t,v,eski){const t0=t;t={48:2,46:24,47:25}[t]??t;/* horoz, kunduz, sansar: görsel model yüklenene dek tavuk, porsuk, samur */if(!eski&&typeof g3Hayvan==='function'){const g=g3Hayvan(t0,()=>KIT.animal(t,v));if(g){g.scale.setScalar(t===30?1.5:.9);return g;}}const m=KIT.animal(t,v);m.scale.setScalar(t===30?1.5:.9);m.userData.tur=t;return m;}
+function animalModel(t,v,eski){const t0=t;t=(typeof HYED!=='undefined'?HYED[t]:undefined)??t;/* horoz, kunduz, sansar: görsel model yüklenene dek tavuk, porsuk, samur */if(!eski&&typeof g3Hayvan==='function'){const g=g3Hayvan(t0,()=>KIT.animal(t,v));if(g){g.scale.setScalar(t===30?1.5:.9);return g;}}const m=KIT.animal(t,v);m.scale.setScalar(t===30?1.5:.9);m.userData.tur=t;return m;}
 const hayM=(k,v)=>animalModel(k==='keci'?16:ANIMALS[k],KIT.YENI.at?(v|0)%5:undefined);/* 7 numara 2B'de keçi, 3B'de köpektir */
 // her hayvanın küçük bir günü var: gezer, otlar, çevresine bakar, yatar, tavşansa zıplar; tehlikeyi görünce kaçar
 const HAY=new Map(),HHIZ={30:15,31:16,32:42,33:36,34:28,35:18,36:27,37:26,38:18,39:22,40:14,41:40,42:18,20:36,21:32,22:24,23:38,24:14,25:20,2:16,8:14,9:14,11:46,15:26,7:34,12:40,13:20,14:30,1:15,16:19,0:14,3:13,4:14,5:26,6:17},HKUS={2:1,8:1,9:1,10:1};

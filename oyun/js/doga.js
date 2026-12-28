@@ -62,12 +62,19 @@ sansar|Sansar|🐾|m|o d|sincap fare serce|4|.018|0|10|n||100|62|.9|y
 marti|Martı|🐦|k|s g|hamsi les yengec|14|.024|0|16|g||80|64|1.15|u
 fok|Fok|🦭|m|s|levrek hamsi|4|.012|1|25|a||60|26|1.5|w
 balina|Balina|🐋|m|s|hamsi kalamar|2|.006|1|60|g||0|26|5.4|b
-kalamar|Kalamar|🦑|o|s|hamsi|10|.03|1|2|n||0|34|1|b`.split('\n').map(s=>s.split('|'));
+kalamar|Kalamar|🦑|o|s|hamsi|10|.03|1|2|n||0|34|1|b
+fil|Fil|🐘|m|a|ot|6|.008|0 1|60|a||60|38|1|y
+zurafa|Zürafa|🦒|m|a|ot|6|.012|0 1|25|g||120|80|1|y
+zebra|Zebra|🦓|m|a|ot|14|.022|0 1|20|g||130|92|1|y
+suaygiri|Su aygırı|🦛|m|a|ot|5|.011|0 1|40|n||50|34|1|y
+devekusu|Devekuşu|🪶|k|a|ot|8|.02|0 1|40|g||140|100|1|y
+aslan|Aslan|🦁|m|a|zebra|3|.012|0 1|14|a||0|94|1|y
+gergedan|Gergedan|🦏|m|a|ot|4|.01|0 1|40|g||50|44|1|y`.split('\n').map(s=>s.split('|'));
 const DGT={};for(const a of DGR)DGT[a[0]]={k:a[0],ad:a[1],e:a[2],sn:a[3],al:a[4].split(' '),bs:a[5].split(' '),kp:+a[6],r:+a[7],ur:a[8].split(' ').map(Number),om:+a[9],et:a[10],kis:a[11],krk:+a[12],hz:+a[13],boy:+a[14],hr:a[15]};
 // sürüler (nüfusu S.wild'da)
 const DGS={geyik:{e:'🦌',bs:['ot'],krk:150,hz:60,boy:1,hr:'y',et:'g',t:14},domuz:{e:'🐗',bs:['ot'],krk:90,hz:40,boy:.6,hr:'y',et:'n',t:3},kurt:{e:'🐺',bs:['geyik','karaca','tavsan','domuz'],krk:0,hz:64,boy:1,hr:'y',et:'a',t:12},ayi:{e:'🐻',bs:['alabalik','sazan','ot'],krk:0,hz:44,boy:1,hr:'y',et:'g',kis:'u',t:13}};
-const DGN={};{const t=[tr('Tilki'),tr('Karaca'),tr('Tavşan'),tr('Sincap'),tr('Kirpi'),tr('Tarla faresi'),tr('Porsuk'),tr('Vaşak'),tr('Dağ keçisi'),tr('Yarasa'),tr('Su samuru'),tr('Kartal'),tr('Şahin'),tr('Atmaca'),tr('Akbaba'),tr('Baykuş'),tr('Karga'),tr('Güvercin'),tr('Serçe'),tr('Leylek'),tr('Yaban ördeği'),tr('Yaban kazı'),tr('Yılan'),tr('Kertenkele'),tr('Kaplumbağa'),tr('Kurbağa'),tr('Semender'),tr('Alabalık'),tr('Sazan'),tr('Turna balığı'),tr('Levrek'),tr('Hamsi'),tr('Palamut'),tr('Köpek balığı'),tr('Yunus'),tr('Yengeç'),tr('Ahtapot'),tr('Midye'),tr('Yaban arısı'),tr('Kelebek'),tr('Kın kanatlılar'),tr('Çekirge'),tr('Örümcek'),tr('Karınca'),tr('Solucan'),tr('Salyangoz'),tr('Yaban devesi'),tr('Ceylan'),tr('Çöl tilkisi'),tr('Yaban mandası'),tr('Flamingo'),tr('Balıkçıl'),tr('Ren geyiği'),tr('Kutup tilkisi'),tr('Kar baykuşu'),tr('Kunduz'),tr('Sansar'),tr('Martı'),tr('Fok'),tr('Balina'),tr('Kalamar')];DGR.forEach((a,i)=>DGN[a[0]]=t[i]);Object.assign(DGN,{geyik:tr('Geyik'),domuz:tr('Yaban domuzu'),kurt:tr('Kurt'),ayi:tr('Ayı'),ot:tr('bitki'),les:tr('leş')});}
-const DGY={o:['🌲',tr('Orman')],v:['🌾',tr('Ova')],d:['⛰️',tr('Dağ')],g:['🏞️',tr('Göl')],n:['💧',tr('Dere boyu')],s:['🌊',tr('Deniz')],h:['🏡',tr('Köy çevresi')],c:['🏜️',tr('Çöl')],b:['🌿',tr('Bataklık')],t:['❄️',tr('Karlı bölge')]};
+const DGN={};{const t=[tr('Tilki'),tr('Karaca'),tr('Tavşan'),tr('Sincap'),tr('Kirpi'),tr('Tarla faresi'),tr('Porsuk'),tr('Vaşak'),tr('Dağ keçisi'),tr('Yarasa'),tr('Su samuru'),tr('Kartal'),tr('Şahin'),tr('Atmaca'),tr('Akbaba'),tr('Baykuş'),tr('Karga'),tr('Güvercin'),tr('Serçe'),tr('Leylek'),tr('Yaban ördeği'),tr('Yaban kazı'),tr('Yılan'),tr('Kertenkele'),tr('Kaplumbağa'),tr('Kurbağa'),tr('Semender'),tr('Alabalık'),tr('Sazan'),tr('Turna balığı'),tr('Levrek'),tr('Hamsi'),tr('Palamut'),tr('Köpek balığı'),tr('Yunus'),tr('Yengeç'),tr('Ahtapot'),tr('Midye'),tr('Yaban arısı'),tr('Kelebek'),tr('Kın kanatlılar'),tr('Çekirge'),tr('Örümcek'),tr('Karınca'),tr('Solucan'),tr('Salyangoz'),tr('Yaban devesi'),tr('Ceylan'),tr('Çöl tilkisi'),tr('Yaban mandası'),tr('Flamingo'),tr('Balıkçıl'),tr('Ren geyiği'),tr('Kutup tilkisi'),tr('Kar baykuşu'),tr('Kunduz'),tr('Sansar'),tr('Martı'),tr('Fok'),tr('Balina'),tr('Kalamar'),tr('Fil'),tr('Zürafa'),tr('Zebra'),tr('Su aygırı'),tr('Devekuşu'),tr('Aslan'),tr('Gergedan')];DGR.forEach((a,i)=>DGN[a[0]]=t[i]);Object.assign(DGN,{geyik:tr('Geyik'),domuz:tr('Yaban domuzu'),kurt:tr('Kurt'),ayi:tr('Ayı'),ot:tr('bitki'),les:tr('leş')});}
+const DGY={o:['🌲',tr('Orman')],v:['🌾',tr('Ova')],d:['⛰️',tr('Dağ')],g:['🏞️',tr('Göl')],n:['💧',tr('Dere boyu')],s:['🌊',tr('Deniz')],h:['🏡',tr('Köy çevresi')],c:['🏜️',tr('Çöl')],b:['🌿',tr('Bataklık')],t:['❄️',tr('Karlı bölge')],a:['🦁',tr('Savan')]};
 const dogaVar=()=>!!(S&&S.diff!==null&&!S.cevrim&&S.doga&&S.doga.y.length);
 const dgF=v=>Math.round(v*1000)/1000,dgP=(y,k)=>{const p=S.doga.p[y.i];return p&&p[k];},dgKap=(y,k)=>DGT[k].kp*(y.k==='h'&&'tilki tavsan'.includes(k)?.45:1);
 // ---- yöreler: haritanın gerçek ormanı, gölü, dağı, deresi ----
@@ -82,8 +89,10 @@ function dogaKur(){if(!S||S.diff===null||S.cevrim||S.doga)return;geoGen();const 
  S.doga={v:1,y:Y,p:P,yas:0,st:[0,0],ol:[],sg:S.day};dogaBolge();}
 // sonradan eklenen türler eski kayıttaki yörelere bir kez yerleşir; eski türler ve sayıları değişmez
 const DGYENI=['kunduz','sansar','marti','fok','balina','kalamar'];function dogaTur(){const D_=S&&S.doga;if(!D_||D_.tv||S.cevrim)return;D_.tv=1;for(const y of D_.y){const p=D_.p[y.i];if(p)for(const k of DGYENI)if(!p[k]&&DGT[k].al.includes(y.k)){const n=dgKap(y,k)*(.5+Math.random()*.25);p[k]=[dgF(n),0,0,dgF(n)];}}}
+// savan da bir yöredir; yeri seçilince bir kez eklenir
+function dogaSav(){const D_=S&&S.doga;if(!D_||D_.sv||!S.sav||S.cevrim)return;D_.sv=1;const[X,Y,rx,ry]=S.sav,y={i:Math.max(...D_.y.map(q=>q.i))+1,k:'a',x:X,y:Y,r:Math.round(Math.min(rx,ry)*.82),ot:.9,su:1,le:.3,o0:0},p=D_.p[y.i]={};D_.y.push(y);for(const z in DGT)if(DGT[z].al.includes('a')){const n=dgKap(y,z)*(.65+Math.random()*.25);p[z]=[dgF(n),0,0,dgF(n)];}}
 // iklim bölgeleri de birer yöredir (js/bolge.js); bölgeli oyunda bir kez eklenir, eski yöreler ve sayıları değişmez
-const DGBOL={col:'c',bat:'b',kar:'t'};function dogaBolge(){const D_=S&&S.doga;if(!D_||D_.bl||typeof bolKur==='undefined'||!S.bol||S.cevrim||menuStep)return;const L=bolKur();if(!L.length)return;D_.bl=1;for(const b of L){const k=DGBOL[b.t],y={i:Math.max(...D_.y.map(q=>q.i))+1,k,x:Math.round(b.x),y:Math.round(b.y),r:Math.round(Math.min(b.rx,b.ry)*.82),ot:.85,su:1,le:.4,o0:0},p=D_.p[y.i]={};D_.y.push(y);for(const z in DGT)if(DGT[z].al.includes(k)){const n=dgKap(y,z)*(.6+Math.random()*.25);p[z]=[dgF(n),0,0,dgF(n)];}}}
+const DGBOL={col:'c',bat:'b',kar:'t'};function dogaBolge(){const D_=S&&S.doga;if(!D_||D_.bl||typeof bolKur==='undefined'||!S.bol||S.cevrim||menuStep)return;const L=bolKur().filter(b=>DGBOL[b.t]);if(!L.length)return;D_.bl=1;for(const b of L){const k=DGBOL[b.t],y={i:Math.max(...D_.y.map(q=>q.i))+1,k,x:Math.round(b.x),y:Math.round(b.y),r:Math.round(Math.min(b.rx,b.ry)*.82),ot:.85,su:1,le:.4,o0:0},p=D_.p[y.i]={};D_.y.push(y);for(const z in DGT)if(DGT[z].al.includes(k)){const n=dgKap(y,z)*(.6+Math.random()*.25);p[z]=[dgF(n),0,0,dgF(n)];}}}
 function dgAgac(y){let n=0;for(const q of S.res||[])if(q.t==='agac'&&q.g<=0&&Math.hypot(q.x-y.x,q.y-y.y)<y.r+150)n+=q.a;return Math.round(n);}
 // ormanın ayakta kalan payı (kesilince yaşam alanı daralır)
 const dgOrman=y=>y.o0>25?Math.max(.08,Math.min(1.15,dgAgac(y)/y.o0)):1;
@@ -205,10 +214,10 @@ let dgKare_=-1;function dogaKare(){const n=Math.floor(time*1000);if(n===dgKare_|
 // ---- 2B çizim ----
 function doga2B(list){dogaKare();for(const a of DG.L){if(Math.abs(a.x-cam.x)>VW/cam.z/2+40||Math.abs(a.y-cam.y)>VH/cam.z/2+60)continue;const t=dgT(a.k);if(a.sr){const f={geyik:deer,domuz:boar,kurt:wolf,ayi:bear}[a.k];list.push([a.y,()=>f(a.x,a.y,Math.cos(a.h)<0?-1:1,(a.k==='ayi'?1.3:a.k==='geyik'?1.35:1)*(a.yv?.6:1))]);continue;}list.push([a.y+(a.z>20?300:0),()=>{const s=(t.sn==='o'?8:t.sn==='b'?10+t.boy*4:14+t.boy*6)*(a.yv?.65:1)*a.o;g.save();g.translate(a.x,a.y-a.z*.6);if(t.sn==='b'&&t.hr==='b')g.globalAlpha=.6;if(Math.cos(a.h)>0)g.scale(-1,1);g.font=s+'px sans-serif';g.textAlign='center';g.fillText(t.e,0,0);g.restore();}]);}}
 // ================= 3B modeller: hepsi kodla üretilir, aynı türün gövdesi paylaşılır =================
-const DGM=new Map();
+const DGM=new Map(),HYED={46:24,47:25,48:2,49:30,50:37,51:5,52:31,53:32,54:9};/* görsel model yüklenene dek duran eski gövde */
 function dgModel(R,k,yv,av,tur){const{KIT,KK,T,VC}=R,B=KIT.ball,L=KIT.limb,F=KK.KURK,D=KK.PARLAK,TN=KK.TEN,w=(x,h)=>[x>0?.01:3.1416,h],ag=(ad,fn)=>{let g_=DGM.get(ad);if(!g_){const P=KIT.Parts();fn(P);g_=P.geo();g_.userData={shared:1};DGM.set(ad,g_);}const m=new T.Mesh(g_,VC);m.castShadow=m.receiveShadow=true;return m;},gr=new T.Group(),u=gr.userData,koy=m=>(gr.add(m),m);
- const quad={tilki:20,karaca:21,dagkecisi:22,vasak:23,porsuk:24,samuru:25,geyik:14,domuz:39,kurt:12,ayi:13,ceylan:43,coltilki:44,kutuptilki:45,ren:37,manda:3,kunduz:46,sansar:47}[k]??undefined,cs=tur??quad;
- if(quad!==undefined||k==='tavsan'){const tn=k==='tavsan'?11:cs,ye=()=>KIT.animal({46:24,47:25}[tn]??tn,av)/* görsel model yüklenene dek porsuk ve samur gövdesi */,m=typeof g3Hayvan==='function'&&g3Hayvan(tn,ye)||ye();gr.add(m);u.ic=m;u.bas=m.userData.bas;u.yat=m.userData.yat||0;u.ot=m.userData.ot||1;m.scale.setScalar(k==='tavsan'?.8:cs===30?1.5:.92);}
+ const quad={tilki:20,karaca:21,dagkecisi:22,vasak:23,porsuk:24,samuru:25,geyik:14,domuz:39,kurt:12,ayi:13,ceylan:43,coltilki:44,kutuptilki:45,ren:37,manda:3,kunduz:46,sansar:47,fil:49,zurafa:50,zebra:51,suaygiri:52,aslan:53,devekusu:54,gergedan:31}[k]??undefined,cs=tur??quad;
+ if(quad!==undefined||k==='tavsan'){const tn=k==='tavsan'?11:cs,ye=()=>KIT.animal(HYED[tn]??tn,av)/* görsel model yüklenene dek porsuk ve samur gövdesi */,m=typeof g3Hayvan==='function'&&g3Hayvan(tn,ye)||ye();gr.add(m);u.ic=m;u.bas=m.userData.bas;u.yat=m.userData.yat||0;u.ot=m.userData.ot||1;m.scale.setScalar(k==='tavsan'?.8:cs===30?1.5:.92);}
  else if(typeof g3Kucuk==='function'&&(gr.g3k_=g3Kucuk(k))){gr.add(gr.g3k_);if(dgT(k).hr==='b'&&k!=='ahtapot'){u.balik=1;gr.scale.set(dgT(k).boy,dgT(k).boy*.8,dgT(k).boy);}}
  else if(k==='deve'&&R.camelModel){const m=R.camelModel(0);gr.add(m);}
  else if(k==='yordek'||k==='ykaz'){const m=KIT.animal(k==='yordek'?10:9);gr.add(m);u.ic=m;m.scale.setScalar(.8);m.position.y=-2.6;}
@@ -278,5 +287,5 @@ function dogaHtml(){if(!S.doga)dogaKur();if(!dogaVar())return'<div class="tnav">
 {const o=resTap;resTap=function(q){if(!q.cut&&korumada(q)){say(tr('🛡 Koruma alanı: burada kesim yapılmaz'));return;}return o(q);};}
 $('more').insertAdjacentHTML('beforeend','<button data-dga="ac"><i>🌿</i>'+tr('Doğa')+'</button>');
 // eski kayıtta ya da yeni oyunda dünya açılınca doğa kurulur
-{const o=render;render=function(){if(S&&S.diff!==null&&!S.cevrim&&S.res&&!menuStep&&(!S.doga||!S.doga.tv))try{S.doga||dogaKur();dogaTur();}catch(e){hataYaz(e,'doga');}return o.apply(this,arguments);};}
+{const o=render;render=function(){if(S&&S.diff!==null&&!S.cevrim&&S.res&&!menuStep&&(!S.doga||!S.doga.tv||S.sav===undefined&&S.bol&&typeof savKur!=='undefined'||S.sav&&!S.doga.sv))try{if(typeof savKur!=='undefined')savKur();S.doga||dogaKur();dogaTur();dogaSav();}catch(e){hataYaz(e,'doga');}return o.apply(this,arguments);};}
 if(S&&S.diff!==null)try{render();}catch(e){}
