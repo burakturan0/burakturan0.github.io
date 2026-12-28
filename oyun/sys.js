@@ -55,7 +55,7 @@ const css=document.createElement('style');css.textContent=`
 #celeb .cb{position:relative;background:#fff8e6;border:4px solid #e8a93a;border-radius:20px;padding:18px 26px;text-align:center;animation:cpop .6s cubic-bezier(.2,1.6,.4,1);box-shadow:0 10px 40px #0008}
 #celeb .cb .ce{font-size:64px;line-height:1}#celeb .cb h2{margin:6px 0 2px;font-size:26px;color:#7a3a00}#celeb .cb p{margin:4px 0;font-size:16px}
 #celeb i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:cfall 2.6s linear forwards}
-#celeb.mini{align-items:flex-start;pointer-events:none}#celeb.mini .ray{display:none}#celeb.mini .cb{margin-top:60px;padding:8px 16px}#celeb.mini .cb .ce{font-size:30px}#celeb.mini .cb h2{font-size:17px}
+#celeb.mini{align-items:flex-end;pointer-events:none}#celeb.mini .ray{display:none}#celeb.mini .cb{display:flex;align-items:center;gap:8px;max-width:min(62vw,460px);margin-bottom:calc(8px + env(safe-area-inset-bottom));padding:4px 14px;border-width:2px;border-radius:14px;box-shadow:0 2px 8px #0006;animation-duration:.3s}#celeb.mini .cb .ce{font-size:20px}#celeb.mini .cb h2{font-size:13px;margin:0;white-space:nowrap}#celeb.mini .cb p{font-size:13px;margin:0}@media(orientation:portrait){#celeb.mini .cb{margin-bottom:calc(76px + env(safe-area-inset-bottom));max-width:92vw}}/* küçük bildirim altta ince şerit: ekranın ortasını kapatmaz */
 @keyframes cspin{to{transform:rotate(360deg)}}@keyframes cpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
 #gemc{position:absolute;bottom:calc(108px + var(--sb));right:calc(6px + var(--sr));background:#e9f4ff;border:2px solid #5d8fae;border-radius:12px;padding:3px 9px;font-weight:800;font-size:13px;z-index:20;min-height:44px;min-width:44px}
 #evb{position:absolute;left:50%;transform:translateX(-50%);top:calc(84px + var(--st));background:#2f5a8a;color:#fff;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:700;z-index:19;display:none;max-width:70%;text-align:center;cursor:pointer;animation:evIn .4s ease-out}@keyframes evIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translateX(-50%)}}
@@ -71,6 +71,7 @@ function closeM(){M.classList.remove('on');M.innerHTML='';modalUp=false;render()
 let celT=0;
 function celebrate(emo,title,lines,mini){clearTimeout(celT);let conf='';if(!mini)for(let i=0;i<34;i++)conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+['#ffd23f','#e8452f','#3fa34d','#2f6b9a','#e84aa8'][i%5]+';animation-delay:'+(Math.random()*.9).toFixed(2)+'s"></i>';
  C.className='on'+(mini?' mini':'');C.innerHTML='<div class="ray"></div>'+conf+'<div class="cb"><div class="ce">'+emo+'</div><h2>'+title+'</h2>'+(lines||[]).map(l=>'<p>'+l+'</p>').join('')+(mini?'':'<button data-sys="celx">'+L('close')+'</button>')+'</div>';
+ if(mini){/* anlatı kutusu açıksa şerit onun üstüne oturur */const n=document.getElementById('news'),q=n&&n.checkVisibility({opacityProperty:true,visibilityProperty:true})&&n.getBoundingClientRect(),c=C.querySelector('.cb');if(q&&q.height&&q.top>innerHeight*.45)c.style.marginBottom=Math.round(innerHeight-q.top+6)+'px';}
  celT=setTimeout(()=>{C.className='';C.innerHTML='';},mini?2400:6000);}
 window.MuhtarCelebrate=celebrate;
 
