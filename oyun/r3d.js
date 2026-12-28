@@ -1332,7 +1332,7 @@ function eraShow(){const e=(S.eraUp||S.donUp)|0;if(e&&!eraPrev&&time>popFrom&&S=
 
 // insanlara can: yürürken kollar bacaklara ters sallanır, durunca nefes alır; alet tutanın sağ kolu aletle birlikte kalkar
 
-function animalModel(t,v,eski){if(!eski&&typeof g3Hayvan==='function'){const g=g3Hayvan(t,()=>KIT.animal(t,v));if(g){g.scale.setScalar(t===30?1.5:.9);return g;}}const m=KIT.animal(t,v);m.scale.setScalar(t===30?1.5:.9);m.userData.tur=t;return m;}
+function animalModel(t,v,eski){const t0=t;t={48:2,46:24,47:25}[t]??t;/* horoz, kunduz, sansar: görsel model yüklenene dek tavuk, porsuk, samur */if(!eski&&typeof g3Hayvan==='function'){const g=g3Hayvan(t0,()=>KIT.animal(t,v));if(g){g.scale.setScalar(t===30?1.5:.9);return g;}}const m=KIT.animal(t,v);m.scale.setScalar(t===30?1.5:.9);m.userData.tur=t;return m;}
 const hayM=(k,v)=>animalModel(k==='keci'?16:ANIMALS[k],KIT.YENI.at?(v|0)%5:undefined);/* 7 numara 2B'de keçi, 3B'de köpektir */
 // her hayvanın küçük bir günü var: gezer, otlar, çevresine bakar, yatar, tavşansa zıplar; tehlikeyi görünce kaçar
 const HAY=new Map(),HHIZ={30:15,31:16,32:42,33:36,34:28,35:18,36:27,37:26,38:18,39:22,40:14,41:40,42:18,20:36,21:32,22:24,23:38,24:14,25:20,2:16,8:14,9:14,11:46,15:26,7:34,12:40,13:20,14:30,1:15,16:19,0:14,3:13,4:14,5:26,6:17},HKUS={2:1,8:1,9:1,10:1};
@@ -1837,7 +1837,7 @@ let KURU=0;/* kuraklıkta oyuncunun ekini sararır; kuyu ve sulama yetiyorsa sar
  // köy hayatı: evlerin önünde tavuklar, top oynayan çocuklar, kediler; bacalardan duman
  if(!battle&&!hide){const houses=S.b.map((k,i)=>k==='ev'?[slot(i),i]:null).filter(Boolean).slice(0,14);
   houses.forEach(([h,bi],i)=>{const t=time*.5+i*2.3,x=h.x+Math.sin(t*.7)*34,y=h.y+52+Math.sin(t*1.3)*9,d=Math.cos(t*.7)>0?1:-1;
-   if(i%3===0){if(donE()>3)for(let k=0;k<3;k++){const o=use('hen:'+i+':'+k,()=>{const m=animalModel(2);m.scale.setScalar(k?.85:1);return m;});
+   if(i%3===0){if(donE()>3)for(let k=0;k<3;k++){const o=use('hen:'+i+':'+k,()=>{const m=animalModel(k===1?48:2);/* her sürüde bir horoz */m.scale.setScalar(k===1?1.05:k?.85:1);return m;});
     hayvan(o,'hen:'+i+':'+k,h.x,h.y+58,34);}}/* tavuk Bakır Çağı'ndan, kedi Neolitik'ten sonra köyde */
    else if(i%3===1||donE()<3){}
    else{const o=use('cat:'+i,()=>animalModel(15));hayvan(o,'cat:'+i,h.x,h.y+54,40);}
