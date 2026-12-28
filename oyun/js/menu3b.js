@@ -7,6 +7,7 @@ precision highp float;uniform sampler2D uR,uD;uniform vec2 uB,uO,uG,uE;uniform f
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 const vec2 P=vec2(1672.,941.);
+float kule(vec2 p,vec4 r){vec2 a=smoothstep(r.xy,r.xy+2.,p)*smoothstep(r.zw,r.zw-2.,p);return a.x*a.y;}
 // gökte asılı olanlar yerlerinde süzülür
 vec2 suz(vec2 q,vec2 c,vec2 r,vec2 k){return k*smoothstep(1.,.5,length((q-c)/r));}
 void main(){vec2 e=vec2(gl_FragCoord.x,uE.y-gl_FragCoord.y),uv=(e-uO)/uG,V=uB;
@@ -23,7 +24,7 @@ void main(){vec2 e=vec2(gl_FragCoord.x,uE.y-gl_FragCoord.y),uv=(e-uO)/uG,V=uB;
  k+=vec2(n(vec2(p.x*.09,p.y*.07+T*4.2))-.5,n(vec2(p.x*.07+9.,p.y*.05+T*3.6))-.5)*vec2(9.,13.)*at;
  vec2 z=q+k/P;vec3 c=texture(uR,z).rgb;
  /* bulutlar: iki evreli kayma, dikiş ve sıçrama görünmez; dağa, yaprağa ve gökte uçanlara değmez */float gs=smoothstep(1090.,960.,p.x)*smoothstep(0.,60.,mix(165.,285.,smoothstep(90.,360.,p.x))-p.y);if(gs>0.&&d.r<.01){vec2 y=vec2(16.,0.)/P,y2=y.yx*P.x/P.y;float g=max(0.,1.-.25*30.*(textureLod(uD,q+y,0.).r+textureLod(uD,q-y,0.).r+textureLod(uD,q+y2,0.).r+textureLod(uD,q-y2,0.).r));gs*=clamp(g,0.,1.);float f=fract(T/30.),f2=fract(f+.5);vec2 m=vec2(-40.,-3.)/P*gs,A=q+m*(f-.5),B=q+m*(f2-.5);vec3 C=mix(texture(uR,A).rgb,texture(uR,B).rgb,abs(2.*f-1.));if(max(textureLod(uD,A,0.).r,textureLod(uD,B,0.).r)<.01)c=mix(c,C,smoothstep(0.,.15,gs));}
- /* kentte pencereler ağır ağır yanar, söner */if(p.x>1190.&&p.x<1570.&&p.y>225.&&p.y<340.&&d.r>.005&&d.r<.06){vec2 i=floor(p/vec2(5.,6.));float w=h(i+7.);if(w>.93)c+=vec3(1.,.82,.5)*.34*smoothstep(.15,.6,sin(T*(.12+w*3.-2.79)+w*700.));}
+ /* kentte pencereler: yalnız yedi kulenin içinde, görseldeki pencerelerin kendi parıltısı ağır ağır artar */if(p.x>1190.&&p.x<1570.&&p.y>232.&&p.y<346.){float w=max(max(max(kule(p,vec4(1197.,280.,1225.,344.)),kule(p,vec4(1280.,280.,1304.,338.))),max(kule(p,vec4(1245.,311.,1274.,338.)),kule(p,vec4(1375.,238.,1410.,322.)))),max(kule(p,vec4(1437.,302.,1466.,328.)),max(kule(p,vec4(1495.,307.,1529.,344.)),kule(p,vec4(1534.,317.,1563.,344.)))));if(w>0.){float l=dot(c-textureLod(uR,z,3.).rgb,vec3(.33));c+=vec3(1.,.78,.42)*w*max(l,0.)*3.2*smoothstep(.48,.72,n(vec2(p.x*.13+T*.16,p.y*.12-T*.09)))*smoothstep(0.,3.,T);}}
  /* şelale akar, su parlar */c+=se*(n(vec2(p.x*.32,p.y*.055-T*3.4))-.5)*.34;c+=su*smoothstep(.7,.95,n(vec2(p.x*.11+T*.5,p.y*.5-T*.35)))*vec3(.42,.5,.52);
  /* ateş, mağaraya vuran ışık, roket alevi */float ti=.55*n(vec2(T*3.1,1.))+.45*n(vec2(T*7.3,5.));c*=1.+at*(ti-.45)*.8;c*=1.+.42*(ti-.5)*exp(-dot(p-vec2(118,545),p-vec2(118,545))/19000.)*vec3(1.,.72,.4);
  float ro=.6*n(vec2(T*9.,2.))+.4*n(vec2(T*17.,8.));c+=vec3(1.,.62,.28)*exp(-dot((p-vec2(1330,262))/vec2(30,58),(p-vec2(1330,262))/vec2(30,58)))*.34*(ro-.42);
