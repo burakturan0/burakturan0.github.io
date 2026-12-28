@@ -377,13 +377,18 @@ function rivalPatrol(i){const r=RPOS[i],v=S.rv[i];if(!r||!v||!nightNow()||battle
  return Array.from({length:n},(_,k)=>{const a=time*.08+k*Math.PI*2/n+i;return{x:r.x+Math.cos(a)*250,y:r.y+Math.sin(a)*170,d:-Math.sin(a)>0?1:-1,k};});}
 // tarla, bostan gibi açık iş yerlerinin içine girilir
 const acikIs=q=>S.b.some((k,i)=>OPEN_B.includes(k)&&S.p[i]&&Math.abs(slot(i).x-q.x)<80&&Math.abs(slot(i).y-q.y)<60);
+// aynı noktaya iki kişi gönderilmez: yer doluysa yanındaki ilk boş noktaya durur, gideceği yer değişene dek orada kalır
+const YSH=[[0,0],...[...Array(8)].map((_,i)=>[Math.cos(i*.785)*16,Math.sin(i*.785)*16]),...[...Array(12)].map((_,i)=>[Math.cos(i*.524)*31,Math.sin(i*.524)*31])];
+function yerAyir(M,w,q){const bos=(x,y)=>{const a=Math.floor(x/13),b=Math.floor(y/13);for(let i=-1;i<2;i++)for(let k=-1;k<2;k++){const L=M.get((a+i)*9973+b+k);if(L)for(const p of L)if(Math.hypot(p[0]-x,p[1]-y)<12)return false;}return true;},al=(x,y)=>{const k=Math.floor(x/13)*9973+Math.floor(y/13),L=M.get(k);L?L.push([x,y]):M.set(k,[[x,y]]);};
+ const e=w.ys;if(e&&Math.hypot(e[0]-q.x,e[1]-q.y)<1.5&&(e[2]||e[3])&&bos(q.x+e[2],q.y+e[3])){al(q.x+e[2],q.y+e[3]);return{...q,x:q.x+e[2],y:q.y+e[3]};}
+ const ac=q.work&&typeof acikIs!=='undefined'&&acikIs(q);for(const[dx,dy]of YSH){const x=q.x+dx,y=q.y+dy;if(!bos(x,y)||(dx||dy)&&!ac&&!(typeof yerBos!=='undefined'?yerBos(x,y):dry(x,y)))continue;al(x,y);w.ys=[q.x,q.y,dx,dy];return dx||dy?{...q,x,y}:q;}al(q.x,q.y);return q;}
 function updateFolk(dt){
  updateRides(dt);
  const jobs=jobsList(),bx=villageBox(),old=new Map(walkers.map(w=>[w.id,w]));
  // oyun zamanı akıyorsa ihtiyaçlar değişir; gün dilimine göre işe, yemeğe, eve
  {const gs=jobs.filter(j=>j.at&&isGuard(j.r)&&!(j.at.yr>S.day)).map(j=>j.id),on=gs.filter((_,k)=>k%2===S.day%2);if(gs.length&&!on.length)on.push(gs[0]);WATCH=new Map(on.map((id,k)=>[id,k]));}
  const flow=!!(S&&S.spd&&!modalUp&&!open&&!S.over&&S.dec===null&&S.diff!==null&&!edit&&!drag&&!document.hidden),gdt=flow?dt*spdX()*nightMul():0,PH=phase(),HM=homeMap(),E=eatSpots(),A=new Map((S.asg||[]).map((a,i)=>[a.id,[a,i]])),sl=new Map();
- const DN_=dondVarMi();walkers=jobs.map((j,i)=>{
+ const DN_=dondVarMi(),YS_=new Map();walkers=jobs.map((j,i)=>{
   let w=old.get(j.id);
   if(!w){const q=j.at&&j.at.sp?{x:j.at.sp[0],y:j.at.sp[1]}:j.r==='istek'?{x:j.at.x-150,y:j.at.y+110}:j.at||(S.b.length?slot(i%S.b.length):VIEW);if(j.at&&j.at.sp)delete j.at.sp;w={id:j.id,x:q.x,y:q.y+(j.at?0:55),p:j.at?j.n*3.7%30:rand(0,30),f:j.at?0:(j.v!==undefined?j.v%2:i%2),side:1};}
   if(typeof yldTik!=='undefined'&&yldTik(w,j,dt,gdt*NS))return w;/* oyuncunun yoldaşı: js/yoldas.js */if(typeof dgsDur!=='undefined'&&dgsDur(w,j))return w;/* oyuncuyla takas ediyor: js/degis.js */
@@ -407,7 +412,7 @@ function updateFolk(dt){
   if(a)w.haul=w.haul&&PH==='is';
   if(w.haul){const dp=depotFor(made,w.x,w.y);if(dp)q={x:dp.x+(Math.floor(w.p*3)%3-1)*22,y:dp.y+46,work:false,carry:made};else w.haul=false;}
   if(DN_&&!battle&&!w.watch){if(Math.abs(q.x-w.x)+Math.abs(q.y-w.y)>.01)q=dondHedef(q);if(w.kap){const k_=dondHedef(w.kap);if(k_!==w.kap)w.kap=k_;}}
-  if(typeof yerGit!=='undefined'){if(!yerBos(q.x,q.y)&&!(q.work&&acikIs(q))){const n_=j.v!==undefined?+(j.n??j.v)||0:0,b=yerBul(q.x+(n_%5-2)*14,q.y,0);q={...q,x:b.x,y:b.y};}}else q=doorOf(q,j.v!==undefined?j.n:0);q=dryNear(q);let T=waterRoute(w,q)||w;if(T!==w&&!w.xg)T=typeof yerGit!=='undefined'?yerGit(w,T):detour(w,T);
+  if(typeof yerGit!=='undefined'){if(!yerBos(q.x,q.y)&&!(q.work&&acikIs(q))){const n_=j.v!==undefined?+(j.n??j.v)||0:0,b=yerBul(q.x+(n_%5-2)*14,q.y,0);q={...q,x:b.x,y:b.y};}}else q=doorOf(q,j.v!==undefined?j.n:0);q=dryNear(q);if(!battle&&!atHome&&!gSleep&&!camp)q=yerAyir(YS_,w,q);let T=waterRoute(w,q)||w;if(T!==w&&!w.xg)T=typeof yerGit!=='undefined'?yerGit(w,T):detour(w,T);
   // hedef kalabalıksa (yemek yeri, ambar önü) yanına yerleşir: yerinde sayarak yürümez
   if(w.yt){if(Math.hypot(q.x-w.yt.x,q.y-w.yt.y)<16&&Math.hypot(q.x-w.x,q.y-w.y)<75){q={...q,x:w.x,y:w.y};T=w;}else w.yt=null;}
   else{const d_=Math.hypot(q.x-w.x,q.y-w.y);w.tk=d_>3&&d_<60&&(w.sd??1e9)-d_<18*dt?(w.tk||0)+dt:0;w.sd=d_;if(w.tk>.6){w.yt={x:q.x,y:q.y};w.tk=0;}}
