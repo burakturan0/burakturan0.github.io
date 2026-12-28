@@ -1,5 +1,5 @@
 // ORIGEN — modül: "Gerçekçi" zorluk (ana istem madde 25). Üretim kısılmaz, komşulara gizli destek verilmez (DIFF.gercek: prod 1, enemy 1); zorluk dünyanın koşullarından ve kararların sonucundan gelir.
-// Her kuralın görünür bir nedeni ve bir önlemi vardır; hava, salgın ve toprak komşuları da etkiler. Öteki zorluklarda grc() 0'dır ve hiçbir şey değişmez.
+// Her kuralın görünür bir nedeni ve bir önlemi vardır; hava ve salgın komşuları her zorlukta etkiler. Öteki zorluklarda grc() 0'dır; oyuncunun kuralları değişmez.
 // Kayıt: S.gr={t:{"x,y":verim 0.55–1},n:{"x,y":1 nadasta},s:son salgın günü}
 const grK=()=>S.gr??={t:{},n:{},s:0},grY=i=>{const q=S.p[i];return q?Math.round(q[0])+','+Math.round(q[1]):'';},GRT=['tarla','bostan'],grToprak=i=>{const v=grK().t[grY(i)];return v===undefined?1:v;},grNadas=i=>!!grK().n[grY(i)];
 const grGubre=()=>count('ahir')||count('buyukahir')||count('barinak')||S.x.some(e=>e.k in ANIMALS);
@@ -10,9 +10,14 @@ function grToprakGun(msg){const K=grK(),on=new Set((S.asg||[]).map(a=>a.j)),kis=
 function grSalgin(msg){const A=S.asg||[],H=A.filter(a=>a.hs>S.day);if(!H.length)return;const ev=homeMap(),hk=hekimVar(),su=S.pop+(S.kids||[]).length<=suCap(),n0=H.length;for(const h of H){const e=ev.get(h.id);if(A.filter(a=>a.hs>S.day).length>A.length*.45)break;/* herkes aynı anda düşmez */
   for(const a of A){if(a.hs||a.hba>S.day||a===h)continue;const ay=e>=0&&ev.get(a.id)===e,is=a.j===h.j&&a.j!=='bos';if(!ay&&!is)continue;const p=(ay?.045:.018)*(a.tok<45?1.6:1)*(a.enr<35?1.3:1)*(ev.get(a.id)>=0?1:1.4)*(hk?.45:1)*(su?.8:1.3);if(Math.random()<p){a.hb=S.day;a.ht=h.ht===3?0:h.ht||0;a.hs=S.day+(hk?4:8);}}}
  const n=A.filter(a=>a.hs>S.day).length;if(n>n0&&n>=4&&n>=A.length*.2&&S.day-grK().s>25){grK().s=S.day;msg.push(tr('🤒 Salgın: hastalık evden eve geçiyor ({0} hasta). Şifacı, temiz su ve dolu ambar yayılmayı yavaşlatır.',n));}}
-// 3) komşular da aynı havayı, kıtlığı ve salgını yaşar
-function grKomsu(){const h=cropMul();for(const[i,v]of S.rv.entries()){if(!v.ur||S.taken.includes(i))continue;v.food=Math.max(0,Math.round(v.food+(v.ur[0]||0)*(h-1)*.7));if(v.pop>14&&Math.random()<.0025*(v.food<v.pop?2:1)){const n=Math.max(1,Math.round(v.pop*.06));v.pop-=n;v.guards=Math.min(v.guards,Math.max(0,v.pop-3));v.happy=Math.max(5,v.happy-6);if(typeof kvLog==='function'&&v.log)kvLog(v,tr('🤒 salgın geçirdi, {0} kişi eksildi',n));}}}
-{const o=natureDay;natureDay=function(msg){const r=o.apply(this,arguments);if(grc()&&S.gr!==0)try{grToprakGun(msg);grSalgin(msg);grKomsu();}catch(e){hataYaz(e,'gercek');}return r;};}
+// 3) komşular da aynı havayı, kıtlığı ve salgını yaşar; her zorlukta, GRZ ağırlığıyla. Komşunun hasadını kendi çeşmesi ve sulama bilgisi korur
+const GRZ={kolay:.4,orta:.6,zor:.75,gercek:1},grKomHava=v=>{const sl=v.don>=(KUN.sulama?KUN.sulama.d:5),su=v.hiz?.7:.2,w=S.wx==='kurak'?(sl?.8+.15*su:.6+.25*su):{yagmur:1.15,dolu:.7,firtina:.85}[S.wx]||1;return w*(1-ekimKuru()*(sl?.22-.14*su:.4-.22*su))*(typeof volEkin==='function'?volEkin():1);};
+// salgın olasılığı: açlık ve kalabalık artırır, temiz su ve hekim azaltır
+const grKomSal=v=>.0025*(v.food<v.pop?2:1)*(v.ev&&v.pop>kvCap(v)*.9?1.4:1)*(v.hiz?.75:1)*(kvHek(v)?.55:1);
+function grKomsu(msg){const z=GRZ[S.diff]??.6;for(const[i,v]of S.rv.entries()){if(!v.ur||S.taken.includes(i))continue;const h=grKomHava(v);v.food=Math.max(0,Math.round(v.food+(v.ur[0]||0)*(h-1)*.7*z));
+  /* kuraklık uzarsa duyulur */if(h<.85){v.ks=(v.ks||0)+1;if(v.ks===6&&v.log){kvLog(v,tr('🥀 kuraklık: hasat %{0} az',Math.round((1-h)*70*z)));if(msg&&rvKnown(i)&&v.food<v.pop*4)msg.push(tr('🥀 {0} kuraklıkla boğuşuyor, ambarı azalıyor.',rname(i)));}}else if(v.ks)v.ks--;
+  if(v.pop>14&&Math.random()<grKomSal(v)*z){const n=Math.max(1,Math.round(v.pop*.06));v.pop-=n;v.guards=Math.min(v.guards,Math.max(0,v.pop-3));v.happy=Math.max(5,v.happy-10);if(v.log)kvLog(v,tr('🤒 salgın geçirdi, {0} kişi eksildi',n));}}}
+{const o=natureDay;natureDay=function(msg){const r=o.apply(this,arguments);if(S.gr!==0)try{if(grc()){grToprakGun(msg);grSalgin(msg);}if(S.diff!==null&&!S.cevrim&&S.rv)grKomsu(msg);}catch(e){hataYaz(e,'gercek');}return r;};}
 // 4) bilgi insanda yaşar: yazıdan önce yaşlılar, sonra okumuşlar buluşu hızlandırır
 const grBilgi=()=>{const A=S.asg||[],n=A.length||1;return cag()&&S.don<4?.85+Math.min(.3,A.filter(a=>a.yas>=45).length*.06):.8+Math.min(.4,.55*A.filter(a=>a.eg).length/n)+(okulIx()>=0?.05:0);};
 {const o=rsPts;rsPts=function(){const p=o.apply(this,arguments);return grc()?Math.max(1,Math.round(p*grBilgi()*10)/10):p;};}
