@@ -460,7 +460,7 @@ const nextDay$0=()=>{
  S.b.forEach((k,i)=>{const o=B[k]&&B[k].gen;if(!o||o.nowin&&now===3)return;const m=mult(lvOf(i));if(o.food)S.food+=Math.round(o.food*m);if(o.wood)S.wood+=Math.round(o.wood*m);if(o.gold)S.gold+=Math.round(o.gold*m);if(o.happy)S.happy+=o.happy;});
  S.happy-=Math.floor(S.pop/10); // kalabalık köy daha çok hizmet ister
  if(S.kok==='halk')S.happy+=2;
- S.happy+=Math.min(12,sumL('cesme')+sumL('kahve',1)+sumL('okul',1)+sumL('cami',2)+sumL('saglik')+2*nx('davulcu')+roadJoy());
+ S.happy+=Math.min(12,sumL('cesme')+sumL('kahve',1)+sumL('okul',1)+sumL('cami',2)+sumL('saglik')+2*nx('davulcu')+(typeof keJoy==='function'?keJoy():0)+roadJoy());
  syncJobs();const onJob=new Set(S.asg.map(a=>a.j));
  S.b.forEach((k,i)=>{
   if(!B[k].w)return;

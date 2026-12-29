@@ -671,6 +671,8 @@ function icon(k){
   if(k==='degirmen')for(let j=0;j<4;j++){const q=.5+j*Math.PI/2;line(0,-44,Math.cos(q)*40,-44+Math.sin(q)*40,6,'#f1ead8');}}
  else if(k in ANIMALS){const z=['manda','okuz','at','esek','inek'].includes(k)?2.6:3.4;g.scale(z,z);animal(-2,k==='at'||k==='esek'?5:2,ANIMALS[k],1);}
  else if(k==='agac'){g.scale(1.7,1.7);oak(-6,14,1,0);}
+ else if(k==='koykapi'){for(const s of[-24,16])rect(s,-14,8,40,'#c9a184');rect(-28,-20,56,8,'#b98a6a');poly([[-28,-20],[28,-20],[0,-38]],'#7a5236');}
+ else if(k==='kameriye'){for(const s of[-20,-7,6,18])rect(s,-6,3,32,'#5a3a24');poly([[-28,-5],[28,-5],[0,-30]],'#b59a5a');}
  else if(k==='kule'){g.scale(1.1,1.1);tower(0,42);}
  else if(k==='barikat'){g.scale(2,2);barrier(0,8);}
  else if(k==='kangal'){g.scale(3,3);dog(-2,2,1);}
