@@ -25,7 +25,7 @@ const atSil=()=>{const k=S.oy&&S.oy.k&&S.oy.k.sil;return k&&k!=='koy'&&atVar(k)?
 {const u=ksTufek;ksTufek=()=>atSil()==='yay'?true:atSil()==='mizrak'?false:u();const g=ksGucu;ksGucu=()=>{const s=atSil();return s==='yay'?11+ksZn('silah')*.8:s==='mizrak'?12+ksZn('silah')*1.05:g();};}
 const atErim=()=>atSil()==='yay'?230:atSil()==='mizrak'?64:0;
 // ---- kamp ateşi, pişirme, içme ----
-const atKamp=()=>{const k=S&&S.oy&&S.oy.ka;return k&&S.day-k.g<=1?k:null;},atAtes=()=>{const k=atKamp();if(k&&Math.hypot(k.x-KS.x,k.y-KS.y)<70)return k;for(let i=0;i<S.b.length;i++)if(['ates','asevi','ekmek','lokanta'].includes(S.b[i])){const s=slot(i);if(Math.hypot(s.x-KS.x,s.y+20-KS.y)<105)return s;}return Math.hypot(OVEN.x-KS.x,OVEN.y-KS.y)<60?OVEN:null;};
+const atKamp=()=>{const k=S&&S.oy&&S.oy.ka;return k&&S.day-k.g<=1?k:null;},atAtes=()=>{const k=atKamp();if(k&&Math.hypot(k.x-KS.x,k.y-KS.y)<70)return k;for(let i=0;i<S.b.length;i++)if(['ates','asevi','ekmek','lokanta'].includes(S.b[i])){const s=slot(i);if(Math.hypot(s.x-KS.x,s.y+20-KS.y)<105)return s;}const m=typeof kypAtesYak==='function'&&kypAtesYak(KS.x,KS.y);if(m)return m;return Math.hypot(OVEN.x-KS.x,OVEN.y-KS.y)<60?OVEN:null;};
 function atKul(k){const o=S.oy;if(k==='sargi'){if(!atSay('sargi')||o.can>=99)return;atAc(0);ksBaslat('is',2.2,'topla',()=>{o.e.sargi--;o.can=Math.min(100,o.can+35);sfx('chime');});}
  else if(k==='mesale'){if(!atSay('mesale')||KS.mes>0)return;o.e.mesale--;KS.mes=DAYLEN*.55;sfx('place');atAc(0);}
  else if(ATY[k]&&ATY[k].sil||k==='koy'){(o.k??={}).sil=k;KS.sil=5;sfx('place');save();atAc(1);}}
@@ -41,7 +41,7 @@ function atKul(k){const o=S.oy;if(k==='sargi'){if(!atSay('sargi')||o.can>=99)ret
   L.sort((a,b)=>a.d-b.d);return KS.et=L.slice(0,4);};
  const b=ksBayil;ksBayil=function(){KS.mes=0;return b.apply(this,arguments);};const k=ksKapat;ksKapat=function(){KS.mes=0;KS.atA=0;return k.apply(this,arguments);};
  const th=ksTehlike;ksTehlike=function(){if(KS.mes>0)return;return th.apply(this,arguments);};
- const bo=bolEtki;bolEtki=function(){const q=bo.apply(this,arguments);if(q&&q.t==='kar'&&KS.on&&(atVar('post')||atKamp()&&atAtes()===atKamp()))return{...q,ac:1.1,en:1.1};return q;};
+ const bo=bolEtki;bolEtki=function(){const q=bo.apply(this,arguments);if(q&&q.t==='kar'&&KS.on&&(atVar('post')||atKamp()&&atAtes()===atKamp()||typeof kypAtesYak==='function'&&kypAtesYak(KS.x,KS.y)))return{...q,ac:1.1,en:1.1};return q;};
  const t=ksTik;ksTik=function(dt){const r=t.apply(this,arguments);if(KS.on&&KS.mes>0&&ksAkar()){KS.mes-=dt*Math.max(1,typeof spdX==='function'?spdX():1);if(KS.mes<=0)say(tr('🔥 Meşalen söndü'));}return r;};
  const h=ksHud;ksHud=function(a){h.apply(this,arguments);if(a)ksEl.insertAdjacentHTML('beforeend','<button id="ksca" aria-label="'+tr('Sırt çantası')+'">🎒</button><div id="ksat" hidden></div>');};}
 // ---- çizim: kamp ateşi, meşale, mızrak ve yay ----
