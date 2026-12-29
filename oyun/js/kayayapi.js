@@ -27,6 +27,22 @@ function kypEngel(){if(typeof BOLO==='undefined')return;const k=kypImza();if(k==
 // kişi kipi: yaklaşınca keşfedilir, mağara ve sığınakta dinlenilir
 {const o=ksTik;ksTik=function(){const r=o.apply(this,arguments);if(KS.on&&KS.bi!=='u')for(const q of kypVar())if(!q.k&&Math.hypot(q.x-KS.x,q.y-KS.y)<KYT[q.t].w*.62&&!kypOrt(q)){q.k=1;S.happy=Math.min(100,S.happy+1);if(S.rs){if(S.rs.cur)S.rs.got+=6;else S.rs.bank=(S.rs.bank||0)+6;}const t=KYT[q.t].ic+' '+tr('{0} keşfedildi: {1}. +6 bilgi.',KYT[q.t].ad,KYT[q.t].s);say(t);histAdd(t,1);save();}return r;};
  const e=ksEt;ksEt=function(){e.apply(this,arguments);const o=S.oy;if(!KS.on||KS.is||KS.bi||KS.at||!o)return KS.et;const q=o.en<90&&kypDip(KS.x,KS.y);if(q&&KS.et&&!KS.et.some(z=>z.id==='din')){KS.et=[{d:20,id:'din',ic:'🔥',ad:q.t==='mag'?tr('Mağarada dinlen'):tr('Sığınakta dinlen'),f:()=>ksBaslat('din',4,'otur',()=>{o.en=100;o.can=Math.min(100,o.can+8);})},...KS.et].sort((a,b)=>a.d-b.d).slice(0,4);}return KS.et;};}
+// kötü havada yaban hayvanı yakındaki mağaraya ya da sığınağa girer: önünden dolaşır, ateşin çevresinde yatar, hava açılınca önünden çıkar. Av ile avcı aynı yere girmez; insan ya da avcı gelirse kaçar
+const KYSIG=new Set('tilki karaca tavsan sincap kirpi fare porsuk vasak dagkecisi ceylan coltilki kutuptilki sansar kurt ayi domuz geyik'.split(' ')),kypKotu=()=>['yagmur','firtina','tipi','dolu'].includes(S.wx),KYY={mag:[[-.13,.09],[.15,.09],[-.09,.18],[.12,.19]],sig:[[-.05,.09],[.22,.09],[-.02,.18],[.2,.19]]};
+const kypOn=q=>[q.x+KYT[q.t].w*(KYT[q.t].a[0]+KYT[q.t].a[1])/2,q.y+KYT[q.t].w*.46];
+function kypCik(a,kos){const q=a.sg&&a.sg.q;a.sg=null;a.sgt=kos?14:4;if(!q)return;const F=kypOn(q);a.tx=F[0]+(Math.random()-.5)*60;a.ty=F[1]+(kos?110:40);a.s=kos?'kos':'gez';a.t=kos?3:12;}
+function kypSigin(a,t,dt){const V=kypVar();if(!V.length||!KYSIG.has(a.k)||a.yv&&!a.sg&&a.s==='kos')return false;
+ if(a.sg){const{q,i}=a.sg,w=KYT[q.t].w;if(kypOrt(q)||!V.includes(q)){a.sg=null;a.s='bak';a.t=1;return false;}
+  /* tehlike */if((a.tk=(a.tk||0)-dt)<=0){a.tk=.3;let k=KS.on&&Math.hypot(KS.x-a.x,KS.y-a.y)<78;for(const z of walkers)if(!z.sleep&&Math.hypot(z.x-a.x,z.y-a.y)<60)k=1;for(const z of DG.L)if(!z.bit&&z!==a&&dgT(z.k).bs.includes(a.k)&&Math.hypot(z.x-a.x,z.y-a.y)<90)k=1;if(k){kypCik(a,1);return true;}}
+  if(!kypKotu()){kypCik(a,0);return true;}
+  const s=KYY[q.t][i],X=q.x+s[0]*w,Y=q.y+s[1]*w,dx=a.x-q.x,F=kypOn(q);a.t-=dt;a.v=0;
+  if(Math.hypot(X-a.x,Y-a.y)<5||a.sg.o){a.sg.o=1;a.s='yat';a.t=5;let d=-Math.PI/2+(i%2?.5:-.5)-a.h;d=Math.atan2(Math.sin(d),Math.cos(d));a.h+=d*Math.min(1,dt*2);a.yo=Math.min(1,a.yo+dt*.05);return true;}
+  /* yandaysa ya da arkadaysa kayayı dolaşır, sonra önünden girer */let tx=X,ty=Y;const ic=Math.abs(a.x-F[0])<w*.17&&a.y>q.y;if(!ic){if(a.y<q.y+w*.34&&Math.abs(dx)<w*.66){tx=q.x+(dx<0?-1:1)*w*.74;ty=a.y;}else if(a.y<q.y+w*.34){tx=q.x+(dx<0?-1:1)*w*.74;ty=q.y+w*.46;}else{tx=F[0];ty=F[1];}}
+  a.s='gez';dgYuru(a,tx,ty,t.hz*.8,dt);if(a.sg.d!==undefined&&(a.sg.d-=dt)<=0){a.sg=null;a.sgt=20;a.s='bak';a.t=1;}return true;}
+ if(!kypKotu()||!['ye','bak','gez','yat'].includes(a.s)||!dgEtkin(t)&&!a.sr||(a.sgt=(a.sgt??Math.random()*3)-dt)>0)return false;a.sgt=3+Math.random()*3;
+ let e=null,m=640;for(const q of V){if(!KYY[q.t]||kypOrt(q))continue;const d=Math.hypot(q.x-a.x,q.y-a.y);if(d>m||zone(q.x,q.y+80)!==zone(a.x,a.y)||KS.on&&Math.hypot(KS.x-q.x,KS.y-q.y)<150)continue;const D=DG.L.filter(z=>z.sg&&z.sg.q===q);if(D.some(z=>dgT(z.k).bs.includes(a.k)||t.bs.includes(z.k)))continue;const i=[0,1,2,3].find(i=>!D.some(z=>z.sg.i===i));if(i===undefined)continue;m=d;e={q,i,d:10+d/Math.max(8,t.hz*.8)*2.2};}
+ if(!e)return false;a.sg=e;return true;}
+{const o=dgKara;dgKara=function(a,t,dt){return kypSigin(a,t,dt)?undefined:o.apply(this,arguments);};}
 // doğa sayfası ve dünya haritası
 function kypGit(i){const q=kypVar()[i];if(!q)return;rsOpen=false;info=false;focus({x:q.x,y:q.y+30},.9);render();}
 {const o=dogaHtml;dogaHtml=function(){const V=kypVar();return o.apply(this,arguments)+(V.length?'<p><b>🕳️ '+tr('Kaya yapıları')+'</b><br><small>'+tr('🚶 ile yanına yürüyerek keşfet; mağarada ve sığınakta dinlenir, ateşinde et pişirirsin.')+'</small></p><p>'+V.map((q,i)=>kypOrt(q)?'':'<button data-kyp="'+i+'">'+KYT[q.t].ic+' '+KYT[q.t].ad+(q.k?' ✓':'')+'</button> ').join('')+'</p>':'');};
