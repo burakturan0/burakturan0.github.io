@@ -1046,7 +1046,7 @@ function eventDay(msg){if(S.dec!==null||battle||S.diff===null)return;const c=cal
   if(rank===1){S.gold+=60+10*level();S.happy=Math.min(100,S.happy+10);msg.push(tr('🏆 Köyler yarışması: köyün birinci oldu! +{0} altın, halk gururlu.',60+10*level()));}
   else{const w=L[0][0];relAdd(w,-3);msg.push(tr('🏆 Köyler yarışmasında {0} birinci oldu; köyün {1}. sırada. Gelecek yıl daha çok nüfus ve dolu ambar!',rname(w),rank));}}
  if(S.day<25||Math.random()>(grc()?.022:.015))return;
- const r=Math.random(),pol=isN('itfaiye');
+ const r=Math.random(),pol=isN('itfaiye')||hzVar('itfaiye');
  if(r<.25){S.dec=DFEST.deprem;msg.push(tr('🌋 Deprem!'));}
  else if(r<.45&&(GEOV===3?c3Yak(HOME.x,HOME.y,700):HOME.x<1600&&Math.abs(HOME.y-cy(Math.min(HOME.x,1400)))<900)){if(pol&&Math.random()<.5)msg.push(tr('🚒 Tulumbacılar çayın taşmasını erken fark etti, sel zararsız geçti.'));else{S.dec=DFEST.sel;msg.push(tr('🌊 Sel!'));}}
  else if(r<.7&&season()===1){if(pol){S.wood=Math.max(0,S.wood-5);msg.push(tr('🚒 Orman yangını çıktı, itfaiyeciler hemen söndürdü.'));}else{S.dec=DFEST.yangin;msg.push(tr('🔥 Orman yangını!'));}}

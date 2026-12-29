@@ -280,7 +280,7 @@ const PERISH={sebze:.03,meyve:.03,sut:.04,balik:.05,yumurta:.02};
 const perishMul=()=>{const w=S.wx,cn=(cag()&&rsHas('canak')?.85:1)*(grc()?1.35:1),hw=w==='kurak'?1.3:w==='kar'||w==='ayaz'||w==='tipi'?.5:1,a=cag()?ageN():kab()?level()+2:level()+5;return cn*hw*(a>=7?.6:a>=4?.75:a>=2?.9:1)*(1-ttE('rot'));};
 const PRICE=[1,1.1,.8,1.4];
 // ambar kapasitesi: her kişi ve her depo yer açar
-const storeCap=()=>150+12*S.pop+120*S.b.filter(k=>B[k].depo||k==='ambar').length+150*(count('kiler')+count('ambar'))+ttCap(); // mevsime göre erzak satış fiyatı
+const storeCap=()=>150+12*S.pop+120*S.b.filter(k=>B[k].depo||k==='ambar').length+150*(count('kiler')+count('ambar'))+(typeof hzDepo==='function'?hzDepo():0)+ttCap(); // mevsime göre erzak satış fiyatı
 function staffed(){const on=new Set((S.asg||[]).map(a=>a.j));return S.b.filter((k,i)=>B[k].w&&on.has('b'+i));}
 // ---- köylüler ve görevleri: her köylünün adı ve işi var; oyuncu istediği görevi verir ----
 // ---- meslekler çağlara göre: her meslek tarihteki yerinde ortaya çıkar, adı çağla değişir, çağ ilerledikçe yenileri eklenir ----
@@ -582,7 +582,7 @@ function place(k,x,y){
  const before=JSON.stringify(S);if(B[k])nudgeUnits(x,y);
  if(k!=='hall')for(const [res,v] of Object.entries(costOf(k)))S[res]-=v;
  if(k==='hall')S.hall=r_?[x,y,r_]:[x,y];
- else if(B[k]){const d=Math.round(buildTime(k)/(1+.15*Math.min(3,traitN('usta')))/(1+.1*Math.min(3,(S.asg||[]).filter(a=>a.j==='f:harita').length))/(1+.08*Math.min(4,isN('insaat'))+(rsHas('yapi')?.1:0)));S.cons.push({k,x,y,end:gt()+d,tot:d,...(r_?{r:r_}:{})});}
+ else if(B[k]){const d=Math.round(buildTime(k)/(1+.15*Math.min(3,traitN('usta')))/(1+.1*Math.min(3,(S.asg||[]).filter(a=>a.j==='f:harita').length))/(1+.08*Math.min(4,isN('insaat'))+(rsHas('yapi')?.1:0))/hzInsa());S.cons.push({k,x,y,end:gt()+d,tot:d,...(r_?{r:r_}:{})});}
  else if(k==='muhtar')S.m=[x,y];
  else{S.x.push({k,x,y,id:++S.nid,...(k in WALLS?{v:r_===undefined?vertical(x):r_===2,q:0,...(r_===undefined?{}:{dv:1})}:r_&&DOND_X.includes(k)?{r:r_}:{})});if(PEOPLE.includes(k))S.pop++;if(GUARDS.includes(k))S.guards++;if(VEH[k]){const n=S.x.filter(e=>VEH[e.k]).length;if(n>S.maxV){S.maxV=n;addXp(15);}}}
  S.news=quests().join(' ');/* yapının üstünde süre çubuğu var: ayrıca haber yazılmaz */sfx('place');
@@ -806,7 +806,7 @@ function geoDay(msg){if(S.diff===null)return;const G=geoR(),sn=season();S.geoD??
  // kış öncesi uyarı: güzün son haftası, ambar kışı karşılamıyorsa
  {const c=cal(S.day);if(c.a===10&&c.g===20&&S.warnY!==S.day){S.warnY=S.day;const need=Math.round(S.pop*90*(.6+.3*G.cold));if(S.food<need)msg.push(tr('📦 Kış kapıda: {0} kışı için en az {1} erzak gerekir, ambarda {2} var.',BOLGE[S.reg].n,need,Math.round(S.food)));}}
  // sel: yağmurlu günlerde bölgeye göre; sulama kanalı ve itfaiye azaltır
- if(S.day>20&&S.wx==='yagmur'&&sn!==2&&Math.random()<.025*G.flood*(MAPK==='nehir'?1.3:1)){const save_=(rsHas('sulama')?.4:0)+(isN('itfaiye')?.3:0);
+ if(S.day>20&&S.wx==='yagmur'&&sn!==2&&Math.random()<.025*G.flood*(MAPK==='nehir'?1.3:1)){const save_=(rsHas('sulama')?.4:0)+(isN('itfaiye')?.3:0)+(hzVar('itfaiye')?.2:0);
   if(Math.random()<save_)msg.push(tr('🌊 Dereler kabardı ama kanallar ve tulumbacılar suyu yönlendirdi; zarar yok.'));
   else{const l=Math.round(S.wheat*.3)+Math.round(Math.min(S.food*.08,40));S.wheat=Math.round(S.wheat*.7);S.food=Math.max(0,S.food-Math.round(Math.min(S.food*.08,40)));S.happy-=3;S.geoD.flood++;msg.push(tr('🌊 Sağanak sel getirdi: tarlalar su altında kaldı, {0} ürün kayboldu. Sulama kanalı araştır, itfaiye kur.',l));}}
  // kar yolları kapar
