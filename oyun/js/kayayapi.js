@@ -19,8 +19,8 @@ function kypSec(){if(!S||S.kyp!==undefined||S.cevrim||menuStep||S.diff===null||!
  S.kyp=L;KYPT.td=null;}
 // yerindeki süs ağaçları ve kayalar kalkar, bitki ve engeller yeniden kurulur
 const KYPT={td:null};function kypAgac(){const V=kypVar();if(!V.length||!TD||KYPT.td===TD)return;KYPT.td=TD;let n=0;for(const L of[TD.trees,TD.rocks])for(const t of L||[]){const i=L===TD.trees?3:2;if(t[i]&&V.some(q=>Math.abs(t[0]-q.x)<KYT[q.t].w*.56+24&&t[1]>q.y-KYT[q.t].w*.5-20&&t[1]<q.y+KYT[q.t].w*.5+150)){t[i]=0;n++;}}if(n&&window.R3&&R3.agacKes)R3.agacKes(n);}
-// yapının içinde kalan çalılar (r3d.js bushM)
-function kypCali(){const b=window.R3&&R3._sahne&&R3._sahne().bushM;if(!b||b.userData.kyp===kypK)return;b.userData.kyp=kypK;const M=new THREE.Matrix4(),p=new THREE.Vector3(),z=new THREE.Matrix4().makeScale(0,0,0);let n=0;for(let i=0;i<b.count;i++){b.getMatrixAt(i,M);p.setFromMatrixPosition(M);if(kypIc(p.x,p.z,18)){z.setPosition(p.x,-60,p.z);b.setMatrixAt(i,z);n++;}}if(n){b.instanceMatrix.needsUpdate=true;if(typeof YER!=='undefined'&&YER.cali){YER.cali=YER.cali.filter(c=>!kypIc(c[0],c[1],18));YER.caliV=(YER.caliV||0)+1;}}}
+// yapının içinde kalan çalılar (r3d.js bushL)
+function kypCali(){for(const b of window.R3&&R3._sahne?R3._sahne().bushL:[]){const z=b.userData.sec;if(!z||z.kyp===kypK)continue;z.kyp=kypK;let n=0;for(let i=0;i<z.n;i++)if(z.a[i*16+5]&&kypIc(z.a[i*16+12],z.a[i*16+14],18)){z.a[i*16+5]=0;n++;}if(n){z.s=null;if(typeof YER!=='undefined'&&YER.cali){YER.cali=YER.cali.filter(c=>!kypIc(c[0],c[1],18));YER.caliV=(YER.caliV||0)+1;}}}}
 const kypImza=()=>kypVar().map(q=>q.x+','+q.y+(kypOrt(q)?'-':'')).join(';');let kypK='',kypN=-1;
 function kypEngel(){if(typeof BOLO==='undefined')return;const k=kypImza();if(k===kypK&&BOLO.kyp===k)return;kypK=k;BOLO=BOLO.filter(q=>q[3]!=='kyp');for(const q of kypVar())if(!kypOrt(q))for(const e of kypEng(q))BOLO.push([...e,'kyp']);BOLO.kyp=k;if(typeof YER!=='undefined')YER.caliV=(YER.caliV||0)+1;}
 {const o=natureDay;natureDay=function(){const r=o.apply(this,arguments);try{kypSec();}catch(e){hataYaz(e,'kayayapi');S.kyp??=[];}return r;};}
