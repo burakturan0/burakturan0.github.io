@@ -29,7 +29,7 @@ function g3KanatPoz(u,e,A,f){const{w,kk,q}=u.kn,N=G3KN.n,P=w.geometry.attributes
    const l=L*(1-.3*(1-e));x-=sp*l;y+=cp*st*l;z+=s*cp*ct*l;}}P.needsUpdate=M.needsUpdate=true;}
 function g3Kelebek(gr){const u=gr.userData,t=g3Hazir('kelebek');if(!t)return;gr.clear();u.kan=[];const g=G3KL.eg||(G3KL.eg=g3Kart(3.6,5.2,.5)),v=DG.id%4,m=g3YassiMal('e'+v,t,['#ffffff','#fff0c0','#bcd0ff','#ffe28a'][v],1.25);for(const s of[-1,1]){const w=new THREE.Mesh(g,m);w.userData={s,g3w:1,oz:1};w.scale.z=s;gr.add(w);u.kan.push(w);}}
 // ---- küçükler ----
-Object.assign(G3KC,{sincap:['k_sincap',8,0],yilan:['k_yilan',15,0],timsah:['k_timsah',34,0],ari:['k_ari',4.2,-1.5],bocek:['k_bocek',4.4,0],cekirge:['k_cekirge',6,0],karinca:['k_karinca',2.6,0],bukalemun:['k_bukalemun',8,0],ugur:['k_ugur',3.4,0],akrep:['k_akrep',5.6,0],sinek:['k_sinek',3.2,-1.2]});
+Object.assign(G3KC,{sincap:['k_sincap',8,0],yilan:['k_yilan',15,0],timsah:['k_timsah',34,0],ari:['k_ari',4.2,-1.5],bocek:['k_bocek',4.4,0],cekirge:['k_cekirge',6,0],karinca:['k_karinca',2.6,0],bukalemun:['k_bukalemun',8,0],tuatara:['k_tuatara',8.6,0],ugur:['k_ugur',3.4,0],akrep:['k_akrep',5.6,0],sinek:['k_sinek',3.2,-1.2]});
 Object.assign(G3T,{15:'kedi',24:'porsuk',33:'sirtlan',3:'yabanokuz'});
 {const o=g3Kucuk;g3Kucuk=function(k){const g=o(k);if(!g)return g;if(k==='karinca')for(let i=0;i<5;i++){const m=i?g.children[0].clone():g.children[0];m.position.set(-i*3.6,0,Math.sin(i*1.4)*1.1);if(i)g.add(m);}return g;};}
 // örümcek kendi ağında durur: yalnız gövdesi görselden

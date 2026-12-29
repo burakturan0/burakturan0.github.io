@@ -828,9 +828,11 @@ function loadMode(m){const o=modeRead(m);if(!o)return;if(S&&S.diff!==null)save()
  S.news=oc||tr('{0} açıldı ({1}): gün {2}.',S.koy||tr('Köyün'),MODES[S.mode||'koy'].n,S.day);menuStep=null;renderMenu();focus(VIEW,homeZ());save();render();sfx('chime');goFull();}
 // ---- aile evi ve gerçek çocuklar: çocuklar anne babasının evinde yaşar, gündüz evin önünde oynar, akşam eve girer ----
 const KIDG=['top','ip','kovalamaca',tr('çember'),tr('saklambaç')];
+// bebek (15. görsel; iki yaşına dek): annesi, o yoksa babası neredeyse yanında oturur; yürürken kucağındadır; kimsesi yoksa evinin önünde
+function bebekYer(c,hm){const E=(c.p||[]).map(id=>walkers.find(w=>w.j&&w.j.v===id)).filter(Boolean),w=E.find(q=>q.f)||E[0];if(w){if(w.sleep)return null;const h=w.hd||0;return w.move||w.snl?{c,bb:2,x:w.x+Math.sin(h)*5.4,y:w.y+Math.cos(h)*5.4,yk:21,hd:h,sc:.4,i:0,f:c.f?1:0,mv:false,hop:0,gm:'',d:1}:{c,bb:1,x:w.x+15,y:w.y+11,yk:0,hd:.2,sc:.4,i:0,f:c.f?1:0,mv:false,hop:0,gm:'',d:1};}let hi=-1;for(const id of c.p||[]){const h=hm.get(id);if(h>=0){hi=h;break;}}if(hi<0)return null;const h=slot(hi);return{c,bb:1,x:h.x+12,y:h.y+44,yk:0,hd:.1,sc:.4,i:0,f:c.f?1:0,mv:false,hop:0,gm:'',d:1};}
 function kidSpots(){const K=S&&S.kids;if(!K||!K.length||battle)return[];const PH=phase(),hm=homeMap(),out=[],per=new Map();
  if(PH==='uyku')return out;
- for(const c of K){let hi=-1;for(const id of c.p||[]){const h=hm.get(id);if(h>=0){hi=h;break;}}const h=hi>=0?slot(hi):{x:S.hall[0],y:S.hall[1]+40};const n=per.get(hi)||0;per.set(hi,n+1);if(n>=6)continue;
+ for(const c of K){if(kidAge(c)<2){const b=bebekYer(c,hm);if(b)out.push(b);continue;}let hi=-1;for(const id of c.p||[]){const h=hm.get(id);if(h>=0){hi=h;break;}}const h=hi>=0?slot(hi):{x:S.hall[0],y:S.hall[1]+40};const n=per.get(hi)||0;per.set(hi,n+1);if(n>=6)continue;
   const ag=kidAge(c),cb_=Math.abs(c.b|0),gm=KIDG[(cb_+n)%KIDG.length],t=time*(gm==='kovalamaca'?1.9:1.2)+n*1.7+cb_,f=c.f?1:0,sc=.42+Math.min(14,ag)*.022;
   let x,y,mv=true,hop=0;
   const ok_=typeof okulYeri!=='undefined'&&PH==='is'&&ag>=7?okulYeri():null;
@@ -842,7 +844,7 @@ function kidSpots(){const K=S&&S.kids;if(!K||!K.length||battle)return[];const PH
   else{const ph_=Math.floor(t/3)%3;x=h.x+[-60,58,0][ph_]+Math.sin(t)*6;y=h.y+[40,46,76][ph_];}
   out.push({c,x,y,f,sc,gm:ok_?'':gm,mv,hop,d:Math.cos(t)>0?1:-1,i:n,hi});}
  return out;}
-function kidDraw2d(list){for(const k of kidSpots())list.push([k.y,()=>{person(k.x,k.y-12-k.hop,k.f?['#d6362a','#e86fa0','#8a4fc0'][k.i%3]:['#3f6e9c','#3a8a4a','#c98a2a'][k.i%3],'#3f3428',k.sc,k.mv?time*13+k.i:0,!!k.f,k.f?1:0);
+function kidDraw2d(list){for(const k of kidSpots())list.push([k.y,()=>{if(k.bb){oval(k.x,k.y-5-k.yk,5,5,'#c99a72');oval(k.x,k.y-12-k.yk,3.6,3.8,'#dba985');return;}person(k.x,k.y-12-k.hop,k.f?['#d6362a','#e86fa0','#8a4fc0'][k.i%3]:['#3f6e9c','#3a8a4a','#c98a2a'][k.i%3],'#3f3428',k.sc,k.mv?time*13+k.i:0,!!k.f,k.f?1:0);
   if(k.gm==='top')oval(k.x+16*k.d,k.y-Math.abs(Math.sin(time*6+k.i))*9,4,4,'#f1f1f1');if(k.gm==='ip'){g.strokeStyle='#c9902f';g.lineWidth=1.5;g.beginPath();g.ellipse(k.x,k.y-14,14,18*Math.abs(Math.cos(time*7+k.i)),0,0,7);g.stroke();}
   if(k.gm===tr('çember')){g.strokeStyle='#b05a2a';g.lineWidth=2;g.beginPath();g.ellipse(k.x+14*k.d,k.y-4,6,8,0,0,7);g.stroke();}}]);}
 // ---- mezarlık ve ölüm kayıtları ----
