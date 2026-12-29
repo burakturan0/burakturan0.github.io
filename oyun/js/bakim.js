@@ -35,7 +35,7 @@ const bkRenk=c=>c<25?'#b02a12':c<50?'#b06a12':'#2f7a1f',bkYaz=c=>tr('{0} odun, {
  const b=tsBin;tsBin=function(e){if(e.brz&&bkAc()){say(tr('🔧 {0} bozuk: önce onar.',VEH[e.k].n));return;}return b.apply(this,arguments);};}
 // ---- kervan: arabalı kervan uzun yolda bozulabilir; yük kaybolmaz, yalnız gecikir. Tamirci ya da araba ustası olasılığı düşürür ----
 const bkKr=c=>c.k==='o'&&!c.dv&&['kagni','atarabasi','kamyonet'].includes(c.t),bkKrOl=()=>bkUsta()||count('arabaev')||(S.asg||[]).some(a=>a.j==='f:marangoz')?.06:grc()?.22:.15;
-{const o=krAdim;krAdim=function(c,dt,g_){if(!bkAc()||!bkKr(c))return o.apply(this,arguments);if(c.bk===undefined){const R=krYol(c.a,c.b);c.bk=R&&Math.random()<bkKrOl()?Math.round(R.L*(.25+Math.random()*.5)):0;}
+{const o=krAdim;krAdim=function(c,dt,g_){if(!bkAc()||!bkKr(c))return o.apply(this,arguments);if(c.bk===undefined){const R=krHat(c);c.bk=R&&Math.random()<bkKrOl()?Math.round(R.L*(.25+Math.random()*.5)):0;}
   const r=o.apply(this,arguments);if(c.arz&&c.s!=='mola')delete c.arz;if(c.bk>0&&!c.dn&&c.s==='yol'&&c.p>=c.bk){c.bk=0;c.arz=1;c.s='mola';c.w=26;if(!battle)say(c.t==='kamyonet'?tr('🔧 Kervanının kamyonu yolda bozuldu; onarıp devam edecekler.'):tr('🔧 Kervanının tekeri kırıldı; onarıp devam edecekler.'));}return r;};}
 // ---- çizim: tahta arabada kırılan teker yerde, motorluda kaputtan duman ----
 function bakimCiz(R){if(!S||!bkAc()||battle)return;let n=0;for(const e of S.x){if(!e.brz||!VEH[e.k]||n>=12)continue;const p=tsYer(e);if(Math.hypot(p.x-cam.x,p.y-cam.y)>1500/Math.max(.35,cam.z))continue;n++;

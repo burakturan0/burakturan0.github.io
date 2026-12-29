@@ -51,7 +51,7 @@ function geoGen(){if(GEOV===3){c3Kur();return;}if(GEOV===2&&GEOK&&GEOH[0]===MAPK
  for(let t=0;t<900&&MOUNTS.length<nM*4;t++){const x=X0+r()*WW,y=Y0+r()*WH;if(!ok(x,y,420))continue;const n=3+Math.floor(r()*3),a0=r()*6;
   for(let k=0;k<n;k++){const a=a0+k*.9,d=k?140+r()*120:0,px=x+Math.cos(a)*d*1.5,py=y+Math.sin(a)*d*.7,rr=120+r()*110;MOUNTS.push({x:Math.round(px),y:Math.round(py),r:rr,h:rr*(1.3+r()*.8)});}}}
 const inLake=(x,y,m)=>{geoGen();m=m||0;for(const l of LAKES){const dx=x-l.x,dy=y-l.y;if(Math.abs(dx)>l.rx+m||Math.abs(dy)>l.ry+m)continue;const a=Math.atan2(dy,dx),f=1+.08*Math.sin(3*a+l.w)+.05*Math.sin(5*a+l.w*2);if((dx/(l.rx*f+m))**2+(dy/(l.ry*f+m))**2<1)return l;}return null;};
-const onMount=(x,y,m)=>{geoGen();m=m||0;/* kanyon duvarı: js/kanyon.js */if(S&&S.kny&&typeof knyIc==='function'/* kayıt, modülden önce okunur */){const k=knyIc(x,y,m);if(k)return k;}for(const q of MOUNTS){const R=q.r*.85+m,dy=y-q.y;if(dy>R||dy<-R)continue;const dx=(x-q.x)/1.15;if(dx*dx+dy*dy<R*R&&R>0)return q;}return null;};
+const onMount=(x,y,m)=>{geoGen();m=m||0;/* kanyon duvarı: js/kanyon.js */if(S&&S.kny&&typeof knyIc==='function'/* kayıt, modülden önce okunur */){const k=knyIc(x,y,m);if(k)return k;}for(const q of MOUNTS){const R=q.r*.85+m,dy=y-q.y;if(dy>R||dy<-R)continue;const dx=(x-q.x)/1.15;if(dx*dx+dy*dy<R*R&&R>0)return m<=6&&typeof TNO!=='undefined'&&TNO.length&&tnIc(x,y)?null:q;/* açık tünelin içi: js/tunel.js */}return null;};
 const geoNear=(x,y,m)=>!!(inLake(x,y,m)||onMount(x,y,m));
 calcBridges();
 function roadsReset(){SPK.clear();calcBridges();XKEY='';TD=null;terrain=null;tiles.clear();tilePx=0;OBK='';}
@@ -115,7 +115,7 @@ const woody=(x,y)=>GEOV===3?c3Orman(x,y):Math.sin(x/290)+Math.cos(y/330)+Math.si
 const rvClear=(x,y,r)=>cag()?((x-r.x)/640)**2+((y-r.y)/440)**2<1:((x-r.x)/430)**2+((y-r.y)/300)**2<1; // komşu köyün açıklığı
 function routePts(){const P=[];for(const r of RPOS)if(sameCont(r)&&Math.hypot(r.x-HOME.x,r.y-HOME.y)<9000)for(let i=0;i<=160;i++)P.push(roadAt(r,i/160));return P;}
 const resBox=r=>({x1:r.x1-70,x2:r.x2+70,y1:r.y1-55,y2:r.y2+55});
-function standOk(x,y,rp,ob){return !geoNear(x,y,90)&&!(GEOV===3&&(c3Yak(x,y,45)||c3Bat(x,y,20)))&&x>X0+150&&x<X1-150&&y>Y0+180&&y<Y1-120&&land(x,y)&&!wetAt(x,y)&&!wetAt(x,y+35)&&!wetAt(x,y-35)&&!wetAt(x+55,y)&&!wetAt(x-55,y)&&!(GEOV!==3&&x<1440&&Math.abs(y-cy(x))<90)
+function standOk(x,y,rp,ob){/* oyuncunun açtığı yerde 120 gün koru bitmez */if(S&&S.acy&&S.acy.some(z=>S.day-z[2]<120&&Math.hypot(z[0]-x,z[1]-y)<95))return false;return !geoNear(x,y,90)&&!(GEOV===3&&(c3Yak(x,y,45)||c3Bat(x,y,20)))&&x>X0+150&&x<X1-150&&y>Y0+180&&y<Y1-120&&land(x,y)&&!wetAt(x,y)&&!wetAt(x,y+35)&&!wetAt(x,y-35)&&!wetAt(x+55,y)&&!wetAt(x-55,y)&&!(GEOV!==3&&x<1440&&Math.abs(y-cy(x))<90)
  &&!RPOS.some(r=>rvClear(x,y,r))&&!(S.cpos&&Math.hypot(x-S.cpos[0],y-S.cpos[1])<380)&&!(S.camp&&Math.hypot(x-S.camp.x,y-S.camp.y)<220)&&!rp.some(q=>Math.abs(x-q.x)<85&&Math.abs(y-q.y)<70)
  &&!ob.some(r=>inR(x,y,r))&&!(S.roads||[]).some(r=>r.a&&r.b&&segDist(x,y,r)<70)&&Math.hypot(x-HOME.x,y-HOME.y)>300;}
 function genForest(){const out=[],F=forBox(),C=clrBox(),rp=routePts(),ob=obstacles().map(resBox),R_=Math.random,have=S.res||[],far=(x,y,d)=>!have.some(q=>Math.hypot(q.x-x,q.y-y)<d)&&!out.some(q=>Math.hypot(q.x-x,q.y-y)<d);
@@ -165,7 +165,7 @@ const mineCap=r=>r==='cevher'?Math.round(6+20*(sumF('hazine')+sumF('tasdepo'))):
 function cutWood(n){if(!S.res||!n)return n;const got=takeRes('agac',n,HOME,1500);return Math.round(got+(n-got)*.4);}
 function resDay(msg){const ob=obstacles();S.res=S.res.filter(q=>!ob.some(r=>inR(q.x,q.y,r)));let sprout=0,cw=0,cs=0;
  // işaretlenen korular ve kayalar: köylüler sabah temizler
- for(const q of S.res){if(!q.cut)continue;q.cut=0;if(blocks(q)){const n=Math.round(q.a);if(q.t==='agac'){S.wood+=n;cw+=n;}else{const k=q.t==='tas'?'tas':q.t,v=Math.round(n*.6);if(k==='altin')S.gold+=v*2;else S[k]=(S[k]||0)+v;cs+=v;}S.food=Math.max(0,S.food-2*(q.n||2));q.a=0;q.g=S.day+(q.t==='agac'?4:3);if(q.t==='agac')q.tz=1;/* yer açıldı: yerinde sürmez (js/orman.js) */}}
+ for(const q of S.res){if(!q.cut)continue;q.cut=0;if(blocks(q)){const n=Math.round(q.a);if(q.t==='agac'){S.wood+=n;cw+=n;}else{const k=q.t==='tas'?'tas':q.t,v=Math.round(n*.6);if(k==='altin')S.gold+=v*2;else S[k]=(S[k]||0)+v;cs+=v;}S.food=Math.max(0,S.food-2*(q.n||2));q.a=0;q.g=S.day+(q.t==='agac'?4:3);(S.acy=(S.acy||[]).filter(z=>S.day-z[2]<120).slice(-24)).push([q.x,q.y,S.day]);if(q.t==='agac')q.tz=1;/* yer açıldı: yerinde sürmez (js/orman.js) */}}
  if(cw||cs)msg.push(tr('🪓 Köylüler işaretli yerleri temizledi{0}{1}. Yer açıldı.',cw?': +'+cw+tr(' odun'):'',cs?tr('{0} +{1} taş ve maden',cw?',':':',cs):''));
  const regrow=[],dep=[];
  S.res=S.res.filter(q=>{if(q.g>0&&S.day>=q.g){if(q.t==='agac')regrow.push(q);else dep.push(q);return false;}return true;}); // kütük ve moloz kalkar: yer açılır
