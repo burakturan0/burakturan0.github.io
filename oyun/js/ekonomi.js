@@ -752,7 +752,7 @@ const sexOfName=nm=>{const w=String(nm||'').split(' ')[0];return FN.includes(w)?
 const sexOf=a=>a.f??(a.id%2);
 const KYAS=4,kidAge=c=>Math.floor((S.day-c.b)/KYAS);
 function civNorm(){if(!S)return;S.kids??=[];S.demc??={b:0,d:0,m:0,g:0};S.vergi??=1;for(const a of S.asg||[]){a.yas??=18+Math.floor(Math.random()*30);if(a.es===undefined)a.es=null;}}
-function suCap(){if(rsHas('sebeke'))return 9999;return Math.round(((creekFar()?6:14)+12*count('kuyu')+16*count('cesme'))*(season()===1&&!rsHas('sulama')?geoR().sumW:1));}
+function suCap(){if(rsHas('sebeke'))return 9999;return Math.round(((creekFar()?6:14)+12*count('kuyu')+16*count('cesme')+(typeof hzVar==='function'&&hzVar('pompaj')?25:0))*(season()===1&&!rsHas('sulama')?geoR().sumW:1));}
 const TAXN=[tr('Vergi yok'),tr('Düşük'),tr('Orta'),tr('Yüksek')],TAXJ=[2,0,-1,-3];
 function taxGold(){const v=S.vergi??1,p=S.pop;return v===0?0:v===1?(S.happy>=50?Math.floor(p/5):0):v===2?(S.happy>=40?Math.floor(p/3):0):Math.floor(p/2);}
 function civDie(a,msg){const i=S.asg.indexOf(a);if(i<0)return;S.asg.splice(i,1);S.pop--;S.guards=Math.max(0,Math.min(S.guards,S.pop-1));S.happy-=2;
@@ -806,7 +806,7 @@ function geoDay(msg){if(S.diff===null)return;const G=geoR(),sn=season();S.geoD??
  // kış öncesi uyarı: güzün son haftası, ambar kışı karşılamıyorsa
  {const c=cal(S.day);if(c.a===10&&c.g===20&&S.warnY!==S.day){S.warnY=S.day;const need=Math.round(S.pop*90*(.6+.3*G.cold));if(S.food<need)msg.push(tr('📦 Kış kapıda: {0} kışı için en az {1} erzak gerekir, ambarda {2} var.',BOLGE[S.reg].n,need,Math.round(S.food)));}}
  // sel: yağmurlu günlerde bölgeye göre; sulama kanalı ve itfaiye azaltır
- if(S.day>20&&S.wx==='yagmur'&&sn!==2&&Math.random()<.025*G.flood*(MAPK==='nehir'?1.3:1)){const save_=(rsHas('sulama')?.4:0)+(isN('itfaiye')?.3:0)+(hzVar('itfaiye')?.2:0);
+ if(S.day>20&&S.wx==='yagmur'&&sn!==2&&Math.random()<.025*G.flood*(MAPK==='nehir'?1.3:1)){const save_=(rsHas('sulama')?.4:0)+(isN('itfaiye')?.3:0)+(hzVar('itfaiye')?.2:0)+(hzVar('pompaj')?.25:0);
   if(Math.random()<save_)msg.push(tr('🌊 Dereler kabardı ama kanallar ve tulumbacılar suyu yönlendirdi; zarar yok.'));
   else{const l=Math.round(S.wheat*.3)+Math.round(Math.min(S.food*.08,40));S.wheat=Math.round(S.wheat*.7);S.food=Math.max(0,S.food-Math.round(Math.min(S.food*.08,40)));S.happy-=3;S.geoD.flood++;msg.push(tr('🌊 Sağanak sel getirdi: tarlalar su altında kaldı, {0} ürün kayboldu. Sulama kanalı araştır, itfaiye kur.',l));}}
  // kar yolları kapar

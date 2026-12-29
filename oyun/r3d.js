@@ -1982,8 +1982,8 @@ function envoyModel(){const gr=new T.Group(),h=animalModel(5);gr.add(h);const f=
 // kervanlar ve elçiler yoldan ve köprülerden gider (güzergâh index.html'de: caravanPos, envoys)
 // yaya figürü gittiği yöne döndürür (figürün yüzü +z); duruyorsa son yönü ya da verilen yönü korur. Yürüyorsa true
 function faceMove(o,x,y,rest){const st=o.userData.fm||(o.userData.fm={x,y,h:rest??0,m:0});const dx=x-st.x,dy=y-st.y,dd=Math.hypot(dx,dy);st.x=x;st.y=y;
- let want=null;if(dd>.08&&dd<80){want=Math.atan2(dx,dy);st.m=.2;}else{st.m-=frameDt||.016;if(st.m<=0&&rest!=null)want=rest;}
- if(want!=null){let df=want-st.h;df=Math.atan2(Math.sin(df),Math.cos(df));st.h+=df*Math.min(1,(frameDt||.016)*10);}o.rotation.y=st.h;return st.m>0;}
+ let want=null;if(dd>Math.max(.08,Math.min(.06,frameDt||.016)*5)&&dd<80){/* çok küçük konum düzeltmeleri yön değiştirmez */want=Math.atan2(dx,dy);st.m=.2;}else{st.m-=frameDt||.016;if(st.m<=0&&rest!=null)want=rest;}
+ if(want!=null){let df=want-st.h;df=Math.atan2(Math.sin(df),Math.cos(df));const ek=Math.min(.09,frameDt||.016)*9;/* saniyede en çok 9 radyan: kare hızı düşse de tek karede arkasına dönmez */st.h+=Math.max(-ek,Math.min(ek,df*Math.min(1,(frameDt||.016)*10)));}o.rotation.y=st.h;return st.m>0;}
 // ---------- askerler: 16 dönem kıyafeti, zırhı ve silahı (özgün tasarım; oyun değerlerine dokunmaz) ----------
 // dönem: 0 taş · 1 neolitik · 2 bakır · 3 tunç · 4 demir · 5 zincir · 6 plaka · 7 barut · 8 1800'ler · 9 1900 · 10 çelik miğfer · 11 yelek · 12 modern · 13 dış iskelet · 14 güç zırhı · 15 kozmik
 const AE=d=>d<=2?0:d<=9?d-2:d===10?8:d===11?9:d<=13?10:d<=15?11:d<=17?12:d<=19?13:d<=22?14:15,ZRM=new Map(),TAK=s=>s?['#8a2f2a','#5a1f1c','#d9a441']:['#2f5f8a','#1f3f5f','#e8e0c8'];

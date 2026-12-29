@@ -5,7 +5,7 @@ const SHIPS={sal:{n:tr('Sal'),age:2,cost:{wood:30},war:0,trade:1,sp:40,t:20},kad
  buharli:{n:tr('Buharlı gemi'),age:7,cost:{wood:60,gold:220},war:1,trade:6,sp:90,t:45},muhrip:{n:tr('Muhrip'),age:8,cost:{gold:400},war:1,trade:6,sp:110,t:50},yildiz:{n:tr('Yıldız kruvazörü'),age:10,cost:{gold:700},war:1,trade:10,sp:150,t:55}};
 const bOff=k=>k==='liman'||k==='denizus'?!SEA():!!(B[k]&&B[k].cag&&!cag());
 const shipAge=()=>cag()?level():profAge();
-const shipFor=a=>Object.keys(SHIPS).filter(k=>SHIPS[k].war&&SHIPS[k].age<=a).pop()||'kadirga';
+const shipFor=a=>Object.keys(SHIPS).filter(k=>SHIPS[k].war&&!SHIPS[k].ek&&SHIPS[k].age<=a).pop()||'kadirga';
 const coastal=i=>{const r=RPOS[i];if(!r||!SEA())return false;const c=coastPt(r.x,r.y);return Math.hypot(c.x-r.x,c.y-r.y)<3000;};
 const warships=()=>(S.ships||[]).filter(s=>SHIPS[s.t].war).length;
 const fleetCap=()=>S.b.reduce((n,k,i)=>n+(k==='liman'?2+2*(lvOf(i)-1):0),0);
@@ -21,7 +21,7 @@ function harborHtml(){const cap=fleetCap(),q=S.sq,fl=S.ships||[],qq=S.sqq||[],us
  let h=tr('<p><b>⚓ Filo</b> {0}/{1}{2}<br><small>Her gemi her gün ticaret getirir; denizaşırı halklara ulaştırır. Savaş gemileri korsanlara karşı kıyıyı korur ve denizaşırı sefere ordu taşır.</small></p>',fl.length,cap,fl.length?': '+Object.entries(fl.reduce((o,s)=>(o[s.t]=(o[s.t]||0)+1,o),{})).map(([k,n])=>n+' '+SHIPS[k].n).join(', '):tr(' · henüz gemi yok'));
  if(q)h+=tr('{0}<button data-rush="q">⚡ Hemen bitir · {1} altın</button>',pbar(1-wleft(q)/q.tot,tr('⏳ {0} yapılıyor: <b>{1} sn</b>',SHIPS[q.k].n,Math.ceil(wleft(q)))),rushCost(wleft(q)));
  if(qq.length)h+=tr('<p><small>Sırada:</small> {0}</p>',qq.map((o,i)=>'<button data-unship="'+i+'">'+SHIPS[o.k].n+' ✖</button>').join(' '));
- if(!q||qq.length<4)h+=Object.keys(SHIPS).filter(k=>SHIPS[k].age<=shipAge()).slice(-2).map(k=>{const o=SHIPS[k],w=used>=cap?tr('tersane dolu'):!shipCostOK(k)?tr('kaynak yetmiyor'):'';return tr('<button class="choice" data-ship="{0}" {1}><b>{2}{3} yap</b> <small>{4} · {5} sn · günde {6} altın{7}</small></button>',k,w?'disabled':'',o.war?'⚔️ ':'🛶 ',o.n,Object.entries(o.cost).map(([a,v])=>v+' '+RES[a]).join(', '),o.t,o.trade,w?' ('+w+')':'');}).join('');
+ if(!q||qq.length<4)h+=[...Object.keys(SHIPS).filter(k=>!SHIPS[k].ek&&SHIPS[k].age<=shipAge()).slice(-2),...Object.keys(SHIPS).filter(k=>SHIPS[k].ek&&SHIPS[k].age<=shipAge())].map(k=>{const o=SHIPS[k],w=used>=cap?tr('tersane dolu'):!shipCostOK(k)?tr('kaynak yetmiyor'):'';return tr('<button class="choice" data-ship="{0}" {1}><b>{2}{3} yap</b> <small>{4} · {5} sn · günde {6} altın{7}</small></button>',k,w?'disabled':'',o.war?'⚔️ ':'🛶 ',o.n,Object.entries(o.cost).map(([a,v])=>v+' '+RES[a]).join(', '),o.t,o.trade,w?' ('+w+')':'');}).join('');
  return h;}
 
 // ---- ordu evi: sıralı asker eğitimi (gerçek zamanlı strateji mantığı) ----
