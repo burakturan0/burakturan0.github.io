@@ -671,6 +671,7 @@ function icon(k){
   if(k==='degirmen')for(let j=0;j<4;j++){const q=.5+j*Math.PI/2;line(0,-44,Math.cos(q)*40,-44+Math.sin(q)*40,6,'#f1ead8');}}
  else if(k in ANIMALS){const z=['manda','okuz','at','esek','inek'].includes(k)?2.6:3.4;g.scale(z,z);animal(-2,k==='at'||k==='esek'?5:2,ANIMALS[k],1);}
  else if(k==='agac'){g.scale(1.7,1.7);oak(-6,14,1,0);}
+ else if(k==='heykel'){rect(-13,18,26,8,'#b9ae9b');rect(-7,-8,14,27,'#e6dfd0',4);poly([[-9,19],[9,19],[7,2],[-7,2]],'#d8cfbe');oval(0,-15,6,7,'#efe9dc');line(-8,-5,-12,8,4,'#e6dfd0');line(8,-5,11,8,4,'#d8cfbe');}else if(k==='teleskop'){rect(-15,12,30,14,'#a98a6a');rect(-15,12,30,3,'#c7a884');for(const x of[-9,0,9])line(0,-2,x,12,2.4,'#2a2420');line(-17,2,15,-15,8,'#4a3020');line(11,-13,17,-16,11,'#2e1e14');line(-18,2.6,-13,0,5,'#c98a3a');}
  else if(k==='koykapi'){for(const s of[-24,16])rect(s,-14,8,40,'#c9a184');rect(-28,-20,56,8,'#b98a6a');poly([[-28,-20],[28,-20],[0,-38]],'#7a5236');}
  else if(k==='kameriye'){for(const s of[-20,-7,6,18])rect(s,-6,3,32,'#5a3a24');poly([[-28,-5],[28,-5],[0,-30]],'#b59a5a');}
  else if(k==='kule'){g.scale(1.1,1.1);tower(0,42);}

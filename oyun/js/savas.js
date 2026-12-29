@@ -391,7 +391,7 @@ function updateFolk(dt){
  const DN_=dondVarMi(),YS_=new Map();walkers=jobs.map((j,i)=>{
   let w=old.get(j.id);
   if(!w){const q=j.at&&j.at.sp?{x:j.at.sp[0],y:j.at.sp[1]}:j.r==='istek'?{x:j.at.x-150,y:j.at.y+110}:j.at||(S.b.length?slot(i%S.b.length):VIEW);if(j.at&&j.at.sp)delete j.at.sp;w={id:j.id,x:q.x,y:q.y+(j.at?0:55),p:j.at?j.n*3.7%30:rand(0,30),f:j.at?0:(j.v!==undefined?j.v%2:i%2),side:1};}
-  if(typeof yldTik!=='undefined'&&yldTik(w,j,dt,gdt*NS))return w;/* oyuncunun yoldaşı: js/yoldas.js */if(typeof dgsDur!=='undefined'&&dgsDur(w,j))return w;/* oyuncuyla takas ediyor: js/degis.js */
+  if(typeof yldTik!=='undefined'&&yldTik(w,j,dt,gdt*NS))return w;/* oyuncunun yoldaşı: js/yoldas.js */if(typeof snlTik!=='undefined'&&snlTik(w,j,dt))return w;/* düğün ve sofra: js/senlik.js */if(typeof dgsDur!=='undefined'&&dgsDur(w,j))return w;/* oyuncuyla takas ediyor: js/degis.js */
   let q=plan(w,j,bx);const made=MAKES[j.r];
   // gece: nöbetteki bekçi devriyede, nöbet dışındaki ordu evinde uyur
   let gSleep=false;w.watch=false;if(j.at&&j.at.yr>S.day&&!battle&&typeof yaraYeri!=='undefined'){q=yaraYeri(j.at);gSleep=nightNow();}else if(j.at&&isGuard(j.r)&&!battle&&nightNow()){const wi=WATCH.get(j.id);if(wi!==undefined){q={...patrolPt(wi,WATCH.size,bx),work:false};w.watch=true;}
@@ -553,6 +553,7 @@ function draw(){
   if(e.k in ANIMALS)list.push([y+8,()=>{const q=time*.4+e.id,d=Math.cos(q)>0?1:-1,X0=x+Math.sin(q)*(e.k==='ordek'?26:10);if(e.k==='ordek'){oval(X0,y+4,13,3.5,'#dff6fa88');animal(X0,y-4+Math.sin(time*3+e.id),10,d);}else animal(X0,y,ANIMALS[e.k],d);}]);
   else if(VEH[e.k]){if(!battle){const r=ridePos(e);list.push([r.y+10,()=>{g.save();g.translate(r.x,r.y+6);g.scale(r.d,1);vehicle(e.k,r.t,true);g.restore();}]);}}
   else if(e.k==='agac')list.push([y,()=>oak(x,y,.85,0)]);
+  else if(e.k==='heykel')list.push([y+6,()=>{rect(x-13,y-6,26,8,'#b9ae9b');poly([[x-10,y-5],[x+10,y-5],[x+7,y-24],[x-7,y-24]],'#d8cfbe');rect(x-8,y-42,16,20,'#e6dfd0',4);oval(x,y-49,6,7,'#efe9dc');}]);else if(e.k==='teleskop')list.push([y+6,()=>{rect(x-15,y-12,30,14,'#a98a6a');for(const u of[-9,0,9])line(x,y-26,x+u,y-12,2.4,'#2a2420');line(x-17,y-22,x+15,y-39,8,'#4a3020');line(x+11,y-37,x+17,y-40,11,'#2e1e14');}]);
   else if(e.k==='koykapi')list.push([y+6,()=>{for(const s of[-30,22])rect(x+s,y-50,9,54,'#c9a184');rect(x-34,y-58,70,9,'#b98a6a');poly([[x-34,y-58],[x+36,y-58],[x+1,y-82]],'#7a5236');}]);
   else if(e.k==='kameriye')list.push([y+6,()=>{for(const s of[-22,-8,8,20])rect(x+s,y-34,3,38,'#5a3a24');poly([[x-32,y-32],[x+32,y-32],[x,y-58]],'#b59a5a');}]);
   else if(!battle){if(e.k==='kule')list.push([y+4,()=>tower(x,y)]);if(e.k==='barikat')list.push([y+8,()=>barrier(x,y)]);if(e.k==='kangal')list.push([y+8,()=>{const q=time*.8+e.id;dog(x+Math.sin(q)*14,y,Math.cos(q)>0?1:-1);}]);}
