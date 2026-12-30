@@ -38,3 +38,6 @@ function g3Yusuf(gr){const t=g3Hazir('yusuf');if(!t)return;const m=g3YassiMal('y
 function g3Orumcek(gr){const o=gr.userData.orm,m=o&&g3Nes('k_orumcek',5.5);if(!m)return;gr.remove(o);const g=new THREE.Group();m.rotation.y=-Math.PI/2;m.position.y=-1.5;m.castShadow=false;g.add(m);g.position.copy(o.position);gr.add(g);gr.userData.orm=g;}
 // ---- tren: 12. döneme kadar buharlı, 15. dönemden sonra hızlı tren (aradaki dizel görselde yok) ----
 function g3Tren(gr,t,d,i,dolu){if(!cag())return null;if(t==='ucak'){const m=g3Nes('a_ucak',96);if(!m)return null;m.position.y=-9;gr.add(m);return gr;}const hz=d>=15;if(!i){const m=g3Nes(hz?'a_hizli':'a_lokomotif',hz?78:70);if(!m)return null;gr.add(m);gr.userData.bm=!hz;return gr;}if(hz&&!dolu)return null;const m=g3Nes('a_vagon',56);if(!m)return null;gr.add(m);return gr;}
+
+// yaban hayvanının modeli hâlâ iniyor mu (en çok 2,5 saniye beklenir, dosya gelmezse eski model çizilir)
+const G3BK=new Map();function g3Bekler(k,t){if(!G3.ac||g3Menu())return false;const ad=(typeof G3KU!=='undefined'&&G3KU[k]||G3KC[k]||[])[0]||G3T[t];if(!ad||!/^[a-z_0-9]+$/.test(ad))return false;if(g3Al(ad)||G3.D.has(ad))return false;const z=G3BK.get(ad)??(G3BK.set(ad,performance.now()),performance.now());return performance.now()-z<2500;}

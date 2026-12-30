@@ -229,10 +229,10 @@ function goFull(force){try{const el=document.documentElement,lock=()=>{try{scree
  const r=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen?el.webkitRequestFullscreen():null;if(r&&r.then)r.then(lock).catch(()=>{});else lock();}catch(e){}}
 function toggleFull(){if(fsOn()){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}else goFull(true);}
 addEventListener('fullscreenchange',()=>{setTimeout(fit,60);render();});addEventListener('webkitfullscreenchange',()=>{setTimeout(fit,60);render();});
-function newGameDraft(){NG={fog:fogOn0,msize:'orta',map:'nehir',mseed:1+Math.floor(Math.random()*900000),mode:'cag',koy:pickR(CAGADI),mu:pickR(BEY_E),ulke:tr('Anadolu'),look:{...LOOK0,bas:'bork'},reg:'ic',kok:'ciftci',diff:'orta',home:null,slot:0,gv:/v3/.test(location.hash)?3:2,sek:'kita',kay:'dengeli'};menuStep='n1';}
+function newGameDraft(){NG={fog:fogOn0,msize:'orta',map:'nehir',mseed:1+Math.floor(Math.random()*900000),mode:'cag',koy:pickR(CAGADI),mu:pickR(BEY_E),ulke:tr('Anadolu'),look:{gk:1,...LOOK0,bas:'bork'},reg:'ic',kok:'ciftci',diff:'orta',home:null,slot:0,gv:/v3/.test(location.hash)?3:2,sek:'kita',kay:'dengeli'};menuStep='n1';}
 // biçim ya da cinsiyet değişince, oyuncunun yazmadığı (hazır) adlar yeni duruma uyar
 function fixNames(){if([...KOYADI,...OBAADI,...CAGADI].includes(NG.koy)&&!koyList(NG.mode).includes(NG.koy))NG.koy=pickR(koyList(NG.mode));const nl=nameList(NG.mode,NG.look.g);if(ALLN.includes(NG.mu)&&!nl.includes(NG.mu))NG.mu=pickR(nl);}
-function lookClick(v){const[k,x]=v.split(':'),L=NG.look;
+function lookClick(v){const[k,x]=v.split(':'),L=NG.look;if(k!=='g')L.gk=0;/* ten, saç, başlık ya da giysi seçen kendi çizdiği kişiyi görür */
  if(k==='rnd'){NG.look=rndLook(L.g);}
  else if(k==='g'){if(L.g!==x){L.g=x;L.bas=x==='k'?(NG.mode==='kabile'?'hotoz':'yemeni'):(NG.mode==='kabile'?'bork':'fotr');fixNames();}}
  else L[k]=['ten','sac','giy'].includes(k)?+x:x;
