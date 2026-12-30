@@ -73,3 +73,9 @@ function musTik(w,j,a,PH,dt){const bit=()=>{w.mus=null;w.musS=time+50+Math.rando
  /* aldığıyla evine */const h=m.h??=homeMap().get(j.v)??-1,e=h>=0?slot(h):{x:S.hall[0]+((j.v%5)-2)*34,y:S.hall[1]+28},X=e.x+((j.v%3)-1)*7,Y=e.y+42;if(m.t>40||m.t>1&&Math.hypot(w.x-X,w.y-Y)<30)return bit();return{x:X,y:Y,work:false,carry:m.mal};}
 // tezgâha döner; önce bakar, sonra el kol ederek pazarlık eder, sonra seçer
 function musPoz(w,o,u,P){const m=w.mus;if(!m||m.k!==1||w.move)return P;const s=slot(m.i);o.rotation.y=Math.atan2(s.x-w.x,s.y-w.y);if(m.t<2.5)return null;if(m.t<8){u.es='mus'+m.i;u.sira=m.n%2;u.kt=w.p;return'konus';}return'kar';}
+
+// ---- açık hava dersi: okulun önünde yazı tahtası, karşısında minderlere oturan çocuklar. Yapının kendi ekseninde ölçülür; döndürülmüş okulda da önündedir ----
+const DISARDA=()=>!/^(yagmur|firtina|kar|tipi|dolu)$/.test(S.wx),yapiOn=(i,x,z)=>{const s=slot(i),r=S.p[i]&&S.p[i][2]||0,q=dondNokta({x:s.x,y:s.y},r,{x:s.x+x,y:s.y+z});return{x:q.x,y:q.y,a:dondA(r)};};
+function okulSira(n){const i=okulIx();if(i<0||!DISARDA()||n>8)return null;const q=yapiOn(i,[0,-19,19][n%3],77+Math.floor(n/3)*13);/* söz alan ayağa kalkar */const k=Math.max(1,Math.min(9,(S.kids||[]).filter(c=>kidAge(c)>=7).length));return{x:q.x,y:q.y,hd:q.a+Math.PI,oz:Math.floor(time/9)%2&&Math.floor(time/18)%k===n?'konus':'otur'};}
+// ---- sağlık ocağı: ilk hasta yatakta yatar, ötekiler yanında oturup bekler; şifacı yatağın başındadır ----
+const hstBas=()=>{const i=S.b.indexOf('saglik');if(i<0||phase()!=='is')return null;const s=slot(i),L=walkers.filter(w=>w.j&&w.j.v!==undefined&&!w.move&&!w.sleep&&w.hal&&w.hal[3]&&Math.hypot(w.x-s.x,w.y-s.y)<95);if(!L.length)return null;return{i,w:L.reduce((a,b)=>(b.hyt||0)>(a.hyt||0)||(b.hyt||0)===(a.hyt||0)&&b.id<a.id?b:a)};};

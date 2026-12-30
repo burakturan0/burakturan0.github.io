@@ -400,7 +400,7 @@ function updateFolk(dt){
   // köylünün günü: sabah işe, öğlen işinin başında yemek, akşam yemek yerine, sonra eve, gece uyku
   const av=j.v!==undefined?A.get(j.v):null,a=av&&needOf(av[0]),hi=av?(HM.get(j.v)??-1):-1;let eatR=0,atHome=false;
   if(a&&!battle){const hs=hi>=0?slot(hi):{x:S.hall[0]+((j.v%5)-2)*34,y:S.hall[1]+70},door={x:hs.x+((j.v%3)-1)*7,y:hs.y+42};w.kap={x:hs.x,y:hs.y+6};
-   if(a.hs&&PH!=='uyku'){const kl=PH==='is'?S.b.indexOf('saglik'):-1,ks=kl>=0?slot(kl):null;q=ks?{x:ks.x-24+(j.v%4)*16,y:ks.y+48,work:false}:{x:door.x,y:door.y,work:false};atHome=!ks;eatR=S.food>0?6:0;}/* hasta: gündüz sağlık ocağında, yoksa evinde yatar */
+   if(a.hs&&PH!=='uyku'){const kl=PH==='is'?S.b.indexOf('saglik'):-1,ks=kl>=0?slot(kl):null;q=ks?{x:ks.x-6+(j.v%4)*15,y:ks.y+78,work:false}:{x:door.x,y:door.y,work:false};atHome=!ks;eatR=S.food>0?6:0;}/* hasta: gündüz sağlık ocağında, yoksa evinde yatar */
    else if(PH==='is'&&S.dev&&typeof protestoYeri!=='undefined'&&protestoYeri(a,j.v)){q=protestoYeri(a,j.v);w.haul=false;}
    else if(PH==='ogle'){q={x:q.x,y:q.y,work:false,carry:null};eatR=S.food>0?14:0;}
    else if(PH==='aksam'||PH==='uyku'||PH==='sabah'&&w.sleep){
