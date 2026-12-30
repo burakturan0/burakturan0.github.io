@@ -18,6 +18,7 @@ button{border:1px solid #b9a583;background:#f4ecdcf2;border-radius:9px;box-shado
 #top button{background:#e9c79aee}
 button.on,#tabs button.on,#more button.on,#next,#htb{background:#e0a467}
 #tabs button,#more button{border-radius:10px}#more{border:1px solid #b9a583;border-radius:12px;background:#faf5ea}
+.lkcag .lko .lkr:nth-child(n+4){display:none}.mbox .mnav{position:sticky;bottom:-12px;background:inherit;padding:6px 0 8px;z-index:3}#app:has(.tray) #ksgir{display:none}
 .mbox{border:1px solid #b9a583;border-radius:14px;box-shadow:0 10px 34px #0007;background:#f7f0e3}
 .mbtn{background:#e0a467}.mbtn.alt{background:#efe5d1}
 .mtitle{color:#8f4a22;text-shadow:none;letter-spacing:.14em}.mbox h3{color:#8f4a22}

@@ -359,7 +359,7 @@ function why(k){
  if(B[k]){const n=count(k)+(S.cons||[]).filter(c=>c.k===k).length,c=bldCap(k);if(n>=c)return tr('Yapı hakkı dolu ({0}/{1}): görev tamamla ya da çağ atla',n,c);}
  if(B[k]||isRoad(k)||VEH[k])return'';
  if(PEOPLE.includes(k)&&S.pop>=cap())return tr('Önce ev kur: yer yok');
- if(GUARDS.includes(k)){if(S.guards>=guardCap())return count('kulube')?tr('Kulübeler dolu'):tr('Önce bekçi kulübesi kur');
+ if(GUARDS.includes(k)){if(S.guards>=guardCap())return count('kulube')?tr('Kulübeler dolu'):tr('Önce kışla kur');
   if(S.pop-S.guards-people()<1)return tr('Bekçi olacak boşta köylü yok');}
  if(WALLS[k]&&!nx(WALLS[k]))return tr('Önce {0} koy',X[WALLS[k]][0].toLocaleLowerCase('tr-TR'));
  if(penOf(k)){const q=penOf(k);if(penCount(q)>=penCap(q))return tr('Yer yok: {0} kur',penNeed[q]);}
@@ -382,6 +382,7 @@ const YSH=[[0,0],...[...Array(8)].map((_,i)=>[Math.cos(i*.785)*16,Math.sin(i*.78
 function yerAyir(M,w,q){const bos=(x,y)=>{const a=Math.floor(x/13),b=Math.floor(y/13);for(let i=-1;i<2;i++)for(let k=-1;k<2;k++){const L=M.get((a+i)*9973+b+k);if(L)for(const p of L)if(Math.hypot(p[0]-x,p[1]-y)<12)return false;}return true;},al=(x,y)=>{const k=Math.floor(x/13)*9973+Math.floor(y/13),L=M.get(k);L?L.push([x,y]):M.set(k,[[x,y]]);};
  const e=w.ys;if(e&&Math.hypot(e[0]-q.x,e[1]-q.y)<1.5&&(e[2]||e[3])&&bos(q.x+e[2],q.y+e[3])){al(q.x+e[2],q.y+e[3]);return{...q,x:q.x+e[2],y:q.y+e[3]};}
  const ac=q.work&&typeof acikIs!=='undefined'&&acikIs(q);for(const[dx,dy]of YSH){const x=q.x+dx,y=q.y+dy;if(!bos(x,y)||(dx||dy)&&!ac&&!(typeof yerBos!=='undefined'?yerBos(x,y):dry(x,y)))continue;al(x,y);w.ys=[q.x,q.y,dx,dy];return dx||dy?{...q,x,y}:q;}al(q.x,q.y);return q;}
+const hzKisi=v=>.86+g3Kar((v|0)*13+5)%100*.0028;/* kişinin kendi yürüyüş temposu */
 function updateFolk(dt){
  updateRides(dt);
  const jobs=jobsList(),bx=villageBox(),old=new Map(walkers.map(w=>[w.id,w]));
@@ -416,7 +417,8 @@ function updateFolk(dt){
   // hedef kalabalıksa (yemek yeri, ambar önü) yanına yerleşir: yerinde sayarak yürümez
   if(w.yt){if(Math.hypot(q.x-w.yt.x,q.y-w.yt.y)<16&&Math.hypot(q.x-w.x,q.y-w.y)<75){q={...q,x:w.x,y:w.y};T=w;}else w.yt=null;}
   else{const d_=Math.hypot(q.x-w.x,q.y-w.y);w.tk=d_>3&&d_<60&&(w.sd??1e9)-d_<18*dt?(w.tk||0)+dt:0;w.sd=d_;if(w.tk>.6){w.yt={x:q.x,y:q.y};w.tk=0;}}
-  const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*hzYol(hzEgim(w.x,w.y,T.x,T.y))*dt*(a?genHz(a):1)*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
+  const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?110:58)*speedOn(w.x,w.y)*hzYol(hzEgim(w.x,w.y,T.x,T.y))*dt*(a?genHz(a)*hzKisi(j.v):1)*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
+  /* herkes kendi şeridinde yürür: uzaktaki hedefe giderken yolun biraz yanından */if(a&&!battle&&T!==w&&dT>90){const k=(g3Kar(j.v*7+3)%100/50-1)*26*Math.min(1,(dT-90)/120),X=T.x-(T.y-w.y)/dT*k,Y=T.y+(T.x-w.x)/dT*k;if(!w.xg&&dry(X,Y)&&!onMount(X,Y)&&(typeof yerBos==='undefined'||yerBos(X,Y)))T={x:X,y:Y};}
   w.j=j;w.carry=q.carry;w.move=dT>3;
   const ox_=w.x,oy_=w.y;if(typeof yerAdim==='undefined'||q.work&&d<110&&acikIs(q))stepDry(w,T.x,T.y,v);else yerAdim(w,T.x,T.y,v,dt);
   // yürüme yönü: gidilen yöne dönük (3B'de yan yan kaymasın), yön yumuşakça döner
@@ -501,8 +503,8 @@ function villageLife(list){kidDraw2d(list);graveDraw2d(list);
   else list.push([y,()=>{oval(x,y+5,9,3,'#0003');oval(x,y,8,5,'#6d6a66');oval(x+7*d,y-4,4.5,4.5,'#6d6a66');poly([[x+7*d-4,y-7],[x+7*d-2,y-12],[x+7*d,y-8]],'#4a4845');poly([[x+7*d,y-8],[x+7*d+2,y-12],[x+7*d+4,y-7]],'#4a4845');line(x-7*d,y-1,x-13*d,y-8+Math.sin(time*3)*2,2.5,'#6d6a66');}]);});
 }
 // köylü etiketleri: üst üste binen etiket çizilmez (seçili köylününki önce yazılır)
-function labelPlan(pt,sz){const L=walkers.filter(w=>!w.sleep&&w.j.r!=='muhtar'&&w.j.r!=='istek').map(w=>{const t=(w.j.v!==undefined&&cam.z>=1?vName(w.j.v)+' · ':'')+ROLES[w.j.r][0],p=pt(w),on=w.j.v!==undefined&&w.j.v===gorev;return{t,p,on,wd:tk(t).length*sz*.56};}).filter(o=>o.p).sort((a,b)=>b.on-a.on);
- const box=[],out=[];for(const o of L){let y=o.p.y,ok=false;for(const dy of[0,-sz*1.25,sz*1.25]){const r=[o.p.x-o.wd/2,y+dy-sz,o.wd,sz*1.2];if(!box.some(b=>r[0]<b[0]+b[2]&&b[0]<r[0]+r[2]&&r[1]<b[1]+b[3]&&b[1]<r[1]+r[3])){box.push(r);out.push({...o,y:y+dy});ok=true;break;}}}return out;}
+function labelPlan(pt,sz,dolu){const L=walkers.filter(w=>!w.sleep&&w.j.r!=='muhtar'&&w.j.r!=='istek').map(w=>{const t=(w.j.v!==undefined&&cam.z>=1?vName(w.j.v)+' · ':'')+ROLES[w.j.r][0],p=pt(w),on=w.j.v!==undefined&&w.j.v===gorev;return{t,p,on,r:w.j.r,wd:tk(t).length*sz*.56};}).filter(o=>o.p).sort((a,b)=>b.on-a.on);
+ const box=dolu||[],out=[];for(const o of L){if(!o.on&&out.some(q=>q.r===o.r&&Math.abs(q.p.x-o.p.x)<150&&Math.abs(q.p.y-o.p.y)<70))continue;/* aynı işi yapan yan yana kişilerden biri yazılır */let y=o.p.y,ok=false;for(const dy of[0,-sz*1.25,sz*1.25]){const r=[o.p.x-o.wd/2,y+dy-sz,o.wd,sz*1.2];if(!box.some(b=>r[0]<b[0]+b[2]&&b[0]<r[0]+r[2]&&r[1]<b[1]+b[3]&&b[1]<r[1]+r[3])){box.push(r);out.push({...o,y:y+dy});ok=true;break;}}}return out;}
 // gece: evlerin pencereleri yanar, uyuyanların evinin üstünde 💤 (2B ve 3B için aynı; pt dünya noktasını ekrana çevirir)
 function nightLights(pt){const n=darkness();if(n<=.2)return;g.globalAlpha=Math.min(1,n*1.3);
  const torch=(x,y,c)=>{c=c||1;const f=1+Math.sin(time*13+x)*.12;if(!gfxLow){g.fillStyle='rgba(255,170,60,.22)';g.beginPath();g.arc(x,y,46*c*f,0,7);g.fill();}oval(x,y,5*c*f,8*c*f,'#ff9a30');oval(x,y+1*c,2.5*c,4*c,'#ffe27a');};
