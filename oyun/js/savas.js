@@ -418,7 +418,7 @@ function updateFolk(dt){
   if(w.yt){if(Math.hypot(q.x-w.yt.x,q.y-w.yt.y)<16&&Math.hypot(q.x-w.x,q.y-w.y)<75){q={...q,x:w.x,y:w.y};T=w;}else w.yt=null;}
   else{const d_=Math.hypot(q.x-w.x,q.y-w.y);w.tk=d_>3&&d_<60&&(w.sd??1e9)-d_<18*dt?(w.tk||0)+dt:0;w.sd=d_;if(w.tk>.6){w.yt={x:q.x,y:q.y};w.tk=0;}}
   const dx=q.x-w.x,dy=q.y-w.y,d=Math.hypot(dx,dy),dT=Math.hypot(T.x-w.x,T.y-w.y),v=(dT>160?88:58)*speedOn(w.x,w.y)*hzYol(hzEgim(w.x,w.y,T.x,T.y))*dt*(a?genHz(a)*hzKisi(j.v):1)*(a&&spdX()>1?Math.min(3,spdX()):1)*Math.min(3,nightMul());
-  /* herkes kendi şeridinde yürür: uzaktaki hedefe giderken yolun biraz yanından */if(a&&!battle&&T!==w&&dT>90){const k=(g3Kar(j.v*7+3)%100/50-1)*26*Math.min(1,(dT-90)/120),X=T.x-(T.y-w.y)/dT*k,Y=T.y+(T.x-w.x)/dT*k;if(!w.xg&&dry(X,Y)&&!onMount(X,Y)&&(typeof yerBos==='undefined'||yerBos(X,Y)))T={x:X,y:Y};}
+  /* herkes kendi şeridinde yürür: uzaktaki hedefe giderken yolun biraz yanından */if(a&&!battle&&T!==w&&dT>90){const k=(g3Kar(j.v*7+3)%100/50-1)*26*Math.min(1,(dT-90)/120),X=T.x-(T.y-w.y)/dT*k,Y=T.y+(T.x-w.x)/dT*k;if(!w.xg&&dry(X,Y)&&!onMount(X,Y)&&(typeof yerBos==='undefined'||yerBos(X,Y)&&[.12,.25,.4,.6,.8].every(q=>yerBos(w.x+(X-w.x)*q,w.y+(Y-w.y)*q))))T={x:X,y:Y};/* yan şeritte duvar varsa düz yoldan gider */}
   w.j=j;w.carry=q.carry;w.move=dT>3;
   const ox_=w.x,oy_=w.y;if(typeof yerAdim==='undefined'||q.work&&d<110&&acikIs(q))stepDry(w,T.x,T.y,v);else yerAdim(w,T.x,T.y,v,dt);
   // yürüme yönü: gidilen yöne dönük (3B'de yan yan kaymasın), yön yumuşakça döner
