@@ -71,6 +71,7 @@ function musTik(w,j,a,PH,dt){const bit=()=>{w.mus=null;w.musS=time+50+Math.rando
  if(m.k===0){if(!musAcik(m.i)||m.t>45)return bit();if(m.t>.5&&!w.move&&Math.hypot(w.x-s.x,w.y-s.y)<135){m.k=1;m.t=0;}}else if(m.k===1&&m.t>12+m.n*2){m.k=2;m.t=0;}
  if(m.k<2)return{x:s.x+MUS_Y[m.n][0],y:s.y+MUS_Y[m.n][1],work:false};
  /* aldığıyla evine */const h=m.h??=homeMap().get(j.v)??-1,e=h>=0?slot(h):{x:S.hall[0]+((j.v%5)-2)*34,y:S.hall[1]+28},X=e.x+((j.v%3)-1)*7,Y=e.y+42;if(m.t>40||m.t>1&&Math.hypot(w.x-X,w.y-Y)<30)return bit();return{x:X,y:Y,work:false,carry:m.mal};}
+/* günlük yaşam süstür: biri hata verirse sahne durmaz, o hareket atlanır */const yasamKor=(f,d)=>{try{return f();}catch(e){hataYaz(e,'yasam');return d;}};
 // tezgâha döner; önce bakar, sonra el kol ederek pazarlık eder, sonra seçer
 function musPoz(w,o,u,P){const m=w.mus;if(!m||m.k!==1||w.move)return P;const s=slot(m.i);o.rotation.y=Math.atan2(s.x-w.x,s.y-w.y);if(m.t<2.5)return null;if(m.t<8){u.es='mus'+m.i;u.sira=m.n%2;u.kt=w.p;return'konus';}return'kar';}
 
@@ -87,3 +88,13 @@ function kahTik(w,j,a,PH,dt){const cik=()=>{w.kah=null;w.kahS=time+60+Math.rando
  if(S.b[m.i]!=='kahve')return cik();const q=kahOtur(m.i,m.n);if(Math.hypot(w.x-q.x,w.y-q.y)<34)m.t+=dt;else if((m.g=(m.g||0)+dt)>60)return cik();if(m.t>m.s)return cik();return{x:q.x,y:q.y,work:false};}
 function kahCiz(w,o){const m=w.kah,q=S.b[m.i]==='kahve'?kahOtur(m.i,m.n):null,ic=q&&!w.move&&Math.hypot(w.x-q.x,w.y-q.y)<34;w.kahy=Math.max(0,Math.min(1,(w.kahy||0)+(ic?1:-1)*(frameDtY())*1.6));if(!q||!w.kahy)return 0;o.position.x+=(q.x-w.x)*w.kahy;o.position.z+=(q.y-w.y)*w.kahy;if(ic)o.rotation.y=q.h;return ic&&w.kahy>.8?1:0;}
 const frameDtY=()=>{const n=performance.now(),f=typeof frameNoY==='function'?frameNoY():0;if(frameDtY.f!==f){frameDtY.d=Math.min(.06,(n-(frameDtY.n||n))/1000);frameDtY.n=n;frameDtY.f=f;}return frameDtY.d||.016;};
+// ---- kuyu ve çeşme başı: köylüler sırayla testisini doldurup evine taşır. Yalnız gezinmedir, su hesabına dokunmaz ----
+const suBas=()=>{const L=[{k:'well',x:WELL.x,y:WELL.y,r:S.well[2]||0,p:[[-28,40],[28,40],[0,52]]}];S.b.forEach((k,i)=>{if(k==='cesme'||k==='kuyu'){const s=slot(i);L.push({k:'b'+i,x:s.x,y:s.y,r:S.p[i]&&S.p[i][2]||0,ad:k,p:[[-26,58],[26,58],[0,70]]});}});return L;};
+const suYer=(b,n)=>dondNokta({x:b.x,y:b.y},b.r,{x:b.x+b.p[n][0],y:b.y+b.p[n][1]});
+function suTik(w,j,a,PH,dt){const bit=()=>{w.suy=null;w.suS=time+70+Math.random()*110;return null;};if(!(PH==='is'||PH==='sabah'&&!w.sleep)||!a||a.hs||j.at||w.yol||w.mus||w.kah||w.haul||S.cevrim||MUS_D[j.r]){if(w.suy)bit();return null;}
+ let m=w.suy;if(!m){if(time<(w.suS??(w.suS=time+3+Math.random()*60)))return null;w.suS=time+8+Math.random()*10;const D=walkers.filter(q=>q.suy);if(D.length>=Math.min(4,Math.ceil(S.pop/9)))return null;let en=null,ed=900;for(const b of suBas()){const dolu=D.filter(q=>q.suy.b.k===b.k&&q.suy.k<2).map(q=>q.suy.n),n=[0,1,2].find(n=>!dolu.includes(n)),d=Math.hypot(b.x-w.x,b.y-w.y);if(n===undefined||d>ed||zone(b.x,b.y+60)!==zone(w.x,w.y))continue;ed=d;en={b,n};}if(!en)return null;m=w.suy={b:en.b,n:en.n,k:0,t:0,s:7+Math.random()*4};}
+ m.t+=dt;if(m.k===0){const q=m.q??=suYer(m.b,m.n);if(m.t>45)return bit();if(m.t>.5&&!w.move&&Math.hypot(w.x-q.x,w.y-q.y)<45){m.k=1;m.t=0;}return{x:q.x,y:q.y,work:false};}
+ if(m.k===1){if(m.t>m.s){m.k=2;m.t=0;}return{x:m.q.x,y:m.q.y,work:false};}
+ const h=m.h??=homeMap().get(j.v)??-1,e=h>=0?slot(h):{x:S.hall[0]+((j.v%5)-2)*34,y:S.hall[1]+28},X=e.x+((j.v%3)-1)*7,Y=e.y+42;if(m.t>40||m.t>1&&Math.hypot(w.x-X,w.y-Y)<30)return bit();return{x:X,y:Y,work:false,carry:w.f?'testi':'su'};}
+// kuyuda ip çeker, çeşmede ve göl kıyısında çömelip doldurur
+function suPoz(w,o){const m=w.suy;if(!m||m.k!==1||w.move)return null;o.rotation.y=Math.atan2(m.b.x-w.x,m.b.y-w.y);const n=Math.floor((time+w.p)/2.4);if(n!==m.v){if(m.v!==undefined&&typeof sesUsta==='function')sesUsta('su',w.x,w.y,-1);m.v=n;}return(m.b.k==='well'&&!(cag()&&S.don<3)||m.b.ad==='kuyu')?'kuyu':'sag';}

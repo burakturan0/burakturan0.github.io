@@ -80,6 +80,7 @@ Object.assign(OLAY,{
  v_bicki:(t,v,p,s)=>vurus(1,s?1500:2100,t,.24,v*.42,{Q:1.3,f2:s?2300:1500,pan:p}),
  v_kes:(t,v,p)=>{vurus(1,540,t,.09,v*1.2,{Q:2,pan:p});nota(1,165,t,.1,v*.6,{f2:88,pan:p});},
  v_dogra:(t,v,p)=>{vurus(1,900+Math.random()*200,t,.035,v*.5,{Q:3,pan:p});nota(1,240,t,.04,v*.16,{f2:170,pan:p});},
+ v_su:(t,v,p)=>{vurus(1,900,t,.55,v*.5,{Q:.9,f2:420,pan:p});for(let i=0;i<4;i++)nota(1,520+Math.random()*420,t+.12+i*.09,.07,v*.12,{f2:760+Math.random()*300,pan:p});},
  v_kurek:(t,v,p)=>vurus(1,700,t,.3,v*.3,{Q:.8,f2:1300,pan:p}),
  v_sat:(t,v,p)=>{const f=165+Math.random()*50;for(const[d,s,a,b]of[[0,.2,1,1.18],[.26,.42,1.3,.94]])nota(1,f*a,t+d,s,v*.26,{a:.03,uz:1,vib:.018,f2:f*b,lp:1050,pan:p,h:[['sawtooth',1,.7],['sine',2,.3]]});}});
 const sesUsS={};function sesUsta(d,x,y,i){if(!AC||mute||AC.state!=='running'||!SES.ana||!SESD[1]||document.hidden||battle)return;const g=gorus(x,y),t=AC.currentTime;if(!g||cam.z<.4)return;(SES.us??=new Map()).set(i,t);/* kalabalık köyde vuruşlar üst üste yığılmaz */if(d==='sat'&&!bekle('sat',5,10)||t-(sesUsS[d]??-9)<.07)return;sesUsS[d]=t;const q=cag()&&S.don>=12?{v_cekic:'matkap'}:{},k='v_'+d;if(OLAY[k]&&!q[k])OLAY[k](t+.005,.13*g.v,g.p,SES.usY=!SES.usY);}
