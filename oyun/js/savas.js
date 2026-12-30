@@ -412,6 +412,7 @@ function updateFolk(dt){
   let camp=false;if(a&&!battle&&PH!=='is'&&PH!=='ogle'&&zone(w.x,w.y)!==zone(q.x,q.y)&&!waterRoute({x:w.x,y:w.y},q)){q={x:w.x,y:w.y,work:false};camp=true;if(eatR)eatR=10;}
   if(a)w.haul=w.haul&&PH==='is';
   if(w.haul){const dp=depotFor(made,w.x,w.y);if(dp)q={x:dp.x+(Math.floor(w.p*3)%3-1)*22,y:dp.y+46,work:false,carry:made};else w.haul=false;}
+  if(!battle&&typeof musTik==='function'){const m_=musTik(w,j,a,PH,dt);if(m_)q=m_;}
   if(DN_&&!battle&&!w.watch){if(Math.abs(q.x-w.x)+Math.abs(q.y-w.y)>.01)q=dondHedef(q);if(w.kap){const k_=dondHedef(w.kap);if(k_!==w.kap)w.kap=k_;}}
   if(typeof yerGit!=='undefined'){if(!yerBos(q.x,q.y)&&!(q.work&&acikIs(q))){const n_=j.v!==undefined?+(j.n??j.v)||0:0,b=yerBul(q.x+(n_%5-2)*14,q.y,0);q={...q,x:b.x,y:b.y};}}else q=doorOf(q,j.v!==undefined?j.n:0);q=dryNear(q);if(!battle&&!atHome&&!gSleep&&!camp)q=yerAyir(YS_,w,q);let T=waterRoute(w,q)||w;if(T!==w&&!w.xg)T=typeof yerGit!=='undefined'?yerGit(w,T):detour(w,T);
   // hedef kalabalıksa (yemek yeri, ambar önü) yanına yerleşir: yerinde sayarak yürümez

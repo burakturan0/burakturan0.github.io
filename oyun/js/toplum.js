@@ -60,3 +60,16 @@ const histEk=t=>{if(typeof histAdd==='function')histAdd(t);};
 {const o=civInfo;civInfo=function(){const n=hastalar().length,oy=(S.kids||[]).filter(c=>kidAge(c)>=7).length,u=S.ucret|0,g=ucrGun();return o()+'<br><b>'+tr('Ücret')+':</b> '+(ucrAc()?UCR.map((t,i)=>'<button data-ucret="'+i+'" style="padding:2px 7px;margin:1px;border-radius:8px;'+(u===i?'background:#2f6b3a;color:#fff;font-weight:800':'')+'">'+t+'</button>').join('')+' '+(g?tr('günde {0} altın, üretim +%{1}',g,u*5):tr('altın istemez'))+(S.grev>S.day?' · <b style="color:#b02a12">✊ '+tr('grev: {0} gün',S.grev-S.day)+'</b>':''):tr('para kullanımı başlayınca açılır'))+
  '<br><b>'+tr('Sağlık')+':</b> '+(n?'🤒 '+tr('{0} hasta',n):tr('hasta yok'))+(hekimVar()?'':' · '+tr('şifacı ya da sağlık ocağı yok'))+(oy?' · <b>'+tr('Okul')+':</b> '+(okulIx()>=0?tr('{0} çocuk okuyor',oy):tr('{0} çocuk okulsuz',oy)):'')+(S.eko?'<br>'+(S.eko.k==='kriz'?'📉 <b>'+tr('Ekonomik kriz'):'📈 <b>'+tr('Bolluk dönemi'))+'</b> · '+tr('satış fiyatı {0}%{1}',S.eko.k==='kriz'?'−':'+',S.eko.k==='kriz'?26:18):'');};}
 {const o=civClick;civClick=function(d){if(d.ucret!==undefined){S.ucret=+d.ucret;S.news=tr('Ücret: {0}.',UCR[S.ucret]);save();render();return true;}return o.apply(this,arguments);};}
+// ---- müşteriler: iş saatinde köyün gerçek kişileri sırayla pazara ve fırına uğrar, tezgâha bakar, pazarlık eder, sepetiyle evine döner. Yalnız gezinmedir: üretime, altına ve kayda dokunmaz ----
+const MUS_D={pazar:['sebze','meyve','et','sebze'],karum:['sebze','et'],ekmek:['ekmek']},MUS_Y=[[-30,66],[30,66],[2,78]];
+const musAcik=i=>MUS_D[S.b[i]]&&walkers.some(q=>q.j&&q.j.i===i&&!q.sleep&&!q.haul);
+function musTik(w,j,a,PH,dt){const bit=()=>{w.mus=null;w.musS=time+50+Math.random()*80;return null;};if(PH!=='is'||S.cevrim||!a||a.hs||w.yol||j.at||MUS_D[j.r]){if(w.mus)bit();return null;}
+ let m=w.mus;if(!m){if(w.haul||time<(w.musS??(w.musS=time+4+Math.random()*30)))return null;w.musS=time+7+Math.random()*9;const D=walkers.filter(q=>q.mus);if(D.length>=Math.min(5,Math.ceil(S.pop/5)))return null;
+  let en=-1,ed=1100;S.b.forEach((k,i)=>{if(!MUS_D[k])return;const s=slot(i),d=Math.hypot(s.x-w.x,s.y-w.y);if(d<ed&&D.filter(q=>q.mus.i===i&&q.mus.k<2).length<MUS_Y.length&&zone(s.x,s.y+70)===zone(w.x,w.y)&&musAcik(i)){ed=d;en=i;}});if(en<0)return null;
+  const dolu=D.filter(q=>q.mus.i===en&&q.mus.k<2).map(q=>q.mus.n),L=MUS_D[S.b[en]];m=w.mus={i:en,ad:S.b[en],n:[0,1,2].find(n=>!dolu.includes(n)),k:0,t:0,mal:L[Math.floor(Math.random()*L.length)]};}
+ if(S.b[m.i]!==m.ad)return bit();m.t+=dt;const s=slot(m.i);
+ if(m.k===0){if(!musAcik(m.i)||m.t>45)return bit();if(m.t>.5&&!w.move&&Math.hypot(w.x-s.x,w.y-s.y)<135){m.k=1;m.t=0;}}else if(m.k===1&&m.t>12+m.n*2){m.k=2;m.t=0;}
+ if(m.k<2)return{x:s.x+MUS_Y[m.n][0],y:s.y+MUS_Y[m.n][1],work:false};
+ /* aldığıyla evine */const h=m.h??=homeMap().get(j.v)??-1,e=h>=0?slot(h):{x:S.hall[0]+((j.v%5)-2)*34,y:S.hall[1]+28},X=e.x+((j.v%3)-1)*7,Y=e.y+42;if(m.t>40||m.t>1&&Math.hypot(w.x-X,w.y-Y)<30)return bit();return{x:X,y:Y,work:false,carry:m.mal};}
+// tezgâha döner; önce bakar, sonra el kol ederek pazarlık eder, sonra seçer
+function musPoz(w,o,u,P){const m=w.mus;if(!m||m.k!==1||w.move)return P;const s=slot(m.i);o.rotation.y=Math.atan2(s.x-w.x,s.y-w.y);if(m.t<2.5)return null;if(m.t<8){u.es='mus'+m.i;u.sira=m.n%2;u.kt=w.p;return'konus';}return'kar';}
