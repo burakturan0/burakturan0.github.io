@@ -17,7 +17,7 @@ function g3N(ad,H,dik){const D=g3Al(ad);if(!D)return null;const k=ad+H+(dik||'')
 const G3BOY=[['n_koknar',92],['n_mese',62],['n_meyve',60]],g3Agac=i=>g3N(...G3BOY[i]);
 // tek başına dokular (çiçek kümesi, dağ yüzü): g3/n_<ad>.js
 window.G3DK=(ad,uri)=>{const im=new Image();im.onload=()=>{const t=G3N.dk[ad];t.image=im;t.needsUpdate=true;t.hazir=1;/* ekin ve kanat: çizilmiş olanlar yeniden kurulur */if(ad==='ekin'||ad==='kanat'||ad==='kelebek'||ad==='yusuf')R3.g3Yenile&&R3.g3Yenile(ad==='ekin'?2:1);};im.onerror=()=>console.error('g3 doku '+ad);im.src=uri;};
-const g3Doku=ad=>{let t=G3N.dk[ad];if(!t){t=G3N.dk[ad]=new THREE.Texture();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;g3Al('n_'+ad);}return t;};
+const g3Doku=ad=>{let t=G3N.dk[ad];if(!t){t=G3N.dk[ad]=new THREE.Texture();t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=window.MUH_TEL?2:4;g3Al('n_'+ad);}return t;};
 // kurulu ormanın ağlarını görsel olanlarla değiştirir; bir kez, hepsi yüklenince
 function g3Orman(grp){if(!grp||!G3.ac||g3Menu()||!S)return;const u=grp.userData;if(u.g3||!u.tset||G3N.son&&performance.now()-G3N.son<400)return;G3N.son=performance.now();const T=THREE,A=[0,1,2].map(g3Agac),K=['n_granit','n_tas','n_kirec'].map(a=>g3N(a,2,-.32)),kum=g3N('n_kum',2,-.32),cali=g3N('n_cali',2,-.62),cc=g3Doku('cicek'),dg=g3Doku('dag');let col=null;const colde=[];grp.traverse(m=>{if(m.userData.g3d)colde.push(m);});if(colde.length)col=[g3N('n_kaktus',1.5,-.12),g3N('n_palmiye',72)];
  if(A.concat(K,[kum,cali],col||[]).some(q=>!q)||!cc.hazir||!dg.hazir)return;u.g3=1;const D=new T.Object3D(),C=new T.Color(),renk=(m,f)=>{if(!m.instanceColor)return;for(let i=0;i<m.instanceMatrix.count;i++)m.setColorAt(i,C.setScalar(f(i)));m.instanceColor.needsUpdate=true;},ton=i=>.84+((i*53)%10)/30;

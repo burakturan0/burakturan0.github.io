@@ -1,7 +1,7 @@
 // ORIGEN — modül: hız testi. Telefonda parçaları sırayla kapatıp kare hızını ölçer, en akıcı ayarı uygular.
 // Sonuç yalnız ekranda gösterilir. Seçilen ayar: muhtarHA={g,e,p,iki} (cihazda, oyun kaydında değil)
-const SURUM='2.95.0',HT={acik:0,s:'',R:[],uy:0};
-const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,t:0},a||{});};
+const SURUM='2.96.0',HT={acik:0,s:'',R:[],uy:0};
+const haUygula=a=>{if(R3.ha)Object.assign(R3.ha,{g:1,e:1,b:1,p:9,s:1,t:0},a||{});};
 try{const a=JSON.parse(localStorage.getItem('muhtarHA'));if(a)haUygula(a);}catch(e){}
 // [ad, ayar, 2B mi, ses kapalı mı, oyun döngüsü kapalı mı]
 const HTD=()=>[['boş sayfa',{},0,0,1],['şimdiki',{}],['boyama yok',{b:0}],['etiket yok',{e:0}],['gölge yok',{g:0}],['ses yok',{},0,1],['küçük resim',{p:.6}],['gölgesiz+küçük',{g:0,p:.6}],['2B',{},1]];
@@ -22,6 +22,11 @@ htEl.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('
  const m=menuHtml;menuHtml=function(){const h=m.apply(this,arguments);return menuStep==='ayar'&&S&&S.diff!==null?h.replace(/(<button class="mbtn alt" data-m="hata")/,'<button class="mbtn alt" data-m="hizt">🧪 '+tr('Hız testi')+'</button>$1'):h;};const c=menuClick;menuClick=function(d){if(d&&d.m==='hizt'){hizTesti();return;}return c.apply(this,arguments);};}
 // köyde 10 saniye boyunca yavaşsa (35 karenin altı) test bir düğmeyle önerilir; kapatılan öneri o oturumda bir daha çıkmaz
 {let n=0,b=null,bitti=0;setInterval(()=>{const kv=S&&S.diff!==null&&!menuStep&&!battle&&!HT.acik&&!document.hidden&&!modalUp&&S.dec===null&&!S.cevrim&&!IC;if(b&&(!kv||HT.acik)){b.remove();b=null;}if(!kv||bitti||typeof FPS_CAP==='function'&&FPS_CAP()===30){n=0;return;}n=rafD>28.5?n+1:0;if(n>=5&&!b){b=document.createElement('button');b.id='htb';b.innerHTML='🐢 '+tr('Oyun yavaş mı? Hız testini başlat');b.onclick=e=>{e.stopPropagation();bitti=1;b.remove();b=null;hizTesti();};$('app').appendChild(b);setTimeout(()=>{if(b){b.remove();b=null;bitti=1;}},25000);}},2000);}
+// Serin mod: oyuncu ister, kendiliğinden açılmaz. Güneş gölgesi kapanır (temas gölgesi kalır), çizim ekranın dörtte üçü keskinlikte yapılır
+const SERIN={g:0,s:.72},serinMi=()=>!!(R3.ha&&R3.ha.s<1);
+function serinYaz(v){haUygula(v?SERIN:null);try{v?localStorage.setItem('muhtarHA',JSON.stringify(SERIN)):localStorage.removeItem('muhtarHA');}catch(e){}if(v&&typeof kalS!=='undefined'&&kalS!=='oto'&&!gfxLow){kalS='oto';try{localStorage.setItem('muhtarKal','oto');}catch(e){}kalUy();}say(v?tr('❄️ Serin mod açık: telefon daha az ısınır.'):tr('❄️ Serin mod kapalı: tam görüntü.'));}
+{let b=null,bitti=0;R3.yavas=()=>{if(bitti||b||serinMi()||menuStep||!S||S.diff===null)return;b=document.createElement('button');b.id='htb';b.textContent='❄️ '+tr('Telefon zorlanıyor: Serin moda geç');b.onclick=e=>{e.stopPropagation();bitti=1;b.remove();b=null;serinYaz(1);};$('app').appendChild(b);setTimeout(()=>{if(b){b.remove();b=null;bitti=1;}},20000);};
+ const m=menuHtml;menuHtml=function(){const h=m.apply(this,arguments);return menuStep==='ayar'&&touchDev?h.replace(/(<button class="mbtn alt" data-m="gfx"[^>]*>[^<]*<\/button>)/,'$1<button class="mbtn alt" data-m="serin">❄️ '+tr('Serin mod')+': '+(serinMi()?tr('Açık'):tr('Kapalı'))+'</button>'):h;};const c=menuClick;menuClick=function(d){if(d&&d.m==='serin'){serinYaz(!serinMi());renderMenu();return;}return c.apply(this,arguments);};}
 // tarayıcı ekran kartını kullanmıyorsa (donanım hızlandırma kapalı) oyunu işlemci çizer: hiçbir ayar akıcı yapmaz, kişiye nasıl açacağı söylenir
 if(R3.and===5)setTimeout(()=>{const b=document.createElement('button');b.id='htb';b.style.cssText='max-width:92%;white-space:normal;z-index:58;bottom:8px';b.textContent='⚠️ '+tr('Tarayıcı ekran kartını kullanmıyor, oyun bu yüzden kasar. Chrome: Ayarlar › Sistem › Grafik (donanım) hızlandırmayı aç, sonra Chrome’u yeniden başlat. (Kapatmak için dokun)');b.onclick=e=>{e.stopPropagation();b.remove();};$('app').appendChild(b);},1500);
 // ---------- Grafik düğmesi: Otomatik → Yüksek → Dengeli → Hızlı ----------

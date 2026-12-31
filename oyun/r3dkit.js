@@ -38,7 +38,7 @@ function buildTex(){const N=LOW?128:256,D=new Uint8Array(N*N*LN*4),H=new Float32
   MEAN.push(S.reduce((a,b)=>a+b,0)/(N*N));
   const g=N/26;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=(l*N*N+i)*4,dx=(H[y*N+(x+N-1)%N]-H[y*N+(x+1)%N])*g,dy=(H[((y+N-1)%N)*N+x]-H[((y+1)%N)*N+x])*g;
    D[o]=clamp(128+dx*90,0,255);D[o+1]=clamp(128+dy*90,0,255);D[o+2]=clamp(S[i]*255,0,255);D[o+3]=clamp(R[i]*255,0,255);}}
- const t=new T.DataArrayTexture(D,N,N,LN);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;U.uA.value=t;}
+ const t=new T.DataArrayTexture(D,N,N,LN);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=window.MUH_TEL?2:4;t.needsUpdate=true;U.uA.value=t;}
 buildTex();
 // tür başına: katman, ölçek (1/birim), kabartma, gölge gücü | metal, pürüz çarpanı
 const PAR=[],PA2=[];for(let i=0;i<24;i++){PAR.push(new T.Vector4(0,.03,.1,.35));PA2.push(new T.Vector3(0,1,MEAN[0]));}
@@ -48,11 +48,18 @@ U.uP={value:PAR};U.uQ={value:PA2};
 
 const GNAT=`uniform float uUz,uAut,uLeaf,uBlo,uDry,uCl;uniform vec4 uBurn,uBl[3];uniform vec3 uBw,uBs;
 float bolS(vec2 w,float s){for(int i=0;i<3;i++)if(uBs[i]!=0.){vec2 q=(w-uBl[i].xy)/uBl[i].zw;float d=length(q);if(d<1.3){float a=atan(q.y,q.x),e=d*(1.+.09*sin(3.*a+uBw[i])+.05*sin(7.*a+uBw[i]*2.)),k=smoothstep(0.,1.,(1.04-e)/.24);s=uBs[i]>0.?max(s,k):s*(1.-.92*k);}}return s;}
-float bulut(sampler2DArray A,vec2 w,float t){return 1.-uCl*smoothstep(.58,.65,texture(A,vec3(w/2300.+t*vec2(.0048,.0028),0.)).b);}
+float bulut(sampler2DArray A,vec2 w,float t){return uCl<.01?1.:1.-uCl*smoothstep(.58,.65,texture(A,vec3(w/2300.+t*vec2(.0048,.0028),0.)).b);}
 vec3 guz(vec3 c,float rn,float h){float l=dot(c,vec3(.34));vec3 g=mix(vec3(2.5,1.55,.22),vec3(2.3,.72,.12),smoothstep(.25,.6,rn));g=mix(g,vec3(1.7,.3,.16),smoothstep(.72,.95,rn));return mix(c,l*g,clamp(uAut*1.9-h*.55-fract(rn*7.3)*.35,0.,1.));}
 `;
 // çakıl: x taşın yuvarlaklığı (ortada 1, aralıkta 0), yz taşın kendi rastgele sayıları
-const CAKIL=`vec3 cakil(vec2 p){vec2 i=floor(p),f=fract(p),id=vec2(0.);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){vec2 o=vec2(float(k),float(j)),q=i+o,h=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*4375.85),r=o+.12+.76*h-f;float d=dot(r,r);if(d<a){b=a;a=d;id=h;}else if(d<b)b=d;}float e=sqrt(b)-sqrt(a);return vec3(smoothstep(.0,.42,e)*smoothstep(.78,.3,sqrt(a)),id);}
+// telefon yolu: aynı görüntüyü daha az hesapla veren boyama (çözünürlük değişmez). Bilgisayarda kullanılmaz
+const TEL=!!window.MUH_ZAYIF||matchMedia('(pointer:coarse)').matches;window.MUH_TEL=TEL;
+// çakıl deseni telefonda hazır dokudan okunur: 24×24 taşlık, kenarları birleşen karo (aynı formül, bir kez işlemcide)
+function cakilDoku(){const N=512,K=24,o=new Uint8Array(N*N*4),R=(x,y)=>{x=(x%K+K)%K;y=(y%K+K)%K;const h=(a,b)=>{const v=Math.sin(x*a+y*b)*4375.85;return v-Math.floor(v);};return[h(127.1,311.7),h(269.5,183.3)];},H=[];for(let y=0;y<K;y++)for(let x=0;x<K;x++)H.push(R(x,y));const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const px=(i+.5)/N*K,py=(j+.5)/N*K,ix=Math.floor(px),iy=Math.floor(py);let a=9,b=9,id=null;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const h=H[((iy+v+K)%K)*K+(ix+u+K)%K],dx=u+.12+.76*h[0]-px+ix,dy=v+.12+.76*h[1]-py+iy,d=dx*dx+dy*dy;if(d<a){b=a;a=d;id=h;}else if(d<b)b=d;}const q=(j*N+i)*4,r=Math.sqrt(a);o[q]=255*ss(0,.42,Math.sqrt(b)-r)*ss(.78,.3,r);o[q+1]=255*id[0];o[q+2]=255*id[1];o[q+3]=255;}
+ const t=new T.DataTexture(o,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
+if(TEL)U.uCk={value:cakilDoku()};
+const CAKIL=TEL?'uniform sampler2D uCk;vec3 cakil(vec2 p){return texture(uCk,p/24.).xyz;}\n':`vec3 cakil(vec2 p){vec2 i=floor(p),f=fract(p),id=vec2(0.);float a=9.,b=9.;for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){vec2 o=vec2(float(k),float(j)),q=i+o,h=fract(sin(vec2(dot(q,vec2(127.1,311.7)),dot(q,vec2(269.5,183.3))))*4375.85),r=o+.12+.76*h-f;float d=dot(r,r);if(d<a){b=a;a=d;id=h;}else if(d<b)b=d;}float e=sqrt(b)-sqrt(a);return vec3(smoothstep(.0,.42,e)*smoothstep(.78,.3,sqrt(a)),id);}
 `;
 // 'flat' KULLANMA: iPhone'un grafik katmanı (Metal) her çizimde sıra listesini baştan düzenler, oyun onlarca kat yavaşlar. Üçgen içinde sabit değerler düz geçişle de aynı kalır.
 const VHEAD=`attribute float mk;attribute float oc;varying vec2 vAo;attribute vec2 sw;varying vec3 vOp;varying vec3 vOn;varying float vUp;varying float vK;varying vec3 vWq;varying vec3 vIn;uniform float uT;uniform vec4 uBac;uniform vec4 uAt[5];varying float vAt;\n`;
@@ -128,6 +135,17 @@ vec3 engebe(vec2 p){if(uHk<.5)return vec3(0.);ivec2 N=textureSize(uHt,0);vec2 g=
  float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);vec3 fk=mix(mix(fogColor,vec3(dot(fogColor,vec3(.3,.5,.2))),.55*step(.0001,vSis.x)),uPc,vSis.y);fogFactor=1.-(1.-fogFactor)*(1.-clamp(vSis.x,0.,1.));
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fk,fogFactor);
 #endif`;}
+ /* telefon: ışık hesabı sadeleşir. Ortam ışığı gökyüzü rengidir ve yalnız yüksekliğe bağlıdır (r3d.js skyEnv): doku yerine formül. Parlama, telefonlar için bilinen kısaltılmış biçimdir */
+ if(TEL){const yer=(k,a,b)=>{const t=C_[k];if(!t.includes(a))throw new Error('telefon: '+k);C_[k]=t.replace(a,b);};
+  C_.envmap_physical_pars_fragment=`#ifdef USE_ENVMAP
+ const vec3 gkU=vec3(.738,.823,.871),gkG=vec3(.078,.254,.552),gkT=vec3(.074,.102,.034);
+ vec3 gokIsi(float y){float h=.4-.285*y*y;return gkU*h+(1.-h)*mix(gkT,gkG,.5+.5*y);}
+ float dunyaY(vec3 n){return dot(n,viewMatrix[1].xyz);}
+ vec3 getIBLIrradiance(const in vec3 normal){return PI*gokIsi(dunyaY(normal))*envMapIntensity;}
+ vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float roughness){float y=dunyaY(normalize(mix(reflect(-viewDir,normal),normal,roughness*roughness)));return mix(mix(gkU,y>0.?gkG:gkT,min(1.,abs(y)*1.7)),gokIsi(y),smoothstep(.1,.75,roughness))*envMapIntensity;}
+#endif`;
+  yer('lights_physical_pars_fragment','reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );','if(dotNL>0.){vec3 hv=normalize(directLight.direction+geometryViewDir);float nh=saturate(dot(geometryNormal,hv)),lh=saturate(dot(directLight.direction,hv)),a2=pow2(material.roughness*material.roughness),dn=nh*nh*(a2-1.)+1.;reflectedLight.directSpecular+=irradiance*material.specularColor*(a2/(PI*dn*dn*max(.1,lh*lh)*(material.roughness*4.+2.)));}');
+  /* parlak yüzey dokusu, renk dokusunun kendisidir: ikinci kez okunmaz */C_.emissivemap_fragment='#if defined(USE_EMISSIVEMAP)&&defined(USE_MAP)\ntotalEmissiveRadiance*=sampledDiffuseColor.rgb;\n#elif defined(USE_EMISSIVEMAP)\ntotalEmissiveRadiance*=texture2D(emissiveMap,vEmissiveMapUv).rgb;\n#endif';}
  U.uPg=U.uGun;
  T.Material.prototype.onBeforeCompile=function(s){s.uniforms.uPs=U.uPs;s.uniforms.uPc=U.uPc;s.uniforms.uPg=U.uPg;s.uniforms.uHt=U.uHt;s.uniforms.uHk=U.uHk;s.uniforms.uHo=U.uHo;};
  // görüş dışı eleme de kalkmış yere göre yapılır
@@ -158,7 +176,7 @@ function leafTex(){const N=512,c=document.createElement('canvas');c.width=c.heig
  for(const[ox,fl]of[[0,0],[256,1]]){for(let i=0;i<54;i++){const x=ox+34+R()*188,h=90+R()*140,b=(R()-.5)*76,w=3+R()*3.4;g.fillStyle=gc(R(),R()*24);g.beginPath();g.moveTo(x-w,511);g.quadraticCurveTo(x+b*.25,511-h*.6,x+b,511-h);g.quadraticCurveTo(x+b*.25+w,511-h*.55,x+w,511);g.fill();}
   if(fl)for(let i=0;i<13;i++){const x=ox+38+R()*180,y=300+R()*90,cl=['#f2f0ff','#ffd84a','#f0573e','#c98ae8'][i%4];g.strokeStyle='#7d9a54';g.lineWidth=2.4;g.beginPath();g.moveTo(x,511);g.lineTo(x,y);g.stroke();for(let k=0;k<6;k++){g.fillStyle=cl;g.beginPath();g.ellipse(x+Math.cos(k*1.047)*8,y+Math.sin(k*1.047)*8,7,5,k*1.047,0,7);g.fill();}g.fillStyle='#f6c431';g.beginPath();g.arc(x,y,4,0,7);g.fill();}}
  const d=g.getImageData(0,0,N,N).data,o=new Uint8Array(N*N*4);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4,j=((N-1-y)*N+x)*4;if(d[i+3]<8){o[j]=132;o[j+1]=150;o[j+2]=104;o[j+3]=0;}else{o[j]=d[i];o[j+1]=d[i+1];o[j+2]=d[i+2];o[j+3]=d[i+3];}}
- const t=new T.DataTexture(o,N,N);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;}
+ const t=new T.DataTexture(o,N,N);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=window.MUH_TEL?2:4;t.needsUpdate=true;return t;}
 const LEAF=new T.MeshLambertMaterial({map:leafTex(),alphaTest:.36,side:T.DoubleSide,vertexColors:true});
 LEAF.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='uniform float uT;uniform vec2 uWind;varying float vUp;varying vec4 vLf;varying vec2 vWl;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {vec3 b=vec3(modelMatrix[3].x,0.,modelMatrix[3].z);
@@ -557,7 +575,7 @@ function groundPatch(m,water){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
  /* dip: kum yamaları arasında çakıl; kırılma ile oynar */vec2 bw=w+rp*(2.+6.*dp);vec3 kum=vec3(.3,.245,.155)*(.55+.75*dt),dip=vec3(.2,.178,.135)*(.6+.8*b.b);float yk=(1.-smoothstep(.9,3.,pxl))*(1.-smoothstep(.55,.95,dp));
  if(yk>.01){vec3 k=cakil(bw/(6.2+3.*b.r)),k2=cakil(bw/3.1+7.);vec3 r1=mix(mix(vec3(.1,.098,.085),vec3(.25,.228,.185),k.y),vec3(.19,.15,.095),step(.72,k.z)),r2=mix(vec3(.11,.1,.078),vec3(.225,.2,.15),k2.y);float ir=step(.52,k.z)*smoothstep(.04,.22,k.x);vec3 rr=mix(r2*(.84+.26*k2.x),r1*(.6+.62*k.x),ir);dip=mix(dip,rr,yk);}
  dip=mix(dip,kum,clamp(smoothstep(.6,.72,e.b*.7+a.b*.3)*.8+dnz*.75,0.,1.));
- /* dibe düşen ışık ağı */float cs=pow(clamp(1.-abs(n1.b-n2.b)*5.5,0.,1.),5.)*(1.-smoothstep(1.5,4.,pxl));if(yk>.01&&uInce>.5){/* yakında: dalga tepelerinin mercek gibi topladığı, renkleri hafif ayrılan ışık ağı */vec2 kq=bw/34.+rp*.35;float kt=uT*.55;vec3 ka=vec3(0.);for(int i=0;i<2;i++){vec2 z=kq*(i==0?1.:1.7)+float(i)*3.1;for(int j=0;j<3;j++)z+=.55*vec2(sin(z.y*1.9+kt+float(j)*1.7),cos(z.x*1.7-kt*.8+float(j)*2.3));ka+=pow(vec3(1.)-abs(sin(vec3(z.x+z.y)+vec3(-.05,0.,.05))),vec3(7.));}cs=mix(cs,0.,yk*.7);dip*=vec3(1.)+ka*uGunR*2.4*yk*(1.-dp)*(1.-uNight)*(1.-uI_);}
+ /* dibe düşen ışık ağı */float cs=pow(clamp(1.-abs(n1.b-n2.b)*5.5,0.,1.),5.)*(1.-smoothstep(1.5,4.,pxl));if(${TEL?'false':'yk>.01&&uInce>.5'}){/* yakında: dalga tepelerinin mercek gibi topladığı, renkleri hafif ayrılan ışık ağı */vec2 kq=bw/34.+rp*.35;float kt=uT*.55;vec3 ka=vec3(0.);for(int i=0;i<2;i++){vec2 z=kq*(i==0?1.:1.7)+float(i)*3.1;for(int j=0;j<3;j++)z+=.55*vec2(sin(z.y*1.9+kt+float(j)*1.7),cos(z.x*1.7-kt*.8+float(j)*2.3));ka+=pow(vec3(1.)-abs(sin(vec3(z.x+z.y)+vec3(-.05,0.,.05))),vec3(7.));}cs=mix(cs,0.,yk*.7);dip*=vec3(1.)+ka*uGunR*2.4*yk*(1.-dp)*(1.-uNight)*(1.-uI_);}
  dip*=.78+cs*.95*(1.-dp)*(1.-uNight);
  vec3 Tr=exp(-vec3(3.7,1.45,1.35)*(dp*mix(mix(1.35,.8,dere),1.7,dnz)+dd*1.4+.04)),sc=mix(mix(vec3(.05,.08,.058),vec3(.018,.044,.038),dp),mix(vec3(.045,.17,.165),vec3(.01,.05,.078),clamp(dp*.75+dd*.5,0.,1.)),dnz);
  wc=dip*Tr+sc*(1.-Tr);wc=mix(lc*vec3(.55,.52,.5),wc,smoothstep(.12,.7,wa));wc=mix(wc,vec3(.16,.105,.05),uMud*.75);
