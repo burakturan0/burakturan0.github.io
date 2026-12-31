@@ -456,7 +456,8 @@ function paintTerrain(rc){
   if(q.h>200){const s=.3;poly([[top.x+(L.x-top.x)*s,top.y+(L.y-top.y)*s],[top.x,top.y],[top.x+(M.x-top.x)*s,top.y+(M.y-top.y)*s]],'#f4f6f8');poly([[top.x+(M.x-top.x)*s,top.y+(M.y-top.y)*s],[top.x,top.y],[top.x+(Rr.x-top.x)*s,top.y+(Rr.y-top.y)*s]],'#cfd8de');}}
  for(const k of pick('peb')){const[x,y,a,b,c]=T.peb[k];if(GEOV!==3&&NOPROPS&&Math.abs(x-riverX(y))<75)continue;oval(x,y,a,b,c);}
  {const sp=[];if(RPOS.length&&HOME.x<9e4)sp.push([spoke(HOME),520]);for(const r of RPOS)if(sameCont(r))sp.push([spoke(r),240]);
-  for(const[w,c]of[[42,'#8d7449'],[32,'#b0925f']])for(const[s,cut]of sp){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();let st=false;for(let i=0;i<=90;i++){const q=bez(s,i/90);if(!st&&Math.hypot(q.x-s.a.x,q.y-s.a.y)<cut)continue;st?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y);st=true;}g.stroke();}}
+  for(const[w,c]of[[42,'#8d7449'],[32,'#b0925f']])for(const[s,cut]of sp){g.strokeStyle=c;g.lineWidth=w;g.lineCap='butt';g.beginPath();let st=false;for(let i=0;i<=90;i++){const q=bez(s,i/90);if(!st&&Math.hypot(q.x-s.a.x,q.y-s.a.y)<cut)continue;st?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y);st=true;}g.stroke();
+   /* yol köye doğru daralıp çimene karışır: ortada küt bitmez */g.lineCap='butt';let o=null;for(let i=0;i<=360;i++){const q=bez(s,i/360),d=Math.hypot(q.x-s.a.x,q.y-s.a.y)/cut;if(d>1.25)break;if(d>.5&&o){const k=Math.min(1,(d-.5)/.5);g.globalAlpha=k<1?k*k*.95:1;g.lineWidth=w*(.3+.7*k);g.beginPath();g.moveTo(o.x,o.y);g.lineTo(q.x,q.y);g.stroke();}o=q;}g.globalAlpha=1;}}
  bridge();
  for(const k of pick('flo')){const[x,y,a,b,c]=T.flo[k];oval(x,y,a,b,c);}
  for(const k of pick('fields')){const[x,y,w,h,ci]=T.fields[k],c=FC[ci];rect(x,y,w,h,c[0],6);for(let ry_=y+7;ry_<y+h-3;ry_+=11)line(x+5,ry_,x+w-5,ry_,4,c[1]);g.strokeStyle='#5d412766';g.lineWidth=3;g.strokeRect(x,y,w,h);}
