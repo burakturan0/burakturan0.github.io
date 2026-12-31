@@ -4,7 +4,7 @@
 const OMY=4,omK=()=>{if(!S||S.cevrim||!S.oy)return null;const o=S.oy.o;return o&&isFinite(o.y)?o:S.oy.o={y:24,n:1,d0:S.day,es:null,ya:{},c:[],h:null,at:[]};},omA=id=>(S.asg||[]).find(a=>a.id===id)||null,omKiz=()=>!!(S.look&&S.look.g==='k'),omAd=n=>String(n||'').split(' ')[0];
 const omYas=()=>S&&S.oy&&S.oy.o?S.oy.o.y:24,omEs=()=>{const o=omK();return o&&o.es!=null?omA(o.es):null;};
 // kişi kipindeki gövde: liderin görünüşü; yaşlanınca saçı ağarır
-const ksFig=tool=>{const L={...(S.look||LOOK0)};if(omYas()>=58)L.sac=3;return{look:L,skin:TEN[L.ten],shirt:GIY[L.giy],female:L.g==='k',oy:1,kim:4242+(S.mseed|0)+(S.oy&&S.oy.o?S.oy.o.n:1)*977,s:1.12,tool:tool||undefined};},ksFigK=()=>JSON.stringify(S.look||0)+(omYas()>=58?'y':'')+(S.oy&&S.oy.o?S.oy.o.n:1);
+let ksFig=tool=>{const L={...(S.look||LOOK0)};if(omYas()>=58)L.sac=3;return{look:L,skin:TEN[L.ten],shirt:GIY[L.giy],female:L.g==='k',oy:1,kim:4242+(S.mseed|0)+(S.oy&&S.oy.o?S.oy.o.n:1)*977,s:1.12,tool:tool||undefined};},ksFigK=()=>JSON.stringify(S.look||0)+(omYas()>=58?'y':'')+(S.oy&&S.oy.o?S.oy.o.n:1);
 // evlenebileceği köylü: yetişkin, bekâr, soyundan değil, yaşı yakın
 const omUygun=a=>{const o=omK();return!!(o&&a&&o.es==null&&o.y>=18&&a.yas>=18&&a.es==null&&!a.eo&&!a.ak&&!!sexOf(a)!==omKiz()&&Math.abs(a.yas-o.y)<=15);};
 function omEvlen(a){const o=omK();if(!omUygun(a)||((o.ya[a.id]||[0])[0]<OMY))return false;o.es=a.id;a.eo=1;o.ya={};S.food=Math.max(0,S.food-10);S.happy=Math.min(100,S.happy+5);if(S.demc)S.demc.m++;const t=tr('💍 {0} ile {1} evlendi; bütün köy düğünde.',S.mname||lname(),a.nm);S.news=t;histAdd(t,1);say(t);sfx('win');save();return true;}

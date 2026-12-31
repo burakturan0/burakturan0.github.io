@@ -1,9 +1,10 @@
-// ORIGEN — modül: ahır hayvanının ömrü, soyu ve seçici yetiştirme: koyun, sığır, at (SRT tablosu; yeni tür bir satır ekler). gen.js'ten sonra, arayuz.js'ten ÖNCE yüklenir.
+// ORIGEN — modül: ahır hayvanının ömrü, soyu ve seçici yetiştirme: koyun, sığır, at, keçi, manda, eşek (SRT tablosu; yeni tür bir satır ekler). gen.js'ten sonra, arayuz.js'ten ÖNCE yüklenir.
 // Kayıt: hayvanda e.sy={g 12 basamak (6 gen, her genden iki kopya), c 1 erkek / 0 dişi, b doğduğu gün, a:[ana,baba] numarası, n kuşak, f akrabalık 0-1, gb:[doğum günü,baba] gebe, db son doğum}.
 // S.sr={kt:{ataların [ana,baba,f] bilgisi}, t:{tür:{h hedef, ko seçilen damızlık, gs:[[gün,1.,2.,sağlam,baş]], dg doğan, ol ölen, uy son uyarı}}}.
 // Tür: om ömür, er yetişkinlik, dk son doğurma yaşı, es yaşlılık (yerine genci doğar), gb gebelik günü, ar iki doğum arası gün, ik ikiz, fy satış altını, et kesimden erzak, al dışarıdan damızlık altını, ko komşu sürüden katılma, oz özellikler
-const SRT={koyun:{om:10,er:1,dk:8.5,es:5,gb:5,ar:8,ik:.2,fy:5,et:0,al:20,ko:.04,oz:['yun','sut','sag']},inek:{om:18,er:2,dk:14,es:10,gb:9,ar:12,ik:.03,fy:8,et:6,al:28,ko:.03,oz:['sut','et','sag']},at:{om:25,er:3,dk:18,es:14,gb:11,ar:22,ik:0,fy:12,et:0,al:42,ko:.02,oz:['hiz','guc','sag']}},SRN=6;
-const SRAD=()=>({yun:tr('Yün'),sut:tr('Süt'),sag:tr('Sağlamlık'),et:tr('Et'),hiz:tr('Hız'),guc:tr('Güç')}),SRTX=k=>({koyun:[tr('Koyun sürüsü'),tr('Koyun'),tr('Koç'),tr('Kuzu'),'🐑'],inek:[tr('Sığır sürüsü'),tr('İnek'),tr('Boğa'),tr('Buzağı'),'🐄'],at:[tr('At sürüsü'),tr('Kısrak'),tr('Aygır'),tr('Tay'),'🐎']})[k];
+const SRT={koyun:{om:10,er:1,dk:8.5,es:5,gb:5,ar:8,ik:.2,fy:5,et:0,al:20,ko:.04,oz:['yun','sut','sag']},inek:{om:18,er:2,dk:14,es:10,gb:9,ar:12,ik:.03,fy:8,et:6,al:28,ko:.03,oz:['sut','et','sag']},at:{om:25,er:3,dk:18,es:14,gb:11,ar:22,ik:0,fy:12,et:0,al:42,ko:.02,oz:['hiz','guc','sag']},
+ keci:{om:12,er:1,dk:9,es:6,gb:5,ar:8,ik:.35,fy:4,et:3,al:16,ko:.04,oz:['sut','et','sag']},manda:{om:22,er:3,dk:16,es:12,gb:10,ar:14,ik:.01,fy:9,et:8,al:34,ko:.025,oz:['sut','et','sag']},esek:{om:28,er:2,dk:18,es:15,gb:12,ar:24,ik:0,fy:7,et:0,al:24,ko:.025,oz:['guc','hiz','sag']}},SRN=6;
+const SRAD=()=>({yun:tr('Yün'),sut:tr('Süt'),sag:tr('Sağlamlık'),et:tr('Et'),hiz:tr('Hız'),guc:tr('Güç')}),SRTX=k=>({koyun:[tr('Koyun sürüsü'),tr('Koyun'),tr('Koç'),tr('Kuzu'),'🐑'],inek:[tr('Sığır sürüsü'),tr('İnek'),tr('Boğa'),tr('Buzağı'),'🐄'],at:[tr('At sürüsü'),tr('Kısrak'),tr('Aygır'),tr('Tay'),'🐎'],keci:[tr('Keçi sürüsü'),tr('Keçi'),tr('Teke'),tr('Oğlak'),'🐐'],manda:[tr('Manda sürüsü'),tr('Manda'),tr('Manda boğası'),tr('Malak'),'🐃'],esek:[tr('Eşek sürüsü'),tr('Dişi eşek'),tr('Erkek eşek'),tr('Sıpa'),'🫏']})[k];
 const srVar=e=>!!(e&&SRT[e.k]),srTum=s=>((s||S).x||[]).filter(srVar),srL=k=>S.x.filter(e=>e.k===k),srO=()=>S.sr??={kt:{},t:{}},srK=k=>srO().t[k]??={h:'',ko:null,gs:[],dg:0,ol:0},srAcik=()=>!!(S&&S.diff!==null&&!S.cevrim);
 const srOzg=(e,k)=>{const g=e.sy.g,i=SRT[e.k].oz.indexOf(k)*4;return i<0?.5:(+g[i]+ +g[i+1]+ +g[i+2]+ +g[i+3])/36;},srYas=e=>(S.day-e.sy.b)/YAS,srYet=e=>!srVar(e)||!e.sy||!srAcik()||srYas(e)>=SRT[e.k].er;
 // oyuncunun bindiği at ve yoldaki hayvan sürüden eksilmez
@@ -18,14 +19,15 @@ function srKur(){for(const e of srTum())if(!e.sy){const L=srL(e.k).filter(q=>q!=
 // eski kayıt: verimi bozulmasın diye her hayvan genç, genleri numarasından; her beş hayvandan biri erkek
 const srGoc=(s,T_)=>{const n={};for(const e of srTum(s)){if(!T_.includes(e.k))continue;const i=n[e.k]=(n[e.k]??-1)+1;if(e.sy)continue;let q=genHash('k'+e.id,11);const r=()=>{q=Math.imul(q^q>>>15,2246822519)+13|0;return((q^q>>>13)>>>0)/4294967296;};e.sy=srGenc(e.k,i%5===1?1:0,r,s.day);}};
 KSGOC[2]=s=>srGoc(s,['koyun']);
-KSGOC[3]=s=>{srGoc(s,Object.keys(SRT));if(s.sr&&!s.sr.t){const{kt,...k}=s.sr;s.sr={kt:kt||{},t:{koyun:{h:'',ko:null,gs:[],dg:0,ol:0,...k}}};}};
+/* 2.95: keçi, manda ve eşeğe de soy */KSGOC[7]=s=>srGoc(s,['keci','manda','esek']);
+KSGOC[3]=s=>{srGoc(s,['koyun','inek','at']);if(s.sr&&!s.sr.t){const{kt,...k}=s.sr;s.sr={kt:kt||{},t:{koyun:{h:'',ko:null,gs:[],dg:0,ol:0,...k}}};}};
 // ---- akrabalık: iki hayvandan rastgele alınan birer genin aynı atadan gelme olasılığı ----
 function srAkraba(x,y){const K=srO().kt,M=new Map(),H=new Map(srTum().filter(e=>e.sy).map(e=>[e.id,[e.sy.a[0],e.sy.a[1],e.sy.f]])),al=i=>H.get(i)||K[i]||null,f=(a,b,d)=>{if(!a||!b||d>12)return 0;if(a<b)[a,b]=[b,a];const q=al(a);if(a===b)return .5*(1+(q?q[2]:0));if(!q)return 0;const k=a+'_'+b;let v=M.get(k);if(v===undefined){v=.5*(f(q[0],b,d+1)+f(q[1],b,d+1));M.set(k,v);}return v;};return f(x,y,0);}
 // yaşayanların beş kuşak gerisi tutulur, gerisi unutulur
 function srBudama(){const o=srO(),H=new Map(srTum().filter(e=>e.sy).map(e=>[e.id,e.sy.a])),G=new Set();let U=[...H.values()].flat();for(const e of srTum())if(e.sy&&e.sy.gb)U.push(e.sy.gb[1]);for(let d=0;d<5&&U.length;d++){const Y=[];for(const i of U)if(i&&!G.has(i)){G.add(i);const q=H.get(i)||o.kt[i];if(q)Y.push(q[0],q[1]);}U=Y;}for(const i in o.kt)if(!G.has(+i))delete o.kt[i];}
 function srCikar(e){srO().kt[e.id]=[e.sy.a[0],e.sy.a[1],e.sy.f];const i=S.x.indexOf(e);if(i>=0)S.x.splice(i,1);const o=srK(e.k);if(o.ko===e.id)o.ko=null;}
 // ---- verim: ortalama hayvan 1; yavru vermez, akrabalık düşürür. Boğa süt yerine et verir ----
-const srVer=(e,k)=>{if(!e.sy||!srAcik())return 1;if(e.k==='inek'&&k==='sut'&&e.sy.c)k='et';return srYas(e)<SRT[e.k].er?0:(.5+srOzg(e,k))*(1-Math.min(.6,e.sy.f*.8));},srTop=(tur,k)=>S.x.reduce((t,e)=>e.k===tur?t+srVer(e,k):t,0);
+const srVer=(e,k)=>{if(!e.sy||!srAcik())return 1;if(k==='sut'&&e.sy.c&&e.k!=='koyun')k='et';return srYas(e)<SRT[e.k].er?0:(.5+srOzg(e,k))*(1-Math.min(.6,e.sy.f*.8));},srTop=(tur,k)=>S.x.reduce((t,e)=>e.k===tur?t+srVer(e,k):t,0);
 // en iyi n yetişkinin toplamı (bekçiyi hızlandıran üç at) ve ortalaması (süvari atı)
 const srIyi=(tur,k,n)=>srL(tur).map(e=>srVer(e,k)).sort((a,b)=>b-a).slice(0,n).reduce((a,b)=>a+b,0),srYetN=tur=>srL(tur).filter(srYet).length,srOrtIyi=(tur,k,n)=>{const m=Math.min(n,srYetN(tur));return m?srIyi(tur,k,n)/m:1;};
 const srOl=e=>e.sy&&srAcik()?Math.min(1,.5+.5*srYas(e)/SRT[e.k].er)*(.94+.12*srOzg(e,'sag')):1;

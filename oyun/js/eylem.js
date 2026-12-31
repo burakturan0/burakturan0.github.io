@@ -5,7 +5,7 @@ const ksZn=k=>{if(!cag())return 12;const d=S.don||1,q=S.znc&&S.znc[k];return q>=
 let ksGucu=()=>{const s=ksZn('silah');return(ksTufek()?20:13)+s*1.15;};const ksZirh=()=>Math.min(.5,ksZn('zirh')*.03);
 const ksAkar=()=>battle?!menuStep&&!modalUp:!!(S.spd&&S.dec===null&&!modalUp&&!S.over);
 // ---- binek ----
-const ksAtYer=e=>KS.atY&&KS.atY.id===e.id?KS.atY:R3.hayYer&&R3.hayYer('x:'+e.id)||e;
+const ksAtYer=e=>KS.atY&&KS.atY.id===e.id?KS.atY:KS.yat&&KS.yat[e.id]?KS.yat[e.id]:R3.hayYer&&R3.hayYer('x:'+e.id)||e;
 R3.kisiAt=e=>!KS.on||e.k!=='at'?null:KS.at===e.id?0:KS.atY&&KS.atY.id===e.id?KS.atY:null;// 0: binili, çizme · nesne: bırakıldığı yer
 function ksBin(e){const p=ksAtYer(e);KS.at=e.id;KS.atY=null;KS.x=p.x;KS.y=p.y;KS.is=null;KS.blk=0;KS.uzG=Math.max(KS.uzG,130);KS.hiz=0;sfx('place');say(tr('🐎 Ata bindin. Sonuna kadar itersen dörtnala koşar.'));}
 function ksIn(){if(!KS.at)return;const id=KS.at;KS.at=0;KS.atY={id,x:KS.x,y:KS.y};for(let k=0;k<12;k++){const a=KS.hd+1.57+k*.5236,X=KS.x+Math.sin(a)*22,Y=KS.y+Math.cos(a)*22;if(ksGec(X,Y)&&!ksSuda(X,Y)){KS.x=X;KS.y=Y;break;}}KS.hiz=0;KS.uzG=Math.min(KS.uzG,110);}
