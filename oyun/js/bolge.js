@@ -1,7 +1,7 @@
 // ORIGEN — modül: iklim bölgeleri (çöl, bataklık, kalıcı kar). Haritanın üstüne konan bir katmandır: dağ, nehir, maden, komşu ve çarşı yerleri değişmez.
 // Yalnız yeni oyunlarda açıktır (S.bol=1). Eski kayıtların ve ortak dünyanın haritası aynen kalır. Yerler tohumdan hesaplanır, kayda yazılmaz.
 const BOLT={col:['🏜️',tr('Çöl'),tr('Su ve gölge yok: çabuk susarsın.'),'#ffe2a6'],bat:['🌿',tr('Bataklık'),tr('Çamur yavaşlatır, kıyısında balık boldur.'),'#cfe0a8'],kar:['❄️',tr('Karlı bölge'),tr('Kar hiç kalkmaz: çabuk acıkır ve yorulursun.'),'#eaf4ff'],sav:['🦁',tr('Savan'),tr('Sıcak otlak: fil, zürafa, zebra ve aslan burada yaşar. Çabuk susarsın.'),'#f3dc92']};
-const bolAc=()=>GEOV===3&&!window.CVKUR&&(pickStash?!!(NG&&NG.gv===3):!!(S&&S.bol&&!S.cevrim));
+let bolYeni=0;/* yeni oyunda köy yeri seçilirken: haritaya bakmadan başlayanın köyü de bölgenin içine düşmez */const bolAc=()=>GEOV===3&&!window.CVKUR&&(pickStash||bolYeni?!!(NG&&NG.gv===3):!!(S&&S.bol&&!S.cevrim));
 const BOLC=new Map();let bolSus=0;
 function bolKur(){if(bolSus||!bolAc())return[];const T=c3Kur();let L=BOLC.get(T.k);if(L)return L;L=[];BOLC.set(T.k,L);if(BOLC.size>6)BOLC.delete(BOLC.keys().next().value);
  const r=c3Rast(MSEED*13+5),m=Math.min(WW,WH),den=C3P.sek!=='kita',nT=WW*WH>4e8?2:1,yer=[...T.kom,T.cars],kara=(x,y)=>!den||c3Kara(x,y)>.02;
