@@ -235,7 +235,7 @@ function fixNames(){if([...KOYADI,...OBAADI,...CAGADI].includes(NG.koy)&&!koyLis
 function lookClick(v){const[k,x]=v.split(':'),L=NG.look;if(k!=='g')L.gk=0;/* ten, saç, başlık ya da giysi seçen kendi çizdiği kişiyi görür */
  if(k==='rnd'){NG.look=rndLook(L.g);}
  else if(k==='g'){if(L.g!==x){L.g=x;L.bas=x==='k'?(NG.mode==='kabile'?'hotoz':'yemeni'):(NG.mode==='kabile'?'bork':'fotr');fixNames();}}
- else L[k]=['ten','sac','giy'].includes(k)?+x:x;
+ else L[k]=['ten','sac','giy','yz'].includes(k)?+x:x;
  sfx('place');}
 function drawLook(c,L){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const pw=Math.round(w*DPR),ph=Math.round(h*DPR);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph;}
  const old=g;g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=lin(0,0,0,h,'#9cc6e0','#f3dca2');g.fillRect(0,0,w,h);
